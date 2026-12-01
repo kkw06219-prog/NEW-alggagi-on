@@ -5182,9 +5182,35 @@
       }
     }
 
+    function isHostOnline() {
+      const rd = state.online && state.online.roomData;
+      if (!rd) return Boolean(state.online && state.online.myTeam === 'black');
+      if (typeof currentUser !== 'undefined' && currentUser && rd.hostId) return rd.hostId === currentUser.uid;
+      if (typeof profile !== 'undefined' && profile && rd.hostId) return rd.hostId === profile.uid;
+      return state.online.myTeam === (rd.hostTeam || 'black');
+    }
+
+    function getTeamStoneSkin(team) {
+      if (state.mode === 'online' && state.online && state.online.roomData) {
+        const rd = state.online.roomData;
+        if (team === state.online.myTeam) {
+          return (typeof profile !== 'undefined' && profile.equippedStoneSkin) ? profile.equippedStoneSkin : 'classic';
+        }
+        const hostIsBlack = (rd.hostTeam || 'black') === 'black';
+        const directSkin = team === 'black'
+          ? (hostIsBlack ? rd.hostStoneSkin : rd.guestStoneSkin)
+          : (hostIsBlack ? rd.guestStoneSkin : rd.hostStoneSkin);
+        if (directSkin) return directSkin;
+        const oppUid = isHostOnline() ? rd.guestId : rd.hostId;
+        const oppProf = oppUid && Array.isArray(state.allProfiles) ? state.allProfiles.find(p => p.uid === oppUid) : null;
+        return (oppProf && oppProf.equippedStoneSkin) ? oppProf.equippedStoneSkin : 'classic';
+      }
+      return (typeof profile !== 'undefined' && profile.equippedStoneSkin) ? profile.equippedStoneSkin : 'classic';
+    }
+
     function handleP2PMessage(msg) {
       if (!msg || !msg.type) return;
-      if (msg.type === 'hello' && state.online.myTeam === 'black') {
+      if (msg.type === 'hello' && isHostOnline()) {
         const rd = state.online.roomData;
         if (!rd || rd.status !== 'waiting') return;
         const tierAmt = Number(rd.matchAl) || 100;
@@ -5193,19 +5219,21 @@
           return;
         }
         rd.guestName = msg.name || '도전자';
+        rd.guestStoneSkin = msg.stoneSkin || 'classic';
         rd.status = 'playing';
         state.online.roomData = rd;
         sendP2P({ type: 'start', roomData: rd });
         startOnlineMatch(rd);
-        showToast(`${rd.guestName}님 입장! 흑돌 선공입니다.`, 'success');
+        showToast(`${rd.guestName}님 입장! (${state.online.myTeam === 'black' ? '흑돌 선공' : '백돌 후공'})`, 'success');
       } else if (msg.type === 'reject') {
         closeP2P();
         closeAllModals();
         showToast(msg.reason || '방 입장에 실패했습니다.', 'error');
       } else if (msg.type === 'start') {
-        resetOnlineState(msg.roomData.roomCode, 'white', msg.roomData.matchAl, msg.roomData);
+        const myAssigned = msg.roomData.guestTeam || 'white';
+        resetOnlineState(msg.roomData.roomCode, myAssigned, msg.roomData.matchAl, msg.roomData);
         startOnlineMatch(msg.roomData);
-        showToast(`${Number(msg.roomData.matchAl).toLocaleString()}알 PVP 대전에 입장했습니다!`, 'success');
+        showToast(`${Number(msg.roomData.matchAl).toLocaleString()}알 PVP 대전에 입장했습니다! (${myAssigned === 'black' ? '흑돌 선공' : '백돌 후공'})`, 'success');
       } else if (msg.type === 'shot') {
         if (msg.seq > state.online.lastProcessedShotSeq) {
           state.online.lastProcessedShotSeq = msg.seq;
@@ -5245,7 +5273,7 @@
           showToast('상대방이 장애물 모드 제안을 거절했습니다.', 'info');
         }
       } else if (msg.type === 'rematch') {
-        if (msg.byTeam === 'black') p2pRematchHost = true; else p2pRematchGuest = true;
+        if (msg.isHost) p2pRematchHost = true; else p2pRematchGuest = true;
         handleRematchUpdate({
           roomCode: state.online.roomCode,
           matchAl: state.online.matchAl,
@@ -5311,16 +5339,21 @@
         hostWins: profile.wins,
         hostLosses: profile.losses,
         hostLevel: profile.level,
+        hostStoneSkin: profile.equippedStoneSkin || 'classic',
+        hostTeam: Math.random() < 0.5 ? 'black' : 'white',
+        guestTeam: null,
+        guestStoneSkin: 'classic',
         guestName: null,
         turn: 'black',
         turnSeq: 0,
         stones: generateInitialStones(formation, stoneCount)
       };
 
+      roomDoc.guestTeam = roomDoc.hostTeam === 'black' ? 'white' : 'black';
       p2pMode = true;
       p2pPeer = new window.Peer(PEER_PREFIX + roomCode);
       p2pPeer.on('open', () => {
-        resetOnlineState(roomCode, 'black', tierAmt, roomDoc);
+        resetOnlineState(roomCode, roomDoc.hostTeam, tierAmt, roomDoc);
         closeAllModals();
         waitingRoomCode.textContent = roomCode;
         waitingRoomInfo.textContent = `P2P 대전 ${tierAmt.toLocaleString()}알 · ${FORMATION_LABELS[formation]} · ${stoneCount}개`;
@@ -5363,7 +5396,7 @@
         const conn = p2pPeer.connect(PEER_PREFIX + roomCode, { reliable: true });
         p2pConn = conn;
         conn.on('open', () => {
-          conn.send({ type: 'hello', name: profile.nickname, al: profile.al });
+          conn.send({ type: 'hello', name: profile.nickname, al: profile.al, stoneSkin: profile.equippedStoneSkin || 'classic' });
         });
         conn.on('data', handleP2PMessage);
         conn.on('close', () => {
@@ -5436,6 +5469,10 @@
           hostWins: profile.wins,
           hostLosses: profile.losses,
           hostLevel: profile.level,
+          hostStoneSkin: profile.equippedStoneSkin || 'classic',
+          hostTeam: Math.random() < 0.5 ? 'black' : 'white',
+          guestTeam: null,
+          guestStoneSkin: 'classic',
           guestId: null,
           guestName: null,
           turn: 'black',
@@ -5452,8 +5489,9 @@
           updatedAt: now
         };
 
+        roomDoc.guestTeam = roomDoc.hostTeam === 'black' ? 'white' : 'black';
         await fsApi.setDoc(pubDoc(ROOMS_COL, roomCode), roomDoc);
-        resetOnlineState(roomCode, 'black', tierAmt, roomDoc);
+        resetOnlineState(roomCode, roomDoc.hostTeam, tierAmt, roomDoc);
         closeAllModals();
         waitingRoomCode.textContent = roomCode;
         waitingRoomInfo.textContent = `${isPrivate ? '친선 PVP' : '경쟁전 PVP'} ${tierAmt.toLocaleString()}알 · ${FORMATION_LABELS[formation]} · ${stoneCount}개`;
@@ -5494,6 +5532,10 @@
           return;
         }
 
+        const resolvedHostTeam = data.hostTeam === 'white' ? 'white' : 'black';
+        const resolvedGuestTeam = data.guestTeam || (resolvedHostTeam === 'black' ? 'white' : 'black');
+        const guestSkin = profile.equippedStoneSkin || 'classic';
+
         await fsApi.updateDoc(ref, {
           guestId: currentUser.uid,
           guestName: profile.nickname,
@@ -5501,11 +5543,14 @@
           guestWins: profile.wins,
           guestLosses: profile.losses,
           guestLevel: profile.level,
+          guestStoneSkin: guestSkin,
+          hostTeam: resolvedHostTeam,
+          guestTeam: resolvedGuestTeam,
           status: 'playing',
           updatedAt: Date.now()
         });
 
-        resetOnlineState(roomCode, 'white', tierAmt, {
+        resetOnlineState(roomCode, resolvedGuestTeam, tierAmt, {
           ...data,
           guestId: currentUser.uid,
           guestName: profile.nickname,
@@ -5513,12 +5558,15 @@
           guestWins: profile.wins,
           guestLosses: profile.losses,
           guestLevel: profile.level,
+          guestStoneSkin: guestSkin,
+          hostTeam: resolvedHostTeam,
+          guestTeam: resolvedGuestTeam,
           status: 'playing'
         });
 
         subscribeActiveRoom(roomCode);
         startOnlineMatch(state.online.roomData);
-        showToast(`${tierAmt.toLocaleString()}알 PVP 대전에 입장했습니다! (백돌 후공)`, 'success');
+        showToast(`${tierAmt.toLocaleString()}알 PVP 대전에 입장했습니다! (${resolvedGuestTeam === 'black' ? '흑돌 선공' : '백돌 후공'})`, 'success');
       } catch (err) {
         console.error('방 입장 실패:', err);
         showToast('방 입장에 실패했습니다.', 'error');
@@ -5655,6 +5703,11 @@
     function startOnlineMatch(roomData) {
       closeAllModals();
       state.mode = 'online';
+      state.online.roomData = roomData;
+      const amHost = isHostOnline();
+      if (roomData.hostTeam || roomData.guestTeam) {
+        state.online.myTeam = amHost ? (roomData.hostTeam || 'black') : (roomData.guestTeam || 'white');
+      }
       state.online.matchAl = Number(roomData.matchAl || roomData.stake) || 100;
       state.formation = roomData.formation;
       state.stoneCount = roomData.stoneCount || 5;
@@ -5758,7 +5811,7 @@
 
           if (prev && prev.status === 'waiting' && data.status === 'playing') {
             startOnlineMatch(data);
-            showToast(`${data.guestName || '상대방'}님 입장! 흑돌 선공입니다.`, 'success');
+            showToast(`${data.guestName || '상대방'}님 입장! (${state.online.myTeam === 'black' ? '흑돌 선공' : '백돌 후공'})`, 'success');
             return;
           }
 
@@ -5917,16 +5970,19 @@
       }
       if (p2pMode) {
         playAgainBtn.disabled = true;
-        if (state.online.myTeam === 'black') p2pRematchHost = true; else p2pRematchGuest = true;
-        sendP2P({ type: 'rematch', byTeam: state.online.myTeam });
+        const amHost = isHostOnline();
+        if (amHost) p2pRematchHost = true; else p2pRematchGuest = true;
+        sendP2P({ type: 'rematch', isHost: amHost, byTeam: state.online.myTeam });
         handleRematchUpdate({
           roomCode: state.online.roomCode, matchAl: tierAmt,
           formation: state.formation, stoneCount: state.stoneCount,
           rematchHost: p2pRematchHost, rematchGuest: p2pRematchGuest
         });
-        if (p2pRematchHost && p2pRematchGuest && state.online.myTeam === 'black') {
+        if (p2pRematchHost && p2pRematchGuest && amHost) {
           p2pRematchHost = false; p2pRematchGuest = false;
           const rd = state.online.roomData;
+          rd.hostTeam = Math.random() < 0.5 ? 'black' : 'white';
+          rd.guestTeam = rd.hostTeam === 'black' ? 'white' : 'black';
           rd.status = 'playing'; rd.turn = 'black'; rd.turnSeq = 0;
           rd.stones = generateInitialStones(rd.formation, rd.stoneCount || 5);
           sendP2P({ type: 'start', roomData: rd });
@@ -5936,21 +5992,25 @@
       }
       if (!firebaseReady || !currentUser || !fsApi || !state.online.roomCode) return;
       playAgainBtn.disabled = true;
-      const field = state.online.myTeam === 'black' ? 'rematchHost' : 'rematchGuest';
+      const field = isHostOnline() ? 'rematchHost' : 'rematchGuest';
       try {
         await fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), { [field]: true, updatedAt: Date.now() });
       } catch (_) { playAgainBtn.disabled = false; }
     }
 
     async function handleRematchUpdate(data) {
-      const iReq = state.online.myTeam === 'black' ? data.rematchHost : data.rematchGuest;
-      const oppReq = state.online.myTeam === 'black' ? data.rematchGuest : data.rematchHost;
+      const amHost = isHostOnline();
+      const iReq = amHost ? data.rematchHost : data.rematchGuest;
+      const oppReq = amHost ? data.rematchGuest : data.rematchHost;
       if (data.rematchHost && data.rematchGuest) {
         rematchStatusText.textContent = '양측 수락! 같은 PVP 대전으로 재대결을 시작합니다...';
         rematchStatusText.classList.remove('hidden');
-        if (state.online.myTeam === 'black' && fsApi) {
+        if (amHost && fsApi) {
+          const nextHostTeam = Math.random() < 0.5 ? 'black' : 'white';
+          const nextGuestTeam = nextHostTeam === 'black' ? 'white' : 'black';
           try {
             await fsApi.updateDoc(pubDoc(ROOMS_COL, data.roomCode), {
+              hostTeam: nextHostTeam, guestTeam: nextGuestTeam,
               status: 'playing', turn: 'black', turnSeq: 0,
               stones: generateInitialStones(data.formation, data.stoneCount || 5),
               lastShot: null, winner: null, winReason: null, rematchHost: false, rematchGuest: false, updatedAt: Date.now()
@@ -6021,7 +6081,7 @@
       clearPvpHeartbeat();
       pvpMatchStartAt = Date.now();
       const rdInit = state.online.roomData || {};
-      const oppFieldInit = state.online.myTeam === 'black' ? 'guestPing' : 'hostPing';
+      const oppFieldInit = isHostOnline() ? 'guestPing' : 'hostPing';
       lastOppPingVal = Number(rdInit[oppFieldInit]) || Number(rdInit.updatedAt) || 0;
       lastOppPingLocalAt = pvpMatchStartAt;
 
@@ -6037,8 +6097,8 @@
         const now = Date.now();
 
         if (!p2pMode && firebaseReady && fsApi) {
-          const myField = myTeam === 'black' ? 'hostPing' : 'guestPing';
-          const oppField = myTeam === 'black' ? 'guestPing' : 'hostPing';
+          const myField = isHostOnline() ? 'hostPing' : 'guestPing';
+          const oppField = isHostOnline() ? 'guestPing' : 'hostPing';
           try {
             await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { [myField]: now });
           } catch (_) {}
@@ -6102,7 +6162,7 @@
 
       if (code && firebaseReady && currentUser && fsApi) {
         try {
-          if (rd && rd.status === 'waiting' && myTeam === 'black') {
+          if (rd && rd.status === 'waiting' && isHostOnline()) {
             await fsApi.deleteDoc(pubDoc(ROOMS_COL, code));
           } else {
             await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { status: 'abandoned', abandonedBy: myTeam, updatedAt: Date.now() });
@@ -6304,15 +6364,19 @@
       if (state.mode === 'online' && state.online.roomData) {
         const rd = state.online.roomData;
         const myTeam = state.online.myTeam;
+        const amHost = isHostOnline();
+        const hostIsBlack = (rd.hostTeam || 'black') === 'black';
         const tierAmt = state.online.matchAl || 100;
-        blackLabelEl.textContent = `${rd.hostName || '방장'}${myTeam === 'black' ? '(나)' : ''}`;
-        whiteLabelEl.textContent = `${rd.guestName || '상대'}${myTeam === 'white' ? '(나)' : ''}`;
-        const oppUid = myTeam === 'black' ? rd.guestId : rd.hostId;
+        const blackName = hostIsBlack ? (rd.hostName || '방장') : (rd.guestName || '상대');
+        const whiteName = hostIsBlack ? (rd.guestName || '상대') : (rd.hostName || '방장');
+        blackLabelEl.textContent = `${blackName}${myTeam === 'black' ? '(나)' : ''}`;
+        whiteLabelEl.textContent = `${whiteName}${myTeam === 'white' ? '(나)' : ''}`;
+        const oppUid = amHost ? rd.guestId : rd.hostId;
         const oppProf = oppUid ? state.allProfiles.find(p => p.uid === oppUid) : null;
-        const oppAl = oppProf ? (oppProf.al || 0) : Number(myTeam === 'black' ? rd.guestAl : rd.hostAl);
-        const oppWins = oppProf ? (oppProf.wins || 0) : (Number(myTeam === 'black' ? rd.guestWins : rd.hostWins) || 0);
-        const oppLosses = oppProf ? (oppProf.losses || 0) : (Number(myTeam === 'black' ? rd.guestLosses : rd.hostLosses) || 0);
-        const oppLv = oppProf ? (oppProf.level || 1) : (Number(myTeam === 'black' ? rd.guestLevel : rd.hostLevel) || (1 + Math.floor(oppWins / 3)));
+        const oppAl = oppProf ? (oppProf.al || 0) : Number(amHost ? rd.guestAl : rd.hostAl);
+        const oppWins = oppProf ? (oppProf.wins || 0) : (Number(amHost ? rd.guestWins : rd.hostWins) || 0);
+        const oppLosses = oppProf ? (oppProf.losses || 0) : (Number(amHost ? rd.guestLosses : rd.hostLosses) || 0);
+        const oppLv = oppProf ? (oppProf.level || 1) : (Number(amHost ? rd.guestLevel : rd.hostLevel) || (1 + Math.floor(oppWins / 3)));
         const oppTotal = oppWins + oppLosses;
         const oppRate = oppTotal > 0 ? Math.round((oppWins / oppTotal) * 100) : 0;
         const oppAlStr = Number.isFinite(oppAl) ? `${oppAl.toLocaleString()} 알` : `대전 ${tierAmt.toLocaleString()} 알`;
@@ -6585,7 +6649,7 @@
       }
 
       const rd = state.online.roomData || {};
-      const oppName = state.online.myTeam === 'black' ? (rd.guestName || '상대') : (rd.hostName || '방장');
+      const oppName = isHostOnline() ? (rd.guestName || '상대') : (rd.hostName || '방장');
       const pvpModeLabel = rd.isPrivate ? '친선 PVP' : '경쟁전 PVP';
       recordMatchHistory(pvpModeLabel, oppName, didWin, delta);
       updateProfileUI();
@@ -6952,8 +7016,9 @@
                 const impactSpeed = Math.abs(velAlongNormal);
                 if (impactSpeed > 0.35) {
                   const impactRatio = Math.min(1, impactSpeed / 9.0);
-                  sound.playClack(impactRatio);
-                  spawnCollisionEffect(a.x + nx * a.radius, a.y + ny * a.radius, nx, ny, impactSpeed, profile.equippedStoneSkin || 'classic');
+                  const hitSkin = getTeamStoneSkin(state.turn || a.team);
+                  sound.playClack(impactRatio, hitSkin);
+                  spawnCollisionEffect(a.x + nx * a.radius, a.y + ny * a.radius, nx, ny, impactSpeed, hitSkin);
                   a.hitFlash = Math.max(a.hitFlash, 0.45 + impactRatio * 0.55);
                   b.hitFlash = Math.max(b.hitFlash, 0.45 + impactRatio * 0.55);
 
@@ -7717,7 +7782,7 @@
       const scale = isFalling ? Math.max(0.25, 1 - stone.fallProgress * 0.72) : 1;
       const alpha = isFalling ? Math.max(0, 1 - stone.fallProgress * 1.05) : 1;
       const r = stone.radius * scale;
-      const skinId = profile.equippedStoneSkin || 'classic';
+      const skinId = getTeamStoneSkin(stone.team);
 
       ctx.save();
       ctx.globalAlpha = alpha;
