@@ -257,13 +257,95 @@
 
     /* 애니메이션 */
     @keyframes bannerPop {
-      0%   { opacity: 0; transform: translate(-50%, -20%) scale(0.72); }
-      18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
-      32%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      78%  { opacity: 1; transform: translate(-50%, -55%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -80%) scale(0.94); }
+      0%   { opacity: 0; transform: translateY(10px) scale(0.76); }
+      18%  { opacity: 1; transform: translateY(0) scale(1.05); }
+      32%  { opacity: 1; transform: translateY(0) scale(1); }
+      80%  { opacity: 1; transform: translateY(-2px) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
     }
     .banner-animate { animation: bannerPop 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 한옥 현판 스타일 인게임 배너 */
+    .hanok-banner {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+      pointer-events: none;
+    }
+    .hanok-roof {
+      width: calc(100% + 22px);
+      height: 15px;
+      margin-bottom: -2px;
+      display: block;
+    }
+    .hanok-plaque {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px 9px;
+      border-radius: 5px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 240, 210, 0.10), transparent 70%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 14px),
+        linear-gradient(180deg, #2b1d14 0%, #1c120c 55%, #140c08 100%);
+      border: 1.5px solid rgba(212, 163, 89, 0.72);
+      box-shadow:
+        inset 0 0 0 1px rgba(253, 230, 138, 0.16),
+        inset 0 1px 10px rgba(0, 0, 0, 0.55),
+        0 4px 14px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .hanok-plaque::before,
+    .hanok-plaque::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(212, 163, 89, 0.28);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .hanok-plaque--epic {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(94, 192, 174, 0.18), transparent 72%),
+        linear-gradient(180deg, #162925 0%, #0e1c19 60%, #081210 100%);
+      border-color: rgba(127, 224, 197, 0.78);
+    }
+    .hanok-plaque--epic::before,
+    .hanok-plaque--epic::after {
+      border-color: rgba(243, 202, 116, 0.35);
+    }
+    .hanok-plaque--danger {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.22), transparent 72%),
+        linear-gradient(180deg, #331313 0%, #210b0b 60%, #160606 100%);
+      border-color: rgba(248, 113, 113, 0.78);
+    }
+    .hanok-plaque--danger::before,
+    .hanok-plaque--danger::after {
+      border-color: rgba(252, 165, 165, 0.30);
+    }
+    .hanok-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .hanok-text {
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
 
     @keyframes emoteFloat {
       0%   { opacity: 0; transform: translateY(10px) scale(0.86); }
@@ -710,7 +792,7 @@
             <svg class="w-6 h-6 text-[#f3ca74]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
             </svg>
-            <span class="text-xs font-black text-[#f3ca74] tracking-tight whitespace-nowrap">스테이지</span>
+            <span class="text-xs font-black text-[#f3ca74] tracking-tight whitespace-nowrap">스테이지모드</span>
           </button>
 
           <button id="subLocalBtn" type="button"
@@ -806,7 +888,7 @@
       <main class="flex-1 flex flex-col items-center justify-center w-full px-3 relative">
         <div id="boardStageEl" class="board-stage">
           <canvas id="gameCanvas"></canvas>
-          <div id="bannerContainer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px]"></div>
+          <div id="bannerContainer" class="pointer-events-none absolute inset-0 overflow-hidden rounded-[12px] flex flex-col items-center justify-start pt-[11%] gap-2 z-20"></div>
           <div id="emoteContainer" class="pointer-events-none absolute inset-x-2.5 top-2.5 flex flex-col gap-1.5 z-30"></div>
           <div id="pvpCountdownOverlay" class="hidden absolute inset-0 z-40 rounded-[18px] bg-black/50 backdrop-blur-[2px] flex-col items-center justify-center pointer-events-auto">
             <div id="pvpCountdownNum" class="text-7xl font-black metallic-gold-text drop-shadow-[0_6px_22px_rgba(0,0,0,0.85)] leading-none">3</div>
@@ -972,6 +1054,10 @@
                 <button type="button" data-chip-val="line" class="tier-chip tier-selected rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">일자 대형</button>
                 <button type="button" data-chip-val="triangle" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">삼각 대형</button>
                 <button type="button" data-chip-val="diamond" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">다이아</button>
+                <button type="button" data-chip-val="wings" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">학익진</button>
+                <button type="button" data-chip-val="fortress" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">철벽 방진</button>
+                <button type="button" data-chip-val="diagonal" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">사선진</button>
+                <button type="button" data-chip-val="split" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">양익진</button>
                 <button type="button" data-chip-val="random" class="tier-chip rounded-xl py-2 px-1 text-[11px] font-black cursor-pointer">랜덤</button>
               </div>
             </div>
@@ -1028,15 +1114,10 @@
       </div>
     </div>
 
-    <!-- (C) 검색입장 (4자리 코드 + PVP 대전 알 필터 공개방 목록) -->
+    <!-- (C) 공개방 목록 모달 -->
     <div id="roomListModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[84dvh]">
-        <h3 class="text-lg font-black text-[#f5efe6] mb-3 text-center">방 목록 &amp; 코드 입장</h3>
-        <div class="flex gap-2 mb-3">
-          <input id="joinCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="4자리 방 코드"
-            class="modern-input flex-1 rounded-xl px-3 py-2 text-sm font-mono font-black tracking-widest text-center" />
-          <button id="joinCodeBtn" type="button" class="btn-jade px-4 py-2 rounded-xl text-xs font-black cursor-pointer">입장</button>
-        </div>
+        <h3 class="text-lg font-black text-[#f5efe6] mb-3 text-center">공개방 목록</h3>
         <div id="roomFilterTabs" class="flex items-center gap-1 overflow-x-auto pb-1.5 mb-2"></div>
         <div id="roomListContainer" class="flex-1 min-h-[180px] max-h-[290px] overflow-y-auto space-y-2 pr-1 mb-3.5"></div>
         <button data-close-modal="roomListModal" type="button" class="btn-surface w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
@@ -1108,6 +1189,34 @@
         </div>
         <div id="shopItemList" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-3.5 min-h-[220px]"></div>
         <button data-close-modal="shopModal" type="button" class="btn-surface w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
+      </div>
+    </div>
+
+    <!-- (F-2) 스킨 인게임 미리보기 모달 -->
+    <div id="skinPreviewModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="w-full max-w-sm lacquer-card rounded-3xl p-4 sm:p-5 border-[#d4a359]/50 flex flex-col space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="skinPreviewTypeBadge" class="px-2 py-0.5 rounded-md bg-[#d4a359]/20 border border-[#d4a359]/45 text-[10px] font-black text-[#f3ca74]">바둑돌 미리보기</span>
+              <span id="skinPreviewAudioBadge" class="px-2 py-0.5 rounded-md bg-[#4ea898]/20 border border-[#4ea898]/45 text-[10px] font-bold text-[#7fe0c5]">🔊 타격음 재생</span>
+            </div>
+            <h3 id="skinPreviewTitle" class="text-base font-black text-[#f5efe6] mt-1 truncate">스킨 이름</h3>
+            <p id="skinPreviewDesc" class="text-[11px] text-[#aba092] truncate">스킨 설명</p>
+          </div>
+          <button id="skinPreviewCloseX" type="button" class="w-8 h-8 rounded-xl btn-surface text-xs font-black flex items-center justify-center cursor-pointer flex-shrink-0">✕</button>
+        </div>
+
+        <div class="relative rounded-2xl overflow-hidden border border-[#d4a359]/40 bg-[#140d08] shadow-inner">
+          <canvas id="skinPreviewCanvas" width="480" height="300" class="w-full aspect-[16/10] block"></canvas>
+        </div>
+
+        <div id="skinPreviewFeatureList" class="lacquer-inset rounded-xl px-3 py-2 text-[11px] text-[#f5efe6] space-y-1"></div>
+
+        <div class="flex items-center gap-2">
+          <button id="skinPreviewReplayBtn" type="button" class="btn-surface flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer">▶ 다시 맞히기</button>
+          <button id="skinPreviewActionBtn" type="button" class="btn-brass flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer">구매 / 장착</button>
+        </div>
       </div>
     </div>
 
@@ -1210,6 +1319,10 @@
               <button type="button" data-chip-val="line" class="tier-chip tier-selected rounded-xl py-1.5 text-[11px] font-black cursor-pointer">일자</button>
               <button type="button" data-chip-val="triangle" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">삼각</button>
               <button type="button" data-chip-val="diamond" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">다이아</button>
+              <button type="button" data-chip-val="wings" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">학익진</button>
+              <button type="button" data-chip-val="fortress" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">방진</button>
+              <button type="button" data-chip-val="diagonal" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">사선진</button>
+              <button type="button" data-chip-val="split" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">양익진</button>
               <button type="button" data-chip-val="random" class="tier-chip rounded-xl py-1.5 text-[11px] font-black cursor-pointer">랜덤</button>
             </div>
           </div>
@@ -1280,8 +1393,8 @@
     <div id="stageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/45 flex flex-col max-h-[86dvh]">
         <div class="text-center mb-2.5">
-          <h3 class="text-lg font-black text-[#f5efe6]">🚩 30단계 스테이지 도전</h3>
-          <p id="stageProgressText" class="text-[11px] font-bold text-[#d4a359] mt-0.5">현재 진행: 1 / 30단계 (0단계 클리어)</p>
+          <h3 class="text-lg font-black text-[#f5efe6]">🚩 50단계 스테이지 도전</h3>
+          <p id="stageProgressText" class="text-[11px] font-bold text-[#d4a359] mt-0.5">현재 진행: 1 / 50단계 (0단계 클리어)</p>
           <p id="stageNextRewardHint" class="text-[10px] text-[#7fe0c5] mt-0.5">다음 클리어 보상: +100알</p>
         </div>
         <div id="stageGridContainer" class="flex-1 min-h-[220px] max-h-[320px] overflow-y-auto grid grid-cols-5 gap-1.5 pr-1 mb-3.5"></div>
@@ -1493,7 +1606,7 @@
         <div id="practiceNoticeBox" class="hidden lacquer-inset rounded-2xl px-3 py-2.5 mb-3 border border-[#4ea898]/40">
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7fe0c5]">
             <span>🎯</span>
-            <span>연습 대전은 전적 및 보유알에 반영되지 않습니다</span>
+            <span id="practiceNoticeText">연습 대전은 전적 및 보유알에 반영되지 않습니다</span>
           </span>
         </div>
 
@@ -1932,7 +2045,7 @@
       { amount: 10000, short: '10,000알', label: '전설', badgeBg: 'rgba(212, 163, 89, 0.22)', badgeText: '#fde68a' }
     ];
 
-    const FORMATION_LABELS = { line: '일자 대형', triangle: '삼각 대형', diamond: '다이아몬드', random: '랜덤 배치' };
+    const FORMATION_LABELS = { line: '일자 대형', triangle: '삼각 대형', diamond: '다이아몬드', wings: '학익진', fortress: '철벽 방진', diagonal: '사선진', split: '양익진', random: '랜덤 배치' };
     const DIFFICULTY_LABELS = { easy: '쉬움', medium: '보통', hard: '어려움' };
 
     const ROOMS_COL = 'shin_alkkagi_pvp_rooms';
@@ -2048,7 +2161,7 @@
     const checkinDotSolid = document.getElementById('checkinDotSolid');
 
     const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    let ctx = canvas.getContext('2d');
     const boardStageEl = document.getElementById('boardStageEl');
     const pvpMatchBanner = document.getElementById('pvpMatchBanner');
     const pvpMatchBannerText = document.getElementById('pvpMatchBannerText');
@@ -2112,7 +2225,6 @@
     const roomListModal = document.getElementById('roomListModal');
     const roomFilterTabs = document.getElementById('roomFilterTabs');
     const roomListContainer = document.getElementById('roomListContainer');
-    const joinCodeInput = document.getElementById('joinCodeInput');
     const quickEmptyModal = document.getElementById('quickEmptyModal');
     const quickEmptyTitle = document.getElementById('quickEmptyTitle');
     const rankingModal = document.getElementById('rankingModal');
@@ -2232,11 +2344,16 @@
     }
 
     function openModal(el) { if (!el) return; el.classList.remove('hidden'); el.classList.add('flex'); }
-    function closeModal(el) { if (!el) return; el.classList.add('hidden'); el.classList.remove('flex'); }
+    function closeModal(el) {
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+      if (el.id === 'skinPreviewModal' && typeof stopSkinPreview === 'function') stopSkinPreview();
+    }
     function closeAllModals() {
       [
         nicknameModal, createRoomModal, roomListModal, quickEmptyModal,
-        rankingModal, shopModal, checkinModal, guideModal, practiceModal,
+        rankingModal, shopModal, document.getElementById('skinPreviewModal'), checkinModal, guideModal, practiceModal,
         waitingModal, forfeitConfirmModal, gameOverModal, termsModal, obstacleVoteModal, obstacleSelectModal, goldPayModal, stageModal,
         document.getElementById('soundControlModal'), document.getElementById('settingsModal'),
         document.getElementById('tutorialModal'), document.getElementById('friendlyPvpModal'),
@@ -2318,26 +2435,57 @@
 
       get output() { return this.compressor || (this.ctx ? this.ctx.destination : null); }
 
+      // 둔탁하고 묵직한 바둑알 착수소리 (UI 클릭음)
       playTap() {
         try {
           const ac = this.ensureContext();
           if (!ac || !this.output) return;
           const now = ac.currentTime;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(1580 + Math.random() * 110, now);
-          osc.frequency.exponentialRampToValueAtTime(920, now + 0.015);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.1, now + 0.001);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.019);
-          osc.connect(gain); gain.connect(this.output);
-          osc.start(now); osc.stop(now + 0.022);
+          const jitter = 0.96 + Math.random() * 0.08;
+
+          // 1) 나무 바둑판의 둔탁한 울림
+          const woodOsc = ac.createOscillator();
+          const woodGain = ac.createGain();
+          woodOsc.type = 'triangle';
+          woodOsc.frequency.setValueAtTime(220 * jitter, now);
+          woodOsc.frequency.exponentialRampToValueAtTime(76 * jitter, now + 0.042);
+          woodGain.gain.setValueAtTime(0.0001, now);
+          woodGain.gain.linearRampToValueAtTime(0.20, now + 0.002);
+          woodGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.046);
+          woodOsc.connect(woodGain); woodGain.connect(this.output);
+          woodOsc.start(now); woodOsc.stop(now + 0.05);
+
+          // 2) 돌이 판에 닿는 부드러운 착수 포인트
+          const stoneOsc = ac.createOscillator();
+          const stoneGain = ac.createGain();
+          stoneOsc.type = 'sine';
+          stoneOsc.frequency.setValueAtTime(480 * jitter, now);
+          stoneOsc.frequency.exponentialRampToValueAtTime(175 * jitter, now + 0.022);
+          stoneGain.gain.setValueAtTime(0.0001, now);
+          stoneGain.gain.linearRampToValueAtTime(0.13, now + 0.0012);
+          stoneGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.025);
+          stoneOsc.connect(stoneGain); stoneGain.connect(this.output);
+          stoneOsc.start(now); stoneOsc.stop(now + 0.03);
+
+          // 3) 고음 튀지 않게 로우패스된 짧은 목재 질감 노이즈
+          if (this.noiseBuffer) {
+            const n = ac.createBufferSource();
+            n.buffer = this.noiseBuffer;
+            const lp = ac.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(850, now);
+            const nGain = ac.createGain();
+            nGain.gain.setValueAtTime(0.0001, now);
+            nGain.gain.linearRampToValueAtTime(0.18, now + 0.001);
+            nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.018);
+            n.connect(lp); lp.connect(nGain); nGain.connect(this.output);
+            n.start(now); n.stop(now + 0.022);
+          }
         } catch (_) {}
       }
 
-      // 무겁고 채찍처럼 날카로운 충돌음 ("콱! / 짝!")
-      playClack(intensity) {
+      // 무겁고 채찍처럼 날카로운 기본 타격감 + 20종 바둑알 스킨별 고유 효과음
+      playClack(intensity, skinId = (typeof profile !== 'undefined' && profile.equippedStoneSkin) ? profile.equippedStoneSkin : 'classic') {
         try {
           const ac = this.ensureContext();
           if (!ac || !this.output) return;
@@ -2383,6 +2531,250 @@
           bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
           bodyOsc.connect(bodyGain); bodyGain.connect(this.output);
           bodyOsc.start(now); bodyOsc.stop(now + 0.08);
+
+          // 스킨별 고유 음색 레이어 (강력한 타격감 + 20종 스킨별 확실한 시그니처 사운드)
+          const fxOsc = (type, f1, f2, dur, amp, delay = 0) => {
+            const t = now + delay;
+            const o = ac.createOscillator();
+            const g = ac.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(f1 * pitchJitter, t);
+            o.frequency.exponentialRampToValueAtTime(Math.max(40, f2 * pitchJitter), t + dur);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp * (0.62 + vol * 0.38), t + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+            o.connect(g); g.connect(this.output);
+            o.start(t); o.stop(t + dur + 0.015);
+          };
+
+          const fxNoise = (filterType, f1, f2, q, dur, amp, delay = 0) => {
+            if (!this.noiseBuffer) return;
+            const t = now + delay;
+            const n = ac.createBufferSource();
+            n.buffer = this.noiseBuffer;
+            const flt = ac.createBiquadFilter();
+            flt.type = filterType;
+            flt.frequency.setValueAtTime(f1, t);
+            flt.frequency.exponentialRampToValueAtTime(Math.max(60, f2), t + dur);
+            flt.Q.setValueAtTime(q, t);
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(amp * (0.6 + vol * 0.4), t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            n.connect(flt); flt.connect(g); g.connect(this.output);
+            n.start(t); n.stop(t + dur + 0.02);
+          };
+
+          if (skinId === 'classic') {
+            fxOsc('triangle', 320, 125, 0.09, 0.24);
+          } else if (skinId === 'jade') {
+            // 비취옥: 맑고 청아한 옥구슬·청자 종소리
+            fxOsc('sine', 1568, 2350, 0.24, 0.34);
+            fxOsc('sine', 2350, 3136, 0.20, 0.24, 0.012);
+            fxOsc('triangle', 784, 1174, 0.18, 0.20);
+          } else if (skinId === 'cobalt') {
+            // 코발트블루: 깊고 청량한 물방울·사파이어 공명
+            fxOsc('sine', 580, 1480, 0.16, 0.36);
+            fxOsc('sine', 190, 82, 0.18, 0.34);
+            fxOsc('sine', 1160, 1760, 0.14, 0.20, 0.03);
+          } else if (skinId === 'amber') {
+            // 호박석: 묵직하고 따뜻한 꿀빛 원목·호박 공명
+            fxOsc('triangle', 520, 270, 0.18, 0.38);
+            fxOsc('sine', 780, 410, 0.15, 0.26);
+            fxOsc('sine', 160, 75, 0.16, 0.30);
+          } else if (skinId === 'ruby') {
+            // 루비레드: 날카롭고 강렬한 보석 파열음
+            fxOsc('triangle', 2200, 1080, 0.16, 0.36);
+            fxOsc('sine', 3300, 1650, 0.14, 0.26);
+            fxOsc('sawtooth', 320, 110, 0.12, 0.24);
+          } else if (skinId === 'amethyst') {
+            // 자수정: 신비로운 2단 크리스탈 아르페지오
+            fxOsc('sine', 1175, 1760, 0.22, 0.32);
+            fxOsc('sine', 1760, 2637, 0.22, 0.26, 0.045);
+            fxOsc('triangle', 880, 1318, 0.18, 0.18);
+          } else if (skinId === 'obsidian') {
+            // 흑요석 & 진주: 날카로운 유리·흑요석 쨍! + 진주 광택 링
+            fxOsc('square', 2850, 1720, 0.11, 0.24);
+            fxOsc('sine', 4100, 2600, 0.16, 0.26);
+            fxNoise('highpass', 3800, 2200, 1.8, 0.08, 0.45);
+          } else if (skinId === 'emerald') {
+            // 에메랄드 크라운: 화려한 황금 왕관 보석 화음
+            fxOsc('sine', 1318, 1975, 0.24, 0.32);
+            fxOsc('sine', 1661, 2489, 0.22, 0.26, 0.02);
+            fxOsc('triangle', 659, 987, 0.18, 0.22);
+          } else if (skinId === 'sakura') {
+            // 벚꽃 에디션: 봄바람과 맑은 풍경(풍령) 울림
+            fxOsc('sine', 1046, 1568, 0.26, 0.32);
+            fxOsc('sine', 1318, 1975, 0.24, 0.24, 0.045);
+            fxNoise('bandpass', 2400, 1100, 1.4, 0.20, 0.28);
+          } else if (skinId === 'cyber') {
+            // 사이버 네온: 강렬한 네온 레이저 잽 + 디지털 칩 임팩트
+            fxOsc('sawtooth', 2400, 220, 0.17, 0.34);
+            fxOsc('square', 1500, 3200, 0.10, 0.22, 0.02);
+            fxOsc('sine', 210, 58, 0.16, 0.36);
+          } else if (skinId === 'tiger') {
+            // 호랑이: 맹수의 날카로운 포효 ("어흥!")
+            const tOsc = ac.createOscillator();
+            const tLfo = ac.createOscillator();
+            const tLfoG = ac.createGain();
+            const tFlt = ac.createBiquadFilter();
+            const tGain = ac.createGain();
+            tOsc.type = 'sawtooth';
+            tOsc.frequency.setValueAtTime(245 * pitchJitter, now);
+            tOsc.frequency.exponentialRampToValueAtTime(84 * pitchJitter, now + 0.28);
+            tLfo.type = 'sine'; tLfo.frequency.setValueAtTime(38, now);
+            tLfoG.gain.setValueAtTime(22, now);
+            tLfo.connect(tLfoG); tLfoG.connect(tOsc.frequency);
+            tFlt.type = 'bandpass'; tFlt.frequency.setValueAtTime(640, now); tFlt.Q.setValueAtTime(1.8, now);
+            tGain.gain.setValueAtTime(0.0001, now);
+            tGain.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.01);
+            tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.29);
+            tOsc.connect(tFlt); tFlt.connect(tGain); tGain.connect(this.output);
+            tOsc.start(now); tOsc.stop(now + 0.31);
+            tLfo.start(now); tLfo.stop(now + 0.31);
+            fxNoise('bandpass', 950, 340, 1.3, 0.24, 0.44);
+          } else if (skinId === 'cat') {
+            // 고양이: 선명하고 앙증맞은 "야옹~!"
+            const meow = (mult, amp) => {
+              const o = ac.createOscillator();
+              const g = ac.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(680 * mult * pitchJitter, now);
+              o.frequency.linearRampToValueAtTime(1320 * mult * pitchJitter, now + 0.075);
+              o.frequency.linearRampToValueAtTime(840 * mult * pitchJitter, now + 0.22);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(amp * (0.65 + vol * 0.35), now + 0.012);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+              o.connect(g); g.connect(this.output);
+              o.start(now); o.stop(now + 0.26);
+            };
+            meow(1, 0.34);
+            meow(2, 0.18);
+          } else if (skinId === 'panda') {
+            // 판다: 통통 튀는 대나무 목탁 2연타 ("통! 딱!")
+            fxOsc('sine', 490, 290, 0.13, 0.40);
+            fxOsc('triangle', 740, 440, 0.10, 0.26);
+            fxOsc('sine', 660, 390, 0.11, 0.34, 0.055);
+          } else if (skinId === 'fox') {
+            // 구미호: 여우 요괴의 신비로운 울음 + 요술 방울
+            const fOsc = ac.createOscillator();
+            const fG = ac.createGain();
+            fOsc.type = 'sine';
+            fOsc.frequency.setValueAtTime(860 * pitchJitter, now);
+            fOsc.frequency.linearRampToValueAtTime(1680 * pitchJitter, now + 0.07);
+            fOsc.frequency.exponentialRampToValueAtTime(1040 * pitchJitter, now + 0.24);
+            fG.gain.setValueAtTime(0.0001, now);
+            fG.gain.linearRampToValueAtTime(0.36 * (0.65 + vol * 0.35), now + 0.01);
+            fG.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
+            fOsc.connect(fG); fG.connect(this.output);
+            fOsc.start(now); fOsc.stop(now + 0.27);
+            fxOsc('triangle', 2093, 2793, 0.18, 0.22, 0.03);
+          } else if (skinId === 'rabbit') {
+            // 달토끼: 통통 튀는 경쾌한 보잉 + 옥토끼 방울
+            fxOsc('sine', 520, 1480, 0.18, 0.38);
+            fxOsc('sine', 1760, 2637, 0.22, 0.26, 0.04);
+          } else if (skinId === 'bear') {
+            // 반달곰: 묵직한 곰 발바닥 타격 + 거친 저음 포효("크르릉!")
+            fxOsc('sine', 150, 44, 0.26, 0.52);
+            fxOsc('triangle', 260, 72, 0.18, 0.40);
+
+            const roarOsc = ac.createOscillator();
+            const roarLfo = ac.createOscillator();
+            const roarLfoGain = ac.createGain();
+            const roarFilter = ac.createBiquadFilter();
+            const roarGain = ac.createGain();
+
+            roarOsc.type = 'sawtooth';
+            roarOsc.frequency.setValueAtTime(175 * pitchJitter, now);
+            roarOsc.frequency.linearRampToValueAtTime(125 * pitchJitter, now + 0.11);
+            roarOsc.frequency.exponentialRampToValueAtTime(66 * pitchJitter, now + 0.34);
+
+            roarLfo.type = 'sine';
+            roarLfo.frequency.setValueAtTime(28, now);
+            roarLfoGain.gain.setValueAtTime(16, now);
+            roarLfo.connect(roarLfoGain);
+            roarLfoGain.connect(roarOsc.frequency);
+
+            roarFilter.type = 'lowpass';
+            roarFilter.frequency.setValueAtTime(680, now);
+            roarFilter.frequency.exponentialRampToValueAtTime(260, now + 0.34);
+            roarFilter.Q.setValueAtTime(2.6, now);
+
+            roarGain.gain.setValueAtTime(0.0001, now);
+            roarGain.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.015);
+            roarGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+
+            roarOsc.connect(roarFilter);
+            roarFilter.connect(roarGain);
+            roarGain.connect(this.output);
+            roarOsc.start(now); roarOsc.stop(now + 0.37);
+            roarLfo.start(now); roarLfo.stop(now + 0.37);
+
+            fxNoise('bandpass', 520, 210, 1.5, 0.28, 0.42);
+          } else if (skinId === 'owl') {
+            // 지혜의 부엉이: 밤하늘의 2단 울음 ("부엉~ 부엉!")
+            fxOsc('sine', 560, 420, 0.14, 0.36);
+            fxOsc('triangle', 280, 210, 0.14, 0.22);
+            fxOsc('sine', 620, 390, 0.22, 0.38, 0.11);
+          } else if (skinId === 'galaxy') {
+            // 은하수 성운: 우주 워프 스윕 + 별빛 스파클
+            fxOsc('sine', 160, 520, 0.22, 0.32);
+            fxOsc('sine', 1800, 3100, 0.24, 0.28);
+            fxOsc('triangle', 2400, 3800, 0.22, 0.22, 0.04);
+          } else if (skinId === 'phoenix') {
+            // 주작의 불꽃: 봉황의 날카로운 울음 + 타오르는 화염 폭발음
+            fxOsc('sawtooth', 1450, 2900, 0.20, 0.28);
+            fxOsc('sine', 2100, 1350, 0.22, 0.24, 0.04);
+            fxOsc('sine', 165, 55, 0.22, 0.40);
+            fxNoise('bandpass', 520, 1950, 1.1, 0.28, 0.56);
+          } else if (skinId === 'gold_dragon') {
+            // 황금용왕(최고위 전설): 천둥 대지진 임팩트 + 용의 웅장한 포효 + 황금 대종/징 여운!
+            fxOsc('sine', 155, 36, 0.48, 0.62);
+            fxOsc('triangle', 285, 62, 0.28, 0.45);
+
+            // 1) 웅장한 용의 포효 (듀얼 디튠 톱니파 + 성대 진동 LFO + 공명 필터)
+            const dLfo = ac.createOscillator();
+            const dLfoG = ac.createGain();
+            dLfo.type = 'sine';
+            dLfo.frequency.setValueAtTime(32, now);
+            dLfoG.gain.setValueAtTime(20, now);
+
+            const dFlt = ac.createBiquadFilter();
+            dFlt.type = 'lowpass';
+            dFlt.frequency.setValueAtTime(1480, now);
+            dFlt.frequency.exponentialRampToValueAtTime(340, now + 0.54);
+            dFlt.Q.setValueAtTime(3.2, now);
+
+            const dGain = ac.createGain();
+            dGain.gain.setValueAtTime(0.0001, now);
+            dGain.gain.linearRampToValueAtTime(0.42 * (0.65 + vol * 0.35), now + 0.018);
+            dGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.56);
+
+            [185, 193].forEach((baseF) => {
+              const ro = ac.createOscillator();
+              ro.type = 'sawtooth';
+              ro.frequency.setValueAtTime(baseF * pitchJitter, now);
+              ro.frequency.linearRampToValueAtTime(baseF * 0.72 * pitchJitter, now + 0.16);
+              ro.frequency.exponentialRampToValueAtTime(baseF * 0.41 * pitchJitter, now + 0.54);
+              dLfo.connect(dLfoG);
+              dLfoG.connect(ro.frequency);
+              ro.connect(dFlt);
+              ro.start(now); ro.stop(now + 0.58);
+            });
+            dFlt.connect(dGain);
+            dGain.connect(this.output);
+            dLfo.start(now); dLfo.stop(now + 0.58);
+
+            // 2) 용의 숨결/불꽃 굉음
+            fxNoise('bandpass', 1250, 260, 1.2, 0.48, 0.55);
+
+            // 3) 황금 징 & 편종 웅장한 5음계 화음 여운
+            fxOsc('triangle', 293.66, 290.0, 0.65, 0.34);
+            fxOsc('sine', 440.0, 438.0, 0.68, 0.30, 0.015);
+            fxOsc('sine', 587.33, 585.0, 0.65, 0.26, 0.03);
+            fxOsc('sine', 880.0, 878.0, 0.58, 0.22, 0.045);
+            fxOsc('sine', 1760.0, 1756.0, 0.48, 0.15, 0.06);
+          }
         } catch (_) {}
       }
 
@@ -2658,41 +3050,77 @@
         }
       }
 
-      startBgmIfEnabled() {
+      restartBgm(overrideBoardId = null) {
+        this.stopBgm();
+        this.bgmStep = 0;
+        this.startBgmIfEnabled(overrideBoardId);
+      }
+
+      startBgmIfEnabled(overrideBoardId = null) {
         if (!this.bgmEnabled || this.muted || this.volume <= 0 || this.bgmTimer || !this.ctx || !this.masterGain || document.hidden) return;
-        // 은은한 한국 전통 5음계(레·미·솔·라·시) 가야금풍 배경음악 루프
-        const melody = [
-          293.66, 440.00, 392.00, 329.63,
-          293.66, 392.00, 440.00, 587.33,
-          493.88, 440.00, 392.00, 329.63,
-          293.66, 329.63, 392.00, 293.66
-        ];
+        const BOARD_BGM_THEMES = {
+          kaya:            { notes: [293.66, 440.00, 392.00, 329.63, 293.66, 392.00, 440.00, 587.33], interval: 700, wave: 'sine',     padWave: 'triangle', gain: 0.046 },
+          bamboo:          { notes: [587.33, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99], interval: 560, wave: 'sine',     padWave: 'sine',     gain: 0.038 },
+          walnut:          { notes: [196.00, 246.94, 293.66, 220.00, 196.00, 293.66, 329.63, 246.94], interval: 820, wave: 'triangle', padWave: 'sine',     gain: 0.048 },
+          rosewood:        { notes: [220.00, 261.63, 329.63, 293.66, 220.00, 329.63, 392.00, 261.63], interval: 760, wave: 'triangle', padWave: 'triangle', gain: 0.045 },
+          marble:          { notes: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 523.25, 659.25], interval: 620, wave: 'sine',     padWave: 'sine',     gain: 0.038 },
+          obsidian_slate:  { notes: [164.81, 246.94, 329.63, 246.94, 196.00, 293.66, 246.94, 164.81], interval: 860, wave: 'sine',     padWave: 'triangle', gain: 0.050 },
+          jade_board:      { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 783.99, 659.25, 587.33], interval: 680, wave: 'sine',     padWave: 'sine',     gain: 0.035 },
+          lacquer_gold:    { notes: [261.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 261.63], interval: 720, wave: 'triangle', padWave: 'sine',     gain: 0.044 },
+          sakura_wood:     { notes: [440.00, 493.88, 587.33, 659.25, 880.00, 659.25, 587.33, 493.88], interval: 600, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
+          blueprint:       { notes: [329.63, 493.88, 659.25, 493.88, 392.00, 587.33, 659.25, 493.88], interval: 460, wave: 'triangle', padWave: 'sine',     gain: 0.036 },
+          brushed_steel:   { notes: [246.94, 369.99, 493.88, 369.99, 293.66, 440.00, 493.88, 369.99], interval: 580, wave: 'triangle', padWave: 'triangle', gain: 0.036 },
+          cyber_grid:      { notes: [220.00, 329.63, 440.00, 659.25, 880.00, 659.25, 440.00, 523.25], interval: 360, wave: 'sawtooth', padWave: 'triangle', gain: 0.022 },
+          ocean_reef:      { notes: [261.63, 311.13, 392.00, 466.16, 392.00, 311.13, 293.66, 261.63], interval: 840, wave: 'sine',     padWave: 'sine',     gain: 0.045 },
+          sunset_amber:    { notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 293.66], interval: 660, wave: 'triangle', padWave: 'sine',     gain: 0.042 },
+          aurora:          { notes: [392.00, 493.88, 587.33, 739.99, 587.33, 493.88, 440.00, 392.00], interval: 780, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
+          mother_of_pearl: { notes: [523.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25], interval: 640, wave: 'sine',     padWave: 'triangle', gain: 0.036 },
+          starlight:       { notes: [349.23, 523.25, 698.46, 880.00, 698.46, 523.25, 440.00, 349.23], interval: 740, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
+          crimson_royal:   { notes: [246.94, 329.63, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63], interval: 580, wave: 'triangle', padWave: 'triangle', gain: 0.042 },
+          celestial_jade:  { notes: [698.46, 880.00, 1046.50, 1396.91, 1046.50, 880.00, 783.99, 698.46], interval: 650, wave: 'sine',   padWave: 'sine',     gain: 0.034 },
+          imperial_gold:   { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63], interval: 540, wave: 'triangle', padWave: 'triangle', gain: 0.044 }
+        };
+        const LOBBY_SAGEUK_THEME = {
+          notes: [
+            293.66, 329.63, 392.00, 440.00,
+            587.33, 523.25, 440.00, 392.00,
+            329.63, 293.66, 220.00, 293.66,
+            392.00, 440.00, 329.63, 293.66
+          ],
+          interval: 680,
+          wave: 'sine',
+          padWave: 'triangle',
+          gain: 0.048
+        };
+        const isIngame = typeof state !== 'undefined' && state.screen === 'game-screen';
+        const activeBoardId = overrideBoardId || ((typeof profile !== 'undefined' && profile.equippedBoardSkin) ? profile.equippedBoardSkin : 'kaya');
+        const theme = (overrideBoardId || isIngame) ? (BOARD_BGM_THEMES[activeBoardId] || BOARD_BGM_THEMES.kaya) : LOBBY_SAGEUK_THEME;
         const playStep = () => {
           if (!this.bgmEnabled || this.muted || this.volume <= 0 || !this.ctx || !this.masterGain || document.hidden) return;
           try {
             const ac = this.ctx;
             if (ac.state === 'suspended') return;
             const now = ac.currentTime;
-            const freq = melody[this.bgmStep % melody.length];
+            const freq = theme.notes[this.bgmStep % theme.notes.length];
             const isDownbeat = this.bgmStep % 4 === 0;
             this.bgmStep++;
 
             const osc = ac.createOscillator();
             const g = ac.createGain();
-            osc.type = 'sine';
+            osc.type = theme.wave;
             osc.frequency.setValueAtTime(freq, now);
             g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(isDownbeat ? 0.048 : 0.032, now + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.0004, now + 0.72);
+            g.gain.linearRampToValueAtTime(isDownbeat ? theme.gain : theme.gain * 0.68, now + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0004, now + Math.max(0.32, theme.interval / 1000 * 1.02));
             osc.connect(g);
             g.connect(this.masterGain);
             osc.start(now);
-            osc.stop(now + 0.75);
+            osc.stop(now + Math.max(0.35, theme.interval / 1000 * 1.05));
 
             if (isDownbeat) {
               const pad = ac.createOscillator();
               const pg = ac.createGain();
-              pad.type = 'triangle';
+              pad.type = theme.padWave;
               pad.frequency.setValueAtTime(freq * 0.5, now);
               pg.gain.setValueAtTime(0.0001, now);
               pg.gain.linearRampToValueAtTime(0.022, now + 0.08);
@@ -2705,7 +3133,7 @@
           } catch (_) {}
         };
         playStep();
-        this.bgmTimer = setInterval(playStep, 700);
+        this.bgmTimer = setInterval(playStep, theme.interval);
       }
 
       toggleMute() {
@@ -2744,8 +3172,13 @@
       missionDate: '',
       missionProgress: { play: 0, win: 0, emote: 0 },
       missionClaimed: { play: false, win: false, emote: false },
-      achieveFlags: { firstWin: false, doubleKo: false, igniteWin: false },
-      achieveClaimed: { firstWin: false, doubleKo: false, igniteWin: false, stage10: false, skin3: false, wins10: false },
+      achieveFlags: { firstWin: false, doubleKo: false, tripleKo: false, igniteWin: false, perfectWin: false, streak3: false },
+      achieveClaimed: {
+        firstWin: false, stage1: false, friends1: false, streak3: false,
+        doubleKo: false, tripleKo: false, igniteWin: false, perfectWin: false,
+        stage5: false, stage10: false, stage20: false, stage30: false, stage40: false, stage50: false,
+        lv5: false, lv10: false, wins10: false, wins30: false, skin3: false, skin8: false
+      },
       matchHistory: []
     };
 
@@ -2756,12 +3189,26 @@
     ];
 
     const ACHIEVEMENTS = [
-      { id: 'firstWin',  title: '첫 승리의 기쁨',   desc: '통산 1승 달성',               rewardAl: 300,  rewardGold: 0, check: () => (profile.wins || 0) >= 1 || profile.achieveFlags.firstWin },
-      { id: 'doubleKo',  title: '짜릿한 1타 2피!',  desc: '한 턴에 상대 돌 2개 이상 아웃', rewardAl: 500,  rewardGold: 1, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.doubleKo) },
-      { id: 'igniteWin', title: '불꽃 역전승',      desc: '불꽃 각성 상태에서 승리',     rewardAl: 500,  rewardGold: 1, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.igniteWin) },
-      { id: 'stage10',   title: '스테이지 정복자',  desc: '스테이지 10단계 클리어',      rewardAl: 1000, rewardGold: 2, check: () => (Number(profile.stageCleared) || 0) >= 10 },
-      { id: 'skin3',     title: '패션의 시작',      desc: '돌 또는 판 스킨 3개 이상 보유', rewardAl: 400, rewardGold: 1, check: () => ((profile.ownedStoneSkins?.length || 1) + (profile.ownedBoardSkins?.length || 1) - 2) >= 2 || (profile.ownedStoneSkins?.length || 1) >= 3 || (profile.ownedBoardSkins?.length || 1) >= 3 },
-      { id: 'wins10',    title: '알까기 고수',      desc: '통산 PVP 10승 달성',          rewardAl: 1500, rewardGold: 3, check: () => (profile.wins || 0) >= 10 }
+      { id: 'firstWin',   title: '첫 승리의 기쁨',     desc: '통산 1승 달성',                  rewardAl: 300,  rewardGold: 0, check: () => (profile.wins || 0) >= 1 || Boolean(profile.achieveFlags && profile.achieveFlags.firstWin) },
+      { id: 'stage1',     title: '수련의 첫 걸음',     desc: '스테이지 1단계 클리어',          rewardAl: 200,  rewardGold: 0, check: () => (Number(profile.stageCleared) || 0) >= 1 },
+      { id: 'friends1',   title: '알까기 메이트',      desc: '온라인 친구 1명 이상 등록',      rewardAl: 300,  rewardGold: 0, check: () => (typeof state !== 'undefined' && Array.isArray(state.friendsList) && state.friendsList.length >= 1) },
+      { id: 'doubleKo',   title: '짜릿한 1타 2피!',    desc: '한 턴에 상대 돌 2개 이상 아웃',  rewardAl: 500,  rewardGold: 1, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.doubleKo) },
+      { id: 'tripleKo',   title: '전설의 1타 3피!',    desc: '한 턴에 상대 돌 3개 이상 아웃',  rewardAl: 1200, rewardGold: 2, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.tripleKo) },
+      { id: 'igniteWin',  title: '불꽃 역전승',        desc: '불꽃 각성 상태에서 승리',        rewardAl: 500,  rewardGold: 1, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.igniteWin) },
+      { id: 'perfectWin', title: '무실점 완승',        desc: '내 돌을 하나도 잃지 않고 승리',  rewardAl: 700,  rewardGold: 1, check: () => Boolean(profile.achieveFlags && profile.achieveFlags.perfectWin) },
+      { id: 'streak3',    title: '파죽지세 3연승',     desc: 'PVP 3연승 달성',                 rewardAl: 600,  rewardGold: 1, check: () => (profile.winStreak || 0) >= 3 || Boolean(profile.achieveFlags && profile.achieveFlags.streak3) },
+      { id: 'stage5',     title: '도장 깨기 입문',     desc: '스테이지 5단계 클리어',          rewardAl: 400,  rewardGold: 1, check: () => (Number(profile.stageCleared) || 0) >= 5 },
+      { id: 'stage10',    title: '스테이지 정복자',    desc: '스테이지 10단계 클리어',         rewardAl: 1000, rewardGold: 2, check: () => (Number(profile.stageCleared) || 0) >= 10 },
+      { id: 'stage20',    title: '고수의 관문',        desc: '스테이지 20단계 클리어',         rewardAl: 2000, rewardGold: 3, check: () => (Number(profile.stageCleared) || 0) >= 20 },
+      { id: 'stage30',    title: '무림 고수',          desc: '스테이지 30단계 클리어',         rewardAl: 3000, rewardGold: 3, check: () => (Number(profile.stageCleared) || 0) >= 30 },
+      { id: 'stage40',    title: '전설의 문턱',        desc: '스테이지 40단계 클리어',         rewardAl: 4000, rewardGold: 4, check: () => (Number(profile.stageCleared) || 0) >= 40 },
+      { id: 'stage50',    title: '천하제일 알까기',    desc: '스테이지 50단계 올클리어',       rewardAl: 6000, rewardGold: 6, check: () => (Number(profile.stageCleared) || 0) >= 50 },
+      { id: 'lv5',        title: '신예 입문',          desc: '레벨 5 달성',                    rewardAl: 600,  rewardGold: 1, check: () => (Number(profile.level) || 1) >= 5 },
+      { id: 'lv10',       title: '백전노장',           desc: '레벨 10 달성',                   rewardAl: 1500, rewardGold: 2, check: () => (Number(profile.level) || 1) >= 10 },
+      { id: 'wins10',     title: '알까기 고수',        desc: '통산 PVP 10승 달성',             rewardAl: 1500, rewardGold: 3, check: () => (profile.wins || 0) >= 10 },
+      { id: 'wins30',     title: '알까기 대사범',      desc: '통산 PVP 30승 달성',             rewardAl: 3500, rewardGold: 5, check: () => (profile.wins || 0) >= 30 },
+      { id: 'skin3',      title: '패션의 시작',        desc: '돌·판 스킨 합계 3개 이상 보유',  rewardAl: 400,  rewardGold: 1, check: () => ((profile.ownedStoneSkins?.length || 1) + (profile.ownedBoardSkins?.length || 1)) >= 3 },
+      { id: 'skin8',      title: '스킨 컬렉터',        desc: '돌·판 스킨 합계 8개 이상 보유',  rewardAl: 1200, rewardGold: 2, check: () => ((profile.ownedStoneSkins?.length || 1) + (profile.ownedBoardSkins?.length || 1)) >= 8 }
     ];
 
     const LEVEL_REWARDS = {
@@ -2895,7 +3342,12 @@
      * 6. 순수 DOM 화면 전환 함수 (showScreen) & 스플래시 타이머 관리
      * -------------------------------------------------------------------------- */
     function showScreen(screenId) {
+      const wasIngame = state.screen === 'game-screen';
       state.screen = screenId;
+      const nowIngame = screenId === 'game-screen';
+      if (wasIngame !== nowIngame && typeof sound !== 'undefined' && sound.restartBgm) {
+        sound.restartBgm();
+      }
       const screens = [
         { id: 'splash-screen', el: splashScreen },
         { id: 'title-screen',  el: titleScreen },
@@ -3212,7 +3664,7 @@
           missionDate: profile.missionDate || '',
           missionProgress: profile.missionProgress || { play: 0, win: 0, emote: 0 },
           missionClaimed: profile.missionClaimed || { play: false, win: false, emote: false },
-          achieveFlags: profile.achieveFlags || { firstWin: false, doubleKo: false, igniteWin: false },
+          achieveFlags: profile.achieveFlags || { firstWin: false, doubleKo: false, tripleKo: false, igniteWin: false, perfectWin: false, streak3: false },
           achieveClaimed: profile.achieveClaimed || { firstWin: false, doubleKo: false, igniteWin: false, stage10: false, skin3: false, wins10: false },
           matchHistory: Array.isArray(profile.matchHistory) ? profile.matchHistory.slice(0, 10) : [],
           updatedAt: Date.now()
@@ -3249,12 +3701,13 @@
           if (d.missionDate) profile.missionDate = d.missionDate;
           if (d.missionProgress) profile.missionProgress = { play: 0, win: 0, emote: 0, ...d.missionProgress };
           if (d.missionClaimed) profile.missionClaimed = { play: false, win: false, emote: false, ...d.missionClaimed };
-          if (d.achieveFlags) profile.achieveFlags = { firstWin: false, doubleKo: false, igniteWin: false, ...d.achieveFlags };
+          if (d.achieveFlags) profile.achieveFlags = { firstWin: false, doubleKo: false, tripleKo: false, igniteWin: false, perfectWin: false, streak3: false, ...d.achieveFlags };
           if (d.achieveClaimed) profile.achieveClaimed = { firstWin: false, doubleKo: false, igniteWin: false, stage10: false, skin3: false, wins10: false, ...d.achieveClaimed };
           if (Array.isArray(d.matchHistory)) profile.matchHistory = d.matchHistory.slice(0, 10);
           profile.dailyRefillDate = d.dailyRefillDate || '';
           profile.dailyRefillCount = typeof d.dailyRefillCount === 'number' ? d.dailyRefillCount : 0;
           prerenderBoard();
+          if (state.screen === 'game-screen') sound.restartBgm();
           updateProfileUI();
         } else {
           await saveProfileToCloud();
@@ -3558,6 +4011,20 @@
           await saveProfileToCloud();
           showToast(`${savedNick}님, 새 온라인 계정이 생성되었습니다!`, 'success');
         } else {
+          profile.termsAccepted = true;
+          try {
+            if (!localStorage.getItem(TERMS_STORAGE_KEY)) {
+              localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify({
+                agreed: true,
+                marketing: false,
+                agreedAt: new Date().toISOString()
+              }));
+            }
+          } catch (_) {}
+          if ((profile.wins + profile.losses > 0) || profile.level > 1 || profile.tutorialCompleted) {
+            profile.tutorialCompleted = true;
+            try { localStorage.setItem(`alkkagi_tutorial_done_v1_${profile.uid || 'default'}`, '1'); } catch (_) {}
+          }
           showToast(`${savedNick}님, 환영합니다!`, 'success');
         }
       } catch (err) {
@@ -3941,17 +4408,27 @@
 
         return `
           <div class="flex items-center justify-between gap-2.5 lacquer-inset rounded-xl px-3 py-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" data-preview-skin="${item.id}" class="shop-preview-btn flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer group">
               ${previewHtml}
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#f5efe6] truncate">${item.name}</div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-[#f5efe6] group-hover:text-[#f3ca74] transition truncate">${item.name}</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#f3ca74]/85 flex-shrink-0">▶ 미리보기</span>
+                </div>
                 <div class="text-[10px] text-[#aba092] truncate">${item.desc}</div>
               </div>
-            </div>
+            </button>
             <div class="flex-shrink-0">${btnHtml}</div>
           </div>
         `;
       }).join('');
+
+      shopItemList.querySelectorAll('.shop-preview-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sound.playTap();
+          openSkinPreview(isStone ? 'stone' : 'board', btn.dataset.previewSkin);
+        });
+      });
 
       shopItemList.querySelectorAll('.shop-action-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3959,6 +4436,316 @@
           handleShopAction(btn.dataset.shopAction, btn.dataset.skinId);
         });
       });
+    }
+
+    let skinPreviewState = null;
+
+    function stopSkinPreview() {
+      if (skinPreviewState && skinPreviewState.rafId) {
+        cancelAnimationFrame(skinPreviewState.rafId);
+      }
+      const wasBoard = skinPreviewState && skinPreviewState.type === 'board';
+      skinPreviewState = null;
+      if (wasBoard) {
+        prerenderBoard();
+        sound.restartBgm();
+      }
+    }
+
+    function openSkinPreview(type, skinId) {
+      stopSkinPreview();
+      const isStone = type === 'stone';
+      const catalog = isStone ? STONE_SKINS : BOARD_SKINS;
+      const item = catalog.find(i => i.id === skinId);
+      if (!item) return;
+
+      const modalEl = document.getElementById('skinPreviewModal');
+      const titleEl = document.getElementById('skinPreviewTitle');
+      const descEl = document.getElementById('skinPreviewDesc');
+      const typeBadgeEl = document.getElementById('skinPreviewTypeBadge');
+      const audioBadgeEl = document.getElementById('skinPreviewAudioBadge');
+      const featureListEl = document.getElementById('skinPreviewFeatureList');
+      const replayBtn = document.getElementById('skinPreviewReplayBtn');
+      const actionBtn = document.getElementById('skinPreviewActionBtn');
+      const closeX = document.getElementById('skinPreviewCloseX');
+      const pCanvas = document.getElementById('skinPreviewCanvas');
+      const pCtx = pCanvas.getContext('2d');
+
+      typeBadgeEl.textContent = isStone ? '바둑돌 스킨 미리보기' : '바둑판 스킨 미리보기';
+      audioBadgeEl.textContent = isStone ? '🔊 충돌 타격음 & 이펙트' : '🎵 전용 배경음악 재생 중';
+      titleEl.textContent = item.name;
+      descEl.textContent = item.desc;
+
+      if (isStone) {
+        const hasFx = ['phoenix','sakura','cyber','tiger','cat','panda','fox','rabbit','bear','owl','galaxy','gold_dragon'].includes(skinId);
+        featureListEl.innerHTML = `
+          <div>• <b class="text-[#f3ca74]">고유 타격음:</b> '${item.name}' 스킨 전용 충돌 효과음 재생</div>
+          <div>• <b class="text-[#7fe0c5]">인게임 연출:</b> ${hasFx ? '고유 파티클·이모지 폭발 이펙트 + 캐릭터 흑·백돌 디자인' : '고대비 외곽 링 + 고급 광택 재질'}</div>
+        `;
+        replayBtn.textContent = '▶ 다시 맞히기';
+        replayBtn.classList.remove('hidden');
+      } else {
+        featureListEl.innerHTML = `
+          <div>• <b class="text-[#f3ca74]">전용 배경음악:</b> 대국 시작 시 '${item.name}' 테마 BGM 자동 재생</div>
+          <div>• <b class="text-[#7fe0c5]">바둑판 재질:</b> ${item.desc}</div>
+        `;
+        replayBtn.textContent = '🎵 브금 처음부터';
+        replayBtn.classList.remove('hidden');
+      }
+
+      const syncPreviewActionBtn = () => {
+        const ownedList = isStone ? profile.ownedStoneSkins : profile.ownedBoardSkins;
+        const equippedId = isStone ? profile.equippedStoneSkin : profile.equippedBoardSkin;
+        const owned = ownedList.includes(item.id);
+        const equipped = equippedId === item.id;
+        if (equipped) {
+          actionBtn.textContent = '장착 중';
+          actionBtn.className = 'btn-surface flex-1 py-2.5 rounded-xl text-xs font-black opacity-70 cursor-default';
+          actionBtn.onclick = null;
+        } else if (owned) {
+          actionBtn.textContent = '장착하기';
+          actionBtn.className = 'btn-jade flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer';
+          actionBtn.onclick = () => {
+            sound.playTap();
+            state.shopTab = isStone ? 'stone' : 'board';
+            handleShopAction('equip', item.id);
+            syncPreviewActionBtn();
+          };
+        } else {
+          const priceLabel = item.priceGold > 0 ? `🟡 ${item.priceGold} 황금알 구매` : `⚪ ${item.priceAl.toLocaleString()}알 구매`;
+          actionBtn.textContent = priceLabel;
+          actionBtn.className = 'btn-brass flex-1 py-2.5 rounded-xl text-xs font-black cursor-pointer';
+          actionBtn.onclick = () => {
+            sound.playTap();
+            state.shopTab = isStone ? 'stone' : 'board';
+            handleShopAction('buy', item.id);
+            syncPreviewActionBtn();
+          };
+        }
+      };
+      syncPreviewActionBtn();
+
+      closeX.onclick = () => { sound.playTap(); closeModal(modalEl); };
+
+      if (!isStone) {
+        prerenderBoard(skinId);
+        sound.restartBgm(skinId);
+      }
+
+      const SKIN_FX_PREVIEW = {
+        phoenix:     { colors: ['#ef4444', '#f97316', '#fde047'], ring: '#fb923c', glyph: '🔥', count: 14 },
+        sakura:      { colors: ['#f9a8d4', '#fbcfe8', '#f472b6'], ring: '#f9a8d4', glyph: '🌸', count: 12 },
+        cyber:       { colors: ['#22d3ee', '#e879f9', '#38bdf8'], ring: '#22d3ee', glyph: '⚡', count: 14 },
+        tiger:       { colors: ['#fb923c', '#fef08a', '#ffffff'], ring: '#f97316', glyph: '💥', count: 12 },
+        cat:         { colors: ['#f472b6', '#fbcfe8', '#ffffff'], ring: '#f472b6', glyph: '🐾', count: 10 },
+        panda:       { colors: ['#4ade80', '#22c55e', '#ffffff'], ring: '#4ade80', glyph: '🎋', count: 10 },
+        fox:         { colors: ['#c084fc', '#fb923c', '#f472b6'], ring: '#c084fc', glyph: '✨', count: 13 },
+        rabbit:      { colors: ['#fef08a', '#fde047', '#e0e7ff'], ring: '#fef08a', glyph: '🌙', count: 11 },
+        bear:        { colors: ['#93c5fd', '#fbbf24', '#ffffff'], ring: '#60a5fa', glyph: '💫', count: 12 },
+        owl:         { colors: ['#fbbf24', '#a5b4fc', '#fef3c7'], ring: '#fbbf24', glyph: '🪶', count: 11 },
+        galaxy:      { colors: ['#818cf8', '#c084fc', '#38bdf8'], ring: '#a855f7', glyph: '⭐', count: 14 },
+        gold_dragon: { colors: ['#facc15', '#fef08a', '#f59e0b'], ring: '#facc15', glyph: '🐉', count: 16 }
+      };
+
+      const drawPreviewStoneObj = (x, y, r, team, sId, hitFlash = 0) => {
+        pCtx.save();
+        pCtx.beginPath(); pCtx.arc(x + 3.5, y + 4.5, r * 1.06, 0, Math.PI * 2);
+        pCtx.fillStyle = 'rgba(0,0,0,0.48)'; pCtx.fill();
+
+        const [c0, c1, c2, c3, rim] = getStonePalette(team, sId);
+        pCtx.beginPath(); pCtx.arc(x, y, r, 0, Math.PI * 2);
+        const grad = pCtx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.08, x, y, r);
+        grad.addColorStop(0, c0); grad.addColorStop(0.35, c1); grad.addColorStop(0.78, c2); grad.addColorStop(1, c3);
+        pCtx.fillStyle = grad; pCtx.fill();
+
+        pCtx.beginPath(); pCtx.arc(x, y, r + 0.6, 0, Math.PI * 2);
+        pCtx.strokeStyle = team === 'black' ? 'rgba(245, 239, 230, 0.72)' : 'rgba(20, 16, 12, 0.78)';
+        pCtx.lineWidth = 2.0; pCtx.stroke();
+
+        if (['obsidian', 'emerald', 'cyber', 'galaxy', 'phoenix', 'gold_dragon'].includes(sId)) {
+          pCtx.beginPath(); pCtx.arc(x, y, r - 0.5, 0, Math.PI * 2);
+          pCtx.shadowColor = rim; pCtx.shadowBlur = 9;
+          pCtx.strokeStyle = rim; pCtx.lineWidth = 2.0; pCtx.stroke();
+          pCtx.shadowBlur = 0;
+        }
+        if (sId === 'obsidian' || sId === 'emerald') {
+          pCtx.beginPath(); pCtx.arc(x, y, r * 0.68, 0, Math.PI * 2);
+          pCtx.strokeStyle = rim; pCtx.lineWidth = 1.4; pCtx.stroke();
+        }
+        pCtx.beginPath();
+        pCtx.ellipse(x - r * 0.28, y - r * 0.32, r * 0.28, r * 0.15, -Math.PI / 4, 0, Math.PI * 2);
+        pCtx.fillStyle = team === 'black' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.72)';
+        pCtx.fill();
+
+        if (['cat','tiger','panda','fox','rabbit','bear','owl','sakura','cyber','galaxy','phoenix','gold_dragon'].includes(sId)) {
+          const savedCtx = ctx;
+          ctx = pCtx;
+          try { drawStoneCharacter(x, y, r, team, sId); } finally { ctx = savedCtx; }
+        }
+        if (hitFlash > 0.02) {
+          pCtx.beginPath(); pCtx.arc(x, y, r + 1.5, 0, Math.PI * 2);
+          pCtx.strokeStyle = `rgba(254,240,138,${Math.min(1, hitFlash)})`;
+          pCtx.lineWidth = 3 * hitFlash + 1; pCtx.stroke();
+        }
+        pCtx.restore();
+      };
+
+      const resetStoneSim = () => {
+        if (!skinPreviewState) return;
+        skinPreviewState.t = 0;
+        skinPreviewState.hitDone = false;
+        skinPreviewState.particles = [];
+        skinPreviewState.shake = 0;
+        skinPreviewState.bx = 128; skinPreviewState.by = 152;
+        skinPreviewState.wx = 304; skinPreviewState.wy = 152;
+        skinPreviewState.bvx = 0; skinPreviewState.bvy = 0;
+        skinPreviewState.wvx = 0; skinPreviewState.wvy = 0;
+        skinPreviewState.bHit = 0; skinPreviewState.wHit = 0;
+      };
+
+      skinPreviewState = {
+        type, skinId, rafId: null, t: 0, hitDone: false, particles: [], shake: 0,
+        bx: 128, by: 152, wx: 304, wy: 152, bvx: 0, bvy: 0, wvx: 0, wvy: 0, bHit: 0, wHit: 0
+      };
+
+      replayBtn.onclick = () => {
+        sound.playTap();
+        if (isStone) resetStoneSim();
+        else sound.restartBgm(skinId);
+      };
+
+      const stepPreview = () => {
+        if (!skinPreviewState) return;
+        const st = skinPreviewState;
+        st.t += 1;
+
+        pCtx.save();
+        pCtx.clearRect(0, 0, 480, 300);
+
+        if (isStone) {
+          if (st.shake > 0.1) {
+            pCtx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake);
+            st.shake *= 0.84;
+          }
+          // 미니 바둑판 배경
+          pCtx.drawImage(boardCanvas, 90, 170, 620, 460, 0, 0, 480, 300);
+
+          const R = 24;
+          if (st.t === 34) {
+            st.bvx = 13.8;
+            sound.playFlick(0.85);
+          }
+          if (st.t >= 34) {
+            st.bx += st.bvx; st.by += st.bvy;
+            st.wx += st.wvx; st.wy += st.wvy;
+            st.bvx *= 0.96; st.bvy *= 0.96;
+            st.wvx *= 0.975; st.wvy *= 0.975;
+          }
+
+          if (!st.hitDone && Math.hypot(st.wx - st.bx, st.wy - st.by) <= R * 2) {
+            st.hitDone = true;
+            st.bx = st.wx - R * 2;
+            st.bvx = -2.2;
+            st.wvx = 13.4;
+            st.wvy = -1.6;
+            st.bHit = 1; st.wHit = 1;
+            st.shake = 7;
+            sound.playClack(0.92, skinId);
+
+            const cx = (st.bx + st.wx) / 2;
+            const cy = (st.by + st.wy) / 2;
+            const fx = SKIN_FX_PREVIEW[skinId] || { colors: ['#fde047', '#fffbeb', '#fb923c'], ring: '#fde047', glyph: null, count: 10 };
+            st.particles.push({ type: 'ring', x: cx, y: cy, r: 10, maxR: 72, alpha: 0.95, color: fx.ring });
+            for (let i = 0; i < fx.count; i++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 2.5 + Math.random() * 6;
+              st.particles.push({ type: 'spark', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: fx.colors[i % fx.colors.length] });
+            }
+            if (fx.glyph) {
+              for (let g = 0; g < 3; g++) {
+                const ang = (Math.random() - 0.5) * 2.2;
+                st.particles.push({ type: 'glyph', x: cx, y: cy, vx: Math.cos(ang) * 3.2, vy: Math.sin(ang) * 2.6 - 1.5, life: 1, glyph: fx.glyph });
+              }
+            }
+          }
+
+          // 조준 화살표 (발사 전)
+          if (st.t < 34) {
+            const pull = Math.min(1, st.t / 28);
+            pCtx.save();
+            pCtx.strokeStyle = 'rgba(243, 202, 116, 0.85)';
+            pCtx.lineWidth = 3;
+            pCtx.setLineDash([6, 5]);
+            pCtx.beginPath();
+            pCtx.moveTo(st.bx, st.by);
+            pCtx.lineTo(st.bx + 90 * pull, st.by);
+            pCtx.stroke();
+            pCtx.restore();
+          }
+
+          drawPreviewStoneObj(st.bx, st.by, R, 'black', skinId, st.bHit);
+          if (st.wx < 515) {
+            drawPreviewStoneObj(st.wx, st.wy, R, 'white', skinId, st.wHit);
+          } else {
+            pCtx.save();
+            pCtx.fillStyle = 'rgba(28, 18, 12, 0.92)';
+            pCtx.strokeStyle = '#d4a359';
+            pCtx.lineWidth = 1.5;
+            roundRectPath(pCtx, 186, 26, 108, 34, 6);
+            pCtx.fill(); pCtx.stroke();
+            pCtx.fillStyle = '#fde68a';
+            pCtx.font = '900 15px "Noto Sans KR", sans-serif';
+            pCtx.textAlign = 'center';
+            pCtx.textBaseline = 'middle';
+            pCtx.fillText('아웃!', 240, 44);
+            pCtx.restore();
+          }
+
+          st.bHit *= 0.85; st.wHit *= 0.85;
+          st.particles = st.particles.filter(p => {
+            if (p.type === 'ring') {
+              p.r += (p.maxR - p.r) * 0.22;
+              p.alpha *= 0.86;
+              pCtx.save();
+              pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              pCtx.strokeStyle = p.color; pCtx.globalAlpha = p.alpha; pCtx.lineWidth = 3; pCtx.stroke();
+              pCtx.restore();
+              return p.alpha > 0.06;
+            }
+            if (p.type === 'glyph') {
+              p.x += p.vx; p.y += p.vy; p.life -= 0.025;
+              pCtx.save();
+              pCtx.globalAlpha = Math.max(0, p.life);
+              pCtx.font = '18px sans-serif';
+              pCtx.textAlign = 'center';
+              pCtx.fillText(p.glyph, p.x, p.y);
+              pCtx.restore();
+              return p.life > 0.05;
+            }
+            p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+            pCtx.save();
+            pCtx.globalAlpha = Math.max(0, p.life);
+            pCtx.fillStyle = p.color;
+            pCtx.beginPath(); pCtx.arc(p.x, p.y, 3, 0, Math.PI * 2); pCtx.fill();
+            pCtx.restore();
+            return p.life > 0.05;
+          });
+
+          if (st.t > 125) resetStoneSim();
+        } else {
+          // 바둑판 스킨 미리보기: 실제 보드판 + 위를 구르는 흑·백돌 시인성 확인
+          pCtx.drawImage(boardCanvas, 60, 140, 680, 520, 0, 0, 480, 300);
+          const sway = Math.sin(st.t * 0.035) * 24;
+          drawPreviewStoneObj(175 + sway, 150, 22, 'black', profile.equippedStoneSkin || 'classic', 0);
+          drawPreviewStoneObj(305 - sway, 150, 22, 'white', profile.equippedStoneSkin || 'classic', 0);
+        }
+
+        pCtx.restore();
+        st.rafId = requestAnimationFrame(stepPreview);
+      };
+
+      openModal(modalEl);
+      stepPreview();
     }
 
     function handleShopAction(action, skinId) {
@@ -3982,11 +4769,12 @@
           profile.ownedBoardSkins.push(skinId);
           profile.equippedBoardSkin = skinId;
           prerenderBoard();
+          if (state.screen === 'game-screen') sound.restartBgm();
         }
         showToast(`'${item.name}' 스킨 구매 및 장착 완료!`, 'success');
       } else if (action === 'equip') {
         if (isStone) profile.equippedStoneSkin = skinId;
-        else { profile.equippedBoardSkin = skinId; prerenderBoard(); }
+        else { profile.equippedBoardSkin = skinId; prerenderBoard(); if (state.screen === 'game-screen') sound.restartBgm(); }
         showToast(`'${item.name}' 스킨이 장착되었습니다!`, 'success');
       }
 
@@ -4017,8 +4805,9 @@
       context.closePath();
     }
 
-    function prerenderBoard() {
-      const skin = BOARD_SKINS.find(s => s.id === profile.equippedBoardSkin) || BOARD_SKINS[0];
+    function prerenderBoard(overrideSkinId = null) {
+      const targetBoardId = overrideSkinId || profile.equippedBoardSkin;
+      const skin = BOARD_SKINS.find(s => s.id === targetBoardId) || BOARD_SKINS[0];
 
       const tableGrad = bCtx.createLinearGradient(0, 0, 0, LOGICAL_SIZE);
       tableGrad.addColorStop(0, '#8f5226');
@@ -4202,6 +4991,51 @@
           blackPts.push({ x: cx + p.dx, y: BOARD_MAX - 148 + p.dy });
           whitePts.push({ x: cx + p.dx, y: BOARD_MIN + 148 - p.dy });
         });
+      } else if (formation === 'wings') {
+        const maxSpread = stoneCount >= 7 ? 186 : 164;
+        for (let i = 0; i < stoneCount; i++) {
+          const t = stoneCount > 1 ? (i / (stoneCount - 1)) * 2 - 1 : 0;
+          const dx = t * maxSpread;
+          const dy = 28 - Math.pow(Math.abs(t), 1.45) * 90;
+          blackPts.push({ x: cx + dx, y: BOARD_MAX - 128 + dy });
+          whitePts.push({ x: cx + dx, y: BOARD_MIN + 128 - dy });
+        }
+      } else if (formation === 'fortress') {
+        const frontCount = Math.ceil(stoneCount / 2);
+        const backCount = stoneCount - frontCount;
+        const frontStep = frontCount >= 4 ? 92 : 108;
+        const backStep = backCount >= 3 ? 100 : 124;
+        for (let i = 0; i < frontCount; i++) {
+          const dx = (i - (frontCount - 1) / 2) * frontStep;
+          blackPts.push({ x: cx + dx, y: BOARD_MAX - 178 });
+          whitePts.push({ x: cx + dx, y: BOARD_MIN + 178 });
+        }
+        for (let i = 0; i < backCount; i++) {
+          const dx = (i - (backCount - 1) / 2) * backStep;
+          blackPts.push({ x: cx + dx, y: BOARD_MAX - 92 });
+          whitePts.push({ x: cx + dx, y: BOARD_MIN + 92 });
+        }
+      } else if (formation === 'diagonal') {
+        const maxSpread = stoneCount >= 7 ? 172 : 148;
+        for (let i = 0; i < stoneCount; i++) {
+          const t = stoneCount > 1 ? (i / (stoneCount - 1)) * 2 - 1 : 0;
+          const dx = t * maxSpread;
+          const dy = t * 66;
+          blackPts.push({ x: cx + dx, y: BOARD_MAX - 144 + dy });
+          whitePts.push({ x: cx - dx, y: BOARD_MIN + 144 - dy });
+        }
+      } else if (formation === 'split') {
+        const rel = stoneCount >= 7
+          ? [{ dx: -176, dy: -48 }, { dx: -124, dy: 12 }, { dx: -164, dy: 66 }, { dx: 0, dy: 72 }, { dx: 164, dy: 66 }, { dx: 124, dy: 12 }, { dx: 176, dy: -48 }]
+          : stoneCount === 6
+            ? [{ dx: -172, dy: -46 }, { dx: -116, dy: 8 }, { dx: -158, dy: 62 }, { dx: 158, dy: 62 }, { dx: 116, dy: 8 }, { dx: 172, dy: -46 }]
+            : stoneCount === 4
+              ? [{ dx: -162, dy: -38 }, { dx: -118, dy: 38 }, { dx: 118, dy: 38 }, { dx: 162, dy: -38 }]
+              : [{ dx: -162, dy: -36 }, { dx: -116, dy: 38 }, { dx: 0, dy: 74 }, { dx: 116, dy: 38 }, { dx: 162, dy: -36 }];
+        rel.forEach(p => {
+          blackPts.push({ x: cx + p.dx, y: BOARD_MAX - 144 + p.dy });
+          whitePts.push({ x: cx + p.dx, y: BOARD_MIN + 144 - p.dy });
+        });
       } else {
         const safeMargin = 62, minDist = STONE_RADIUS * 2.65;
         const makeTeamRandom = (minY, maxY) => {
@@ -4249,11 +5083,19 @@
         );
       }
       if (types && types.boost) {
-        list.push(
-          { id: id++, type: 'boost', x: cx - 170, y: cy + 78, radius: 26, angle: -Math.PI / 2, active: true },
-          { id: id++, type: 'boost', x: cx,       y: cy + 78, radius: 26, angle: -Math.PI / 2, active: true },
-          { id: id++, type: 'boost', x: cx + 170, y: cy - 78, radius: 26, angle: Math.PI / 2,  active: true }
-        );
+        const boostAngles = [-Math.PI / 2, Math.PI / 2, -Math.PI / 4, Math.PI / 4, -3 * Math.PI / 4, 3 * Math.PI / 4, 0, Math.PI];
+        let placed = 0;
+        let tries = 0;
+        while (placed < 3 && tries < 300) {
+          tries++;
+          const bx = Math.round(BOARD_MIN + 85 + Math.random() * (BOARD_SIZE - 170));
+          const by = Math.round(cy - 115 + Math.random() * 230);
+          if (!list.some(o => Math.hypot(o.x - bx, o.y - by) < 110)) {
+            const ang = boostAngles[Math.floor(Math.random() * boostAngles.length)];
+            list.push({ id: id++, type: 'boost', x: bx, y: by, radius: 26, angle: ang, active: true });
+            placed++;
+          }
+        }
       }
       if (types && types.magnet) {
         list.push(
@@ -4465,6 +5307,10 @@
         status: 'waiting',
         hostId: profile.uid,
         hostName: profile.nickname,
+        hostAl: profile.al,
+        hostWins: profile.wins,
+        hostLosses: profile.losses,
+        hostLevel: profile.level,
         guestName: null,
         turn: 'black',
         turnSeq: 0,
@@ -4586,6 +5432,10 @@
           status: 'waiting',
           hostId: currentUser.uid,
           hostName: profile.nickname,
+          hostAl: profile.al,
+          hostWins: profile.wins,
+          hostLosses: profile.losses,
+          hostLevel: profile.level,
           guestId: null,
           guestName: null,
           turn: 'black',
@@ -4647,12 +5497,23 @@
         await fsApi.updateDoc(ref, {
           guestId: currentUser.uid,
           guestName: profile.nickname,
+          guestAl: profile.al,
+          guestWins: profile.wins,
+          guestLosses: profile.losses,
+          guestLevel: profile.level,
           status: 'playing',
           updatedAt: Date.now()
         });
 
         resetOnlineState(roomCode, 'white', tierAmt, {
-          ...data, guestId: currentUser.uid, guestName: profile.nickname, status: 'playing'
+          ...data,
+          guestId: currentUser.uid,
+          guestName: profile.nickname,
+          guestAl: profile.al,
+          guestWins: profile.wins,
+          guestLosses: profile.losses,
+          guestLevel: profile.level,
+          status: 'playing'
         });
 
         subscribeActiveRoom(roomCode);
@@ -5124,9 +5985,46 @@
       }
     }
 
+    let lastOppPingVal = 0;
+    let lastOppPingLocalAt = 0;
+
+    function notifyPvpPageExit() {
+      if (state.screen !== 'game-screen' || state.mode !== 'online' || state.matchSettled || state.phase === 'gameover') return;
+      const code = state.online.roomCode;
+      const myTeam = state.online.myTeam;
+      if (!code || !myTeam) return;
+      const oppTeam = myTeam === 'black' ? 'white' : 'black';
+      if (p2pMode && p2pConn) {
+        try { p2pConn.send({ type: 'forfeit' }); } catch (_) {}
+        return;
+      }
+      if (firebaseReady && fsApi) {
+        try {
+          fsApi.updateDoc(pubDoc(ROOMS_COL, code), {
+            abandonedBy: myTeam,
+            status: 'finished',
+            winner: oppTeam,
+            winReason: 'disconnect',
+            updatedAt: Date.now()
+          });
+        } catch (_) {}
+      }
+    }
+
+    if (!window.__alkkagiExitBound) {
+      window.__alkkagiExitBound = true;
+      window.addEventListener('pagehide', notifyPvpPageExit);
+      window.addEventListener('beforeunload', notifyPvpPageExit);
+    }
+
     function startPvpHeartbeat() {
       clearPvpHeartbeat();
       pvpMatchStartAt = Date.now();
+      const rdInit = state.online.roomData || {};
+      const oppFieldInit = state.online.myTeam === 'black' ? 'guestPing' : 'hostPing';
+      lastOppPingVal = Number(rdInit[oppFieldInit]) || Number(rdInit.updatedAt) || 0;
+      lastOppPingLocalAt = pvpMatchStartAt;
+
       const beat = async () => {
         if (state.screen !== 'game-screen' || state.mode !== 'online' || state.matchSettled || state.phase === 'gameover') {
           clearPvpHeartbeat();
@@ -5145,9 +6043,15 @@
             await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { [myField]: now });
           } catch (_) {}
 
-          const oppPing = Number(rd[oppField]) || Number(rd.updatedAt) || pvpMatchStartAt;
-          if (now - pvpMatchStartAt > 26000 && now - oppPing > 25000) {
+          const curOppPing = Number(rd[oppField]) || Number(rd.updatedAt) || 0;
+          if (curOppPing > lastOppPingVal) {
+            lastOppPingVal = curOppPing;
+            lastOppPingLocalAt = now;
+          }
+
+          if (now - pvpMatchStartAt >= 3200 && now - lastOppPingLocalAt >= 3000) {
             clearPvpHeartbeat();
+            state.phase = 'gameover';
             try {
               await fsApi.updateDoc(pubDoc(ROOMS_COL, code), {
                 status: 'finished',
@@ -5156,12 +6060,12 @@
                 updatedAt: now
               });
             } catch (_) {}
-            showGameOver(myTeam, '상대방의 접속이 끊어져 부전승 처리되었습니다!');
+            showGameOverModal(myTeam, { isForfeitWin: true, winReason: 'disconnect' });
           }
         }
       };
       beat();
-      pvpHeartbeatTimer = setInterval(beat, 5000);
+      pvpHeartbeatTimer = setInterval(beat, 1000);
     }
 
     function cleanupOnlineListener() {
@@ -5215,36 +6119,36 @@
      * 12. 오프라인 순수 연습대전 시작 (AI 연습 / 2인용 로컬)
      * -------------------------------------------------------------------------- */
     function getStageConfig(stageNum) {
-      const s = Math.max(1, Math.min(30, Number(stageNum) || 1));
-      const difficulty = s <= 8 ? 'easy' : (s <= 18 ? 'medium' : 'hard');
-      const forms = ['line', 'triangle', 'diamond', 'random'];
+      const s = Math.max(1, Math.min(50, Number(stageNum) || 1));
+      const difficulty = s <= 12 ? 'easy' : (s <= 28 ? 'medium' : 'hard');
+      const forms = ['line', 'triangle', 'diamond', 'wings', 'fortress', 'diagonal', 'split', 'random'];
       const formation = forms[(s - 1) % forms.length];
-      const stoneCount = s <= 5 ? 4 : (s <= 15 ? 5 : (s <= 23 ? 6 : 7));
+      const stoneCount = s <= 8 ? 4 : (s <= 24 ? 5 : (s <= 38 ? 6 : 7));
       const obstacleTypes = {
-        boost: s >= 6  && (s <= 10 ? true : (s >= 15)),
-        tire:  s >= 11 && (s <= 17 ? true : (s >= 21)),
-        bomb:  s >= 18
+        boost: s >= 6  && (s <= 12 || s >= 19),
+        tire:  s >= 13 && (s <= 22 || s >= 28),
+        bomb:  s >= 23
       };
       const rewardAl = 50 + s * 50;
-      const rewardGold = s === 30 ? 5 : (s % 5 === 0 ? (s >= 25 ? 3 : (s >= 15 ? 2 : 1)) : 0);
+      const rewardGold = s === 50 ? 10 : (s % 5 === 0 ? (s >= 40 ? 4 : (s >= 25 ? 3 : (s >= 15 ? 2 : 1))) : 0);
       return { stageNum: s, difficulty, formation, stoneCount, obstacleTypes, rewardAl, rewardGold };
     }
 
     function renderStageModal() {
-      const cleared = Math.max(0, Math.min(30, Number(profile.stageCleared) || 0));
-      const nextStage = Math.min(30, cleared + 1);
+      const cleared = Math.max(0, Math.min(50, Number(profile.stageCleared) || 0));
+      const nextStage = Math.min(50, cleared + 1);
       const nextCfg = getStageConfig(nextStage);
-      stageProgressText.textContent = `현재 진행: ${nextStage} / 30단계 (${cleared}단계 클리어)`;
+      stageProgressText.textContent = `현재 진행: ${nextStage} / 50단계 (${cleared}단계 클리어)`;
       stageNextRewardHint.textContent = nextCfg.rewardGold > 0
         ? `다음 보상 (${nextStage}단계 보스): +${nextCfg.rewardAl.toLocaleString()}알 & 황금알 +${nextCfg.rewardGold}`
         : `다음 보상 (${nextStage}단계): +${nextCfg.rewardAl.toLocaleString()}알`;
-      startNextStageBtn.textContent = cleared >= 30 ? '30단계 다시 도전하기' : `${nextStage}단계 바로 도전하기`;
+      startNextStageBtn.textContent = cleared >= 50 ? '50단계 다시 도전하기' : `${nextStage}단계 바로 도전하기`;
       startNextStageBtn.dataset.stage = String(nextStage);
 
-      stageGridContainer.innerHTML = Array.from({ length: 30 }, (_, i) => {
+      stageGridContainer.innerHTML = Array.from({ length: 50 }, (_, i) => {
         const num = i + 1;
         const isCleared = num <= cleared;
-        const isCurrent = num === nextStage && cleared < 30;
+        const isCurrent = num === nextStage && cleared < 50;
         const isLocked = num > nextStage;
         const isBoss = num % 5 === 0;
         let cls = 'rounded-xl py-2 px-1 text-center flex flex-col items-center justify-center border transition ';
@@ -5403,20 +6307,32 @@
         const tierAmt = state.online.matchAl || 100;
         blackLabelEl.textContent = `${rd.hostName || '방장'}${myTeam === 'black' ? '(나)' : ''}`;
         whiteLabelEl.textContent = `${rd.guestName || '상대'}${myTeam === 'white' ? '(나)' : ''}`;
+        const oppUid = myTeam === 'black' ? rd.guestId : rd.hostId;
+        const oppProf = oppUid ? state.allProfiles.find(p => p.uid === oppUid) : null;
+        const oppAl = oppProf ? (oppProf.al || 0) : Number(myTeam === 'black' ? rd.guestAl : rd.hostAl);
+        const oppWins = oppProf ? (oppProf.wins || 0) : (Number(myTeam === 'black' ? rd.guestWins : rd.hostWins) || 0);
+        const oppLosses = oppProf ? (oppProf.losses || 0) : (Number(myTeam === 'black' ? rd.guestLosses : rd.hostLosses) || 0);
+        const oppLv = oppProf ? (oppProf.level || 1) : (Number(myTeam === 'black' ? rd.guestLevel : rd.hostLevel) || (1 + Math.floor(oppWins / 3)));
+        const oppTotal = oppWins + oppLosses;
+        const oppRate = oppTotal > 0 ? Math.round((oppWins / oppTotal) * 100) : 0;
+        const oppAlStr = Number.isFinite(oppAl) ? `${oppAl.toLocaleString()} 알` : `대전 ${tierAmt.toLocaleString()} 알`;
+        const oppRecStr = `${oppWins}승 ${oppLosses}패 (승률 ${oppRate}%)`;
+        const oppLvStr = `Lv. ${oppLv}`;
+
         if (myTeam === 'black') {
           blackAlInfoEl.textContent = `${profile.al.toLocaleString()} 알`;
           blackRecordInfoEl.textContent = `${profile.wins}승 ${profile.losses}패 (승률 ${winRate}%)`;
           blackLevelInfoEl.textContent = `Lv. ${profile.level}`;
-          whiteAlInfoEl.textContent = `대전 ${tierAmt.toLocaleString()} 알`;
-          whiteRecordInfoEl.textContent = `${FORMATION_LABELS[rd.formation] || ''}`;
-          whiteLevelInfoEl.textContent = `PVP 상대`;
+          whiteAlInfoEl.textContent = oppAlStr;
+          whiteRecordInfoEl.textContent = oppRecStr;
+          whiteLevelInfoEl.textContent = oppLvStr;
         } else {
           whiteAlInfoEl.textContent = `${profile.al.toLocaleString()} 알`;
           whiteRecordInfoEl.textContent = `${profile.wins}승 ${profile.losses}패 (승률 ${winRate}%)`;
           whiteLevelInfoEl.textContent = `Lv. ${profile.level}`;
-          blackAlInfoEl.textContent = `대전 ${tierAmt.toLocaleString()} 알`;
-          blackRecordInfoEl.textContent = `${FORMATION_LABELS[rd.formation] || ''}`;
-          blackLevelInfoEl.textContent = `PVP 상대`;
+          blackAlInfoEl.textContent = oppAlStr;
+          blackRecordInfoEl.textContent = oppRecStr;
+          blackLevelInfoEl.textContent = oppLvStr;
         }
         pvpMatchBannerText.textContent = `${tierAmt.toLocaleString()}알`;
         ingameRoomCode.textContent = `#${rd.roomCode}`;
@@ -5449,29 +6365,9 @@
         ingameFormBtn.disabled = false;
         quickChatBar.classList.add('hidden');
         quickChatBar.classList.remove('flex');
-        modeInfoText.textContent = `${cfg.stageNum} / 30단계`;
+        modeInfoText.textContent = `${cfg.stageNum} / 50단계`;
         turnTextEl.textContent = state.phase === 'countdown' ? '준비 중...' : (state.turn === 'black' ? '내 차례' : 'AI 생각 중...');
-      } else if (state.mode === 'stage') {
-        const cfg = getStageConfig(state.currentStage);
-        didIWin = winner === 'black';
-        playAgainBtn.dataset.forfeitExit = '0';
-        if (didIWin) {
-          winnerTitle.textContent = `${cfg.stageNum}단계 클리어!`;
-          winnerSubtitle.textContent = cfg.stageNum >= 30 ? '축하합니다! 30단계 전설을 정복했습니다!' : '다음 단계 도전에 나서보세요!';
-          winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#f3ca74] to-[#b57d1d] border-2 border-[#fef3c7]';
-          winnerIcon.innerHTML = `<span class="text-2xl">🏆</span>`;
-          playAgainBtn.textContent = cfg.stageNum < 30 ? `다음 단계 (${cfg.stageNum + 1}단계)` : '30단계 다시 하기';
-        } else {
-          winnerTitle.textContent = `${cfg.stageNum}단계 실패`;
-          winnerSubtitle.textContent = '아쉽습니다! 포진을 바꿔 다시 도전해 보세요.';
-          winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#2d2621] to-[#171310] border-2 border-[#aba092]/50';
-          winnerIcon.innerHTML = `<span class="text-2xl">💪</span>`;
-          playAgainBtn.textContent = '다시 도전하기';
-          playWinSfx = false;
-        }
-        modalLobbyBtn.textContent = '스테이지 목록';
-        playAgainBtn.disabled = false;
-        rematchStatusText.classList.add('hidden');
+
       } else if (state.mode === 'ai') {
         blackLabelEl.textContent = profile.nickname;
         blackAlInfoEl.textContent = `${profile.al.toLocaleString()} 알`;
@@ -5531,13 +6427,60 @@
 
     function showBanner(text, tone = 'gold') {
       const el = document.createElement('div');
-      const map = {
-        gold: 'from-[#e7bd67] via-[#f3ca74] to-[#b5842c] text-[#16110b] border-[#fde68a]',
-        danger: 'from-[#d94f4f] via-[#ef4444] to-[#b91c1c] text-white border-rose-200',
-        epic: 'from-[#4ea898] via-[#5ec0ae] to-[#236b59] text-[#051b16] border-emerald-200'
+      const cfg = {
+        gold: {
+          plaqueClass: '',
+          textColor: 'text-[#fde68a]',
+          sealBg: 'bg-[#b91c1c] text-[#fef3c7]',
+          sealChar: '擊',
+          trimColor: '#d4a359',
+          roofFill: '#242120',
+          roofEdge: '#d4a359'
+        },
+        epic: {
+          plaqueClass: 'hanok-plaque--epic',
+          textColor: 'text-[#a7f3d0]',
+          sealBg: 'bg-[#0f766e] text-[#fde68a]',
+          sealChar: '勝',
+          trimColor: '#7fe0c5',
+          roofFill: '#182422',
+          roofEdge: '#7fe0c5'
+        },
+        danger: {
+          plaqueClass: 'hanok-plaque--danger',
+          textColor: 'text-[#fecaca]',
+          sealBg: 'bg-[#991b1b] text-[#fee2e2]',
+          sealChar: '警',
+          trimColor: '#f87171',
+          roofFill: '#291717',
+          roofEdge: '#f87171'
+        }
+      }[tone] || {
+        plaqueClass: '',
+        textColor: 'text-[#fde68a]',
+        sealBg: 'bg-[#b91c1c] text-[#fef3c7]',
+        sealChar: '擊',
+        trimColor: '#d4a359',
+        roofFill: '#242120',
+        roofEdge: '#d4a359'
       };
-      el.className = `banner-animate absolute left-1/2 top-[22%] px-4 py-1.5 rounded-full bg-gradient-to-r ${map[tone] || map.gold} font-black text-sm sm:text-base shadow-2xl border-2 whitespace-nowrap z-20`;
-      el.textContent = text;
+
+      while (bannerContainer.children.length >= 3) {
+        bannerContainer.removeChild(bannerContainer.firstElementChild);
+      }
+      el.className = 'banner-animate hanok-banner';
+      el.innerHTML = `
+        <svg class="hanok-roof" viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2,16 Q26,14 48,4 L172,4 Q194,14 218,16 L208,18 L12,18 Z" fill="${cfg.roofFill}" stroke="${cfg.roofEdge}" stroke-width="1.2" />
+          <path d="M46,4 L174,4" stroke="#f5efe6" stroke-opacity="0.35" stroke-width="1" />
+          <circle cx="8" cy="15.5" r="2" fill="${cfg.trimColor}" />
+          <circle cx="212" cy="15.5" r="2" fill="${cfg.trimColor}" />
+        </svg>
+        <div class="hanok-plaque ${cfg.plaqueClass}">
+          <span class="hanok-seal ${cfg.sealBg}">${cfg.sealChar}</span>
+          <span class="hanok-text text-sm sm:text-base ${cfg.textColor}">${escapeHtml(text)}</span>
+        </div>
+      `;
       bannerContainer.appendChild(el);
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1600);
     }
@@ -5585,6 +6528,9 @@
         profile.achieveFlags.firstWin = true;
         const myAwakened = (state.mode === 'online' ? (state.online.myTeam === 'black' ? state.awakenedBlack : state.awakenedWhite) : state.awakenedBlack);
         if (myAwakened) profile.achieveFlags.igniteWin = true;
+        const myTeamCheck = state.mode === 'online' ? state.online.myTeam : 'black';
+        const remCheck = getRemainingCounts();
+        if ((remCheck[myTeamCheck] || 0) >= (state.stoneCount || 5)) profile.achieveFlags.perfectWin = true;
       }
 
       if (state.mode === 'stage') {
@@ -5622,6 +6568,7 @@
         profile.wins += 1;
         profile.weeklyWins = (profile.weeklyWins || 0) + 1;
         profile.winStreak += 1;
+        if (profile.winStreak >= 3) profile.achieveFlags.streak3 = true;
         checkAndGrantLevelRewards();
         profile.al += tierAmt;
         delta = tierAmt;
@@ -5653,7 +6600,8 @@
       finalBlackLabel.textContent = blackLabelEl.textContent;
       finalWhiteLabel.textContent = whiteLabelEl.textContent;
 
-      const isForfeitWin = Boolean(opts.isForfeitWin);
+      const isDisconnectWin = opts.winReason === 'disconnect';
+      const isForfeitWin = Boolean(opts.isForfeitWin) || isDisconnectWin;
       const isMutualOut = opts.winReason === 'mutual_out';
       const loserLabel = winner === 'black' ? '백돌' : '흑돌';
       const winnerLabel = winner === 'black' ? '흑돌' : '백돌';
@@ -5663,14 +6611,18 @@
       if (state.mode === 'online') {
         didIWin = winner === state.online.myTeam;
         if (didIWin) {
-          winnerTitle.textContent = isForfeitWin
-            ? '기권 승리! 👑'
-            : (isMutualOut ? '동반 아웃! (선후 판정 승리)' : 'PVP 승리! 🎉');
-          winnerSubtitle.textContent = isForfeitWin
-            ? '상대방이 중도 퇴장하여 대전 알을 획득했습니다!'
-            : (isMutualOut
-              ? `동반 아웃! (선후 판정) ${loserLabel}이 먼저 나가 ${winnerLabel} 승리!`
-              : '상대의 모든 돌을 밀어내고 승리했습니다!');
+          winnerTitle.textContent = isDisconnectWin
+            ? '상대 연결 끊김 · 부전승! 👑'
+            : (isForfeitWin
+              ? '기권 승리! 👑'
+              : (isMutualOut ? '동반 아웃! (선후 판정 승리)' : 'PVP 승리! 🎉'));
+          winnerSubtitle.textContent = isDisconnectWin
+            ? '상대방의 접속이 끊어져 부전승으로 대전 알을 획득했습니다!'
+            : (isForfeitWin
+              ? '상대방이 중도 퇴장하여 대전 알을 획득했습니다!'
+              : (isMutualOut
+                ? `동반 아웃! (선후 판정) ${loserLabel}이 먼저 나가 ${winnerLabel} 승리!`
+                : '상대의 모든 돌을 밀어내고 승리했습니다!'));
           winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#f3ca74] to-[#b57d1d] border-2 border-[#fef3c7]';
           winnerIcon.innerHTML = `<span class="text-2xl">${isMutualOut ? '⏱️' : '👑'}</span>`;
         } else {
@@ -5710,6 +6662,27 @@
         modalLobbyBtn.textContent = '대기실로';
         playAgainBtn.disabled = false;
         rematchStatusText.classList.add('hidden');
+      } else if (state.mode === 'stage') {
+        const cfg = getStageConfig(state.currentStage);
+        didIWin = winner === 'black';
+        playAgainBtn.dataset.forfeitExit = '0';
+        if (didIWin) {
+          winnerTitle.textContent = `${cfg.stageNum}단계 클리어!`;
+          winnerSubtitle.textContent = cfg.stageNum >= 50 ? '축하합니다! 50단계 전설을 정복했습니다!' : '다음 스테이지 도전에 나서보세요!';
+          winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#f3ca74] to-[#b57d1d] border-2 border-[#fef3c7]';
+          winnerIcon.innerHTML = `<span class="text-2xl">🏆</span>`;
+          playAgainBtn.textContent = cfg.stageNum < 50 ? `다음 스테이지로 (${cfg.stageNum + 1}단계)` : '50단계 다시 도전하기';
+        } else {
+          winnerTitle.textContent = `${cfg.stageNum}단계 실패`;
+          winnerSubtitle.textContent = '아쉽습니다! 포진을 바꿔 다시 도전해 보세요.';
+          winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#2d2621] to-[#171310] border-2 border-[#aba092]/50';
+          winnerIcon.innerHTML = `<span class="text-2xl">💪</span>`;
+          playAgainBtn.textContent = '다시 도전하기';
+          playWinSfx = false;
+        }
+        modalLobbyBtn.textContent = '스테이지 목록';
+        playAgainBtn.disabled = false;
+        rematchStatusText.classList.add('hidden');
       } else {
         didIWin = true;
         playAgainBtn.dataset.forfeitExit = '0';
@@ -5736,6 +6709,16 @@
 
       const res = settleMatchOnce(didIWin);
       if (res.isPractice) {
+        const noticeTextEl = document.getElementById('practiceNoticeText');
+        if (noticeTextEl) {
+          if (state.mode === 'stage') {
+            noticeTextEl.textContent = res.isStageReplay
+              ? '이미 클리어한 스테이지입니다 (첫 클리어 보상 지급 완료)'
+              : '스테이지 도전 실패! 보유알 차감 없이 다시 도전할 수 있습니다';
+          } else {
+            noticeTextEl.textContent = '연습 대전은 전적 및 보유알에 반영되지 않습니다';
+          }
+        }
         settlementBox.classList.add('hidden');
         practiceNoticeBox.classList.remove('hidden');
       } else {
@@ -6166,7 +7149,7 @@
         const winnerLabel = winner === 'black' ? '흑돌' : '백돌';
         showBanner(`동반 아웃! (선후 판정) ${winnerLabel} 승리!`, 'epic');
       } else {
-        if (enemyOut >= 3) showBanner('트리플 아웃!', 'epic');
+        if (enemyOut >= 3) { showBanner('트리플 아웃!', 'epic'); profile.achieveFlags.tripleKo = true; profile.achieveFlags.doubleKo = true; }
         else if (enemyOut === 2) { showBanner('1타2피!', 'epic'); profile.achieveFlags.doubleKo = true; }
         else if (enemyOut === 1 && ownOut === 0) showBanner(state.turnStrongHit ? '나이스 샷!' : '아웃!', 'gold');
         else if (ownOut > 0 && enemyOut === 0) showBanner('자폭!', 'danger');
@@ -6270,18 +7253,37 @@
               if (o.status !== 'active' || o === my || o === target) continue;
               const proj = (o.x - my.x) * ux + (o.y - my.y) * uy;
               if (proj > 0 && proj < aDist && Math.abs((o.x - my.x) * (-uy) + (o.y - my.y) * ux) < STONE_RADIUS * 2.05) {
-                obsPen += o.team === 'white' ? 95 : 40;
+                obsPen += o.team === 'white' ? (state.difficulty === 'hard' ? 140 : 95) : 32;
               }
             }
-            const pushEdge = rayDistToEdge(target.x, target.y, aim.isCut ? ex : ux, aim.isCut ? ey : uy);
-            const reqSpd = Math.min(MAX_LAUNCH_SPEED * 0.95, Math.max(5.2, 3.0 + (aDist + pushEdge * 1.15) * 0.012));
+            if (state.difficulty !== 'easy' && Array.isArray(state.obstacles)) {
+              for (const ob of state.obstacles) {
+                if (!ob.active || ob.type === 'boost') continue;
+                const proj = (ob.x - my.x) * ux + (ob.y - my.y) * uy;
+                if (proj > 0 && proj < aDist + 40 && Math.abs((ob.x - my.x) * (-uy) + (ob.y - my.y) * ux) < STONE_RADIUS + (ob.radius || 22)) {
+                  obsPen += ob.type === 'bomb' ? 220 : 130;
+                }
+              }
+            }
+            const pushDirX = aim.isCut ? ex : ux;
+            const pushDirY = aim.isCut ? ey : uy;
+            const pushEdge = rayDistToEdge(target.x, target.y, pushDirX, pushDirY);
+            const spdScale = state.difficulty === 'hard'
+              ? Math.max(8.8, 6.4 + (aDist + pushEdge * 1.38) * 0.021)
+              : (state.difficulty === 'medium'
+                ? Math.max(6.8, 4.5 + (aDist + pushEdge * 1.22) * 0.016)
+                : Math.max(5.2, 3.0 + (aDist + pushEdge * 1.15) * 0.012));
+            const reqSpd = Math.min(MAX_LAUNCH_SPEED * (state.difficulty === 'hard' ? 0.99 : 0.94), spdScale);
             const selfEdge = rayDistToEdge(my.x, my.y, ux, uy);
-            const selfPen = (selfEdge < aDist + 95 && reqSpd > 9.0) ? (state.difficulty === 'hard' ? 45 : 15) : 0;
+            const selfPen = (selfEdge < aDist + 95 && reqSpd > 9.0) ? (state.difficulty === 'hard' ? 68 : 18) : 0;
+            const koBonus = state.difficulty === 'hard'
+              ? (pushEdge < 135 ? 95 : (pushEdge < 220 ? 45 : 0))
+              : (pushEdge < 135 ? 35 : 0);
             cands.push({
               stone: my,
               angle: Math.atan2(uy, ux),
               speed: reqSpd,
-              score: 220 - pushEdge * 0.34 - aDist * 0.14 - obsPen - selfPen + (aim.isCut ? 26 : 0)
+              score: 220 - pushEdge * 0.34 - aDist * 0.14 - obsPen - selfPen + koBonus + (aim.isCut ? 34 : 0)
             });
           }
         }
@@ -6292,13 +7294,13 @@
       let chosen, aJit, sJit;
       if (state.difficulty === 'easy') {
         chosen = cands[Math.floor(Math.random() * Math.min(cands.length, 4))];
-        aJit = (Math.random() - 0.5) * 0.24; sJit = 1 + (Math.random() - 0.5) * 0.30;
+        aJit = (Math.random() - 0.5) * 0.22; sJit = 1 + (Math.random() - 0.5) * 0.28;
       } else if (state.difficulty === 'medium') {
         chosen = cands[Math.floor(Math.random() * Math.min(cands.length, 2))];
-        aJit = (Math.random() - 0.5) * 0.085; sJit = 1 + (Math.random() - 0.5) * 0.15;
+        aJit = (Math.random() - 0.5) * 0.064; sJit = 1 + (Math.random() - 0.5) * 0.12;
       } else {
         chosen = cands[0];
-        aJit = (Math.random() - 0.5) * 0.022; sJit = 1 + (Math.random() - 0.5) * 0.06;
+        aJit = (Math.random() - 0.5) * 0.008; sJit = 1 + (Math.random() - 0.5) * 0.025;
       }
       return {
         stone: chosen.stone,
@@ -7081,6 +8083,7 @@
       });
 
       function hasAcceptedTerms() {
+        if (typeof profile !== 'undefined' && profile && profile.termsAccepted) return true;
         try {
           const raw = localStorage.getItem(TERMS_STORAGE_KEY);
           if (!raw) return false;
@@ -7127,8 +8130,9 @@
 
       termsAcceptBtn.addEventListener('click', () => {
         if (!(termsCheckService.checked && termsCheckPrivacy.checked && termsCheckAge.checked)) return;
-        sound.playClack(0.8);
+        sound.playTap();
         const firstTime = !hasAcceptedTerms();
+        profile.termsAccepted = true;
         try {
           localStorage.setItem(TERMS_STORAGE_KEY, JSON.stringify({
             agreed: true,
@@ -7136,6 +8140,7 @@
             agreedAt: new Date().toISOString()
           }));
         } catch (_) {}
+        saveProfileToCloud();
         closeModal(termsModal);
         if (state.screen === 'title-screen') {
           showScreen('lobby-screen');
@@ -7173,7 +8178,7 @@
 
       document.getElementById('enterLobbyBtn').addEventListener('click', () => {
         sound.ensureContext();
-        sound.playClack(0.75);
+        sound.playTap();
         const typed = titleNicknameInput.value.trim();
         if (typed && typed !== profile.nickname) {
           profile.nickname = typed.slice(0, 12);
@@ -7403,9 +8408,11 @@
         return `alkkagi_tutorial_done_v1_${profile.uid || 'default'}`;
       }
       function hasCompletedTutorial() {
+        if (typeof profile !== 'undefined' && profile && profile.tutorialCompleted) return true;
         try { return localStorage.getItem(getTutorialStorageKey()) === '1'; } catch (_) { return false; }
       }
       function markTutorialCompleted() {
+        if (typeof profile !== 'undefined' && profile) profile.tutorialCompleted = true;
         try { localStorage.setItem(getTutorialStorageKey(), '1'); } catch (_) {}
       }
       function renderTutorialStep() {
@@ -8099,15 +9106,6 @@
 
 
 
-      document.getElementById('joinCodeBtn').addEventListener('click', () => {
-        sound.playTap();
-        joinOnlineRoom(joinCodeInput.value);
-      });
-
-      joinCodeInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') document.getElementById('joinCodeBtn').click();
-      });
-
       // (8) 하단 고정 5등분 네비게이션 바
       document.getElementById('dockRankBtn').addEventListener('click', () => {
         sound.playTap();
@@ -8533,7 +9531,7 @@
           showToast('PVP 대전 중에는 포진을 변경할 수 없습니다.', 'info');
           return;
         }
-        const order = ['line', 'triangle', 'diamond', 'random'];
+        const order = ['line', 'triangle', 'diamond', 'wings', 'fortress', 'diagonal', 'split', 'random'];
         const nextForm = order[(order.indexOf(state.formation) + 1) % order.length];
         startOfflineGame(state.mode, {
           difficulty: state.difficulty,
@@ -8583,7 +9581,7 @@
           }
         } else if (state.mode === 'stage') {
           const cleared = Number(profile.stageCleared) || 0;
-          const nextNum = state.currentStage <= cleared && state.currentStage < 30
+          const nextNum = state.currentStage <= cleared && state.currentStage < 50
             ? state.currentStage + 1
             : state.currentStage;
           startStageGame(nextNum);
