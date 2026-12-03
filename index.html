@@ -13,10 +13,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PeerJS (서버 설정 없는 1:1 실시간 P2P 대전 지원) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <!-- Google Fonts: 전통 궁서·명조·붓글씨 느낌 웹폰트 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -39,7 +39,7 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      font-family: 'Gowun Batang', 'Noto Serif KR', '궁서체', '궁서', 'Gungsuh', 'Batang', serif;
       background-color: #0e0c0b;
       background-image:
         radial-gradient(circle at 20% 15%, rgba(212, 163, 89, 0.09) 0%, transparent 45%),
@@ -173,12 +173,21 @@
     }
 
     /* 입력 / 셀렉트 */
+    button, input, textarea, select, a {
+      touch-action: manipulation;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+      ime-mode: active;
+    }
+
     .modern-input, .modern-select {
       background-color: #151210;
       color: var(--text-hanji);
       border: 1px solid rgba(245, 239, 230, 0.15);
       color-scheme: dark;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .modern-select option {
       background-color: #1a1612;
@@ -341,9 +350,12 @@
       border: 1px solid rgba(253, 230, 138, 0.45);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
+    h1, h2, h3, .seal-stamp, .hanok-text, .btn-enter-game {
+      font-family: '궁서체', '궁서', 'Gungsuh', 'GungsuhChe', 'Noto Serif KR', 'Gowun Batang', serif;
+    }
     .hanok-text {
       font-weight: 900;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
     }
 
@@ -411,21 +423,19 @@
       animation: screenFadeIn 0.38s ease forwards;
     }
 
-    /* 타이틀 원근 바둑판 실루엣 */
+    /* 타이틀 원근 바둑판 실루엣 (경량 GPU 레이어) */
     .title-board-perspective {
       position: absolute;
       left: 50%;
       bottom: -55px;
       width: 150%;
-      height: 300px;
-      transform: translateX(-50%) perspective(360px) rotateX(62deg);
+      height: 260px;
+      transform: translate3d(-50%, 0, 0) perspective(360px) rotateX(62deg);
       background-image:
-        linear-gradient(to right, rgba(212, 163, 89, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(212, 163, 89, 0.22) 1px, transparent 1px),
-        linear-gradient(180deg, rgba(180, 128, 56, 0.16) 0%, rgba(20, 17, 15, 0) 85%);
-      background-size: 32px 32px, 32px 32px, 100% 100%;
-      mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
-      -webkit-mask-image: radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+        linear-gradient(to right, rgba(212, 163, 89, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 163, 89, 0.18) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.45;
       pointer-events: none;
     }
 
@@ -532,7 +542,7 @@
       <span class="gold-dust w-1 h-1 left-[84%] bottom-[20%]" style="--dur: 6.8s; --delay: 1.5s;"></span>
 
       <!-- 양옆 입체 흑돌·백돌 장식 -->
-      <svg class="absolute -left-7 top-[34%] w-28 h-28 opacity-90 pointer-events-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <svg class="absolute -left-7 top-[34%] w-28 h-28 opacity-85 pointer-events-none" viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <circle cx="50" cy="50" r="42" fill="url(#tBlackStone)" stroke="rgba(212,163,89,0.28)" stroke-width="1.5" />
         <ellipse cx="36" cy="34" rx="13" ry="7" transform="rotate(-35 36 34)" fill="rgba(255,255,255,0.22)" />
         <defs>
@@ -542,7 +552,7 @@
         </defs>
       </svg>
 
-      <svg class="absolute -right-7 top-[42%] w-28 h-28 opacity-90 pointer-events-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <svg class="absolute -right-7 top-[42%] w-28 h-28 opacity-85 pointer-events-none" viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <circle cx="50" cy="50" r="42" fill="url(#tWhiteStone)" stroke="rgba(171,160,146,0.5)" stroke-width="1.5" />
         <ellipse cx="36" cy="34" rx="14" ry="7.5" transform="rotate(-35 36 34)" fill="rgba(255,255,255,0.85)" />
         <defs>
@@ -589,16 +599,19 @@
       <!-- 하단 Google 로그인 & 게임 접속 영역 -->
       <div class="relative z-10 w-full max-w-xs mx-auto space-y-2.5 pb-2">
         <!-- 로그인 전: 닉네임 + 비밀번호(PIN) 온라인 로그인 박스 -->
-        <div id="titleAuthCard" class="lacquer-card rounded-2xl p-3.5 border-[#d4a359]/40 space-y-2.5">
+        <div id="titleAuthCard" class="lacquer-card rounded-2xl p-3.5 border-[#d4a359]/40 space-y-2.5" style="transform:translateZ(0);isolation:isolate;">
           <div class="text-center">
             <div class="text-xs font-black text-[#f3ca74]">온라인 서버 로그인</div>
             <div class="text-[10.5px] text-[#aba092] mt-1 leading-relaxed">닉네임과 비밀번호(4자 이상)로<br />간편하게 가입·로그인하세요</div>
           </div>
           <div class="space-y-2">
-            <input id="loginNickInput" type="text" maxlength="12" placeholder="닉네임 (2~12자)"
+            <input id="loginNickInput" type="text" enterkeyhint="next" inputmode="text" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="닉네임 (한글·영문 2~12자)"
               class="modern-input w-full rounded-xl px-3 py-2.5 text-sm font-extrabold" />
-            <input id="loginPinInput" type="password" maxlength="12" placeholder="비밀번호 (4자 이상)"
-              class="modern-input w-full rounded-xl px-3 py-2.5 text-sm font-extrabold" />
+            <div class="relative">
+              <input id="loginPinInput" type="password" enterkeyhint="done" autocomplete="off" maxlength="12" placeholder="비밀번호 (영문·숫자 4자 이상)"
+                class="modern-input w-full rounded-xl pl-3 pr-10 py-2.5 text-sm font-extrabold" />
+              <button id="togglePinVisBtn" type="button" title="비밀번호 보기" class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#aba092] hover:text-[#f3ca74] bg-white/5 border border-white/10 rounded-md px-1.5 py-0.5 cursor-pointer">보기</button>
+            </div>
           </div>
           <button id="pinLoginBtn" type="button"
             class="w-full py-3 rounded-xl bg-gradient-to-r from-[#f3ca74] to-[#d4a359] text-[#16110b] font-black text-sm shadow-lg flex items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition cursor-pointer">
@@ -614,7 +627,7 @@
               <button id="googleLogoutBtn" type="button" class="text-[10px] font-bold text-[#aba092] hover:text-white underline cursor-pointer flex-shrink-0">로그아웃</button>
             </div>
             <div class="flex gap-1.5">
-              <input id="titleNicknameInput" type="text" maxlength="12" placeholder="닉네임 입력"
+              <input id="titleNicknameInput" type="text" inputmode="text" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="12" placeholder="닉네임 입력"
                 class="modern-input flex-1 rounded-xl px-3 py-2 text-sm font-extrabold" />
               <button id="titleRandomNickBtn" type="button"
                 class="btn-surface rounded-xl px-3 text-xs font-bold text-[#d4a359] cursor-pointer flex-shrink-0">랜덤</button>
@@ -687,7 +700,7 @@
               <button id="profileLevelBtn" type="button" title="레벨업 보상 보기"
                 class="px-2 py-0.5 rounded-lg bg-[#4ea898]/15 hover:bg-[#4ea898]/25 border border-[#4ea898]/35 text-[11px] font-black text-[#7fe0c5] flex-shrink-0 cursor-pointer transition inline-flex items-center gap-1">
                 <span id="profileLevelText">Lv. 1</span>
-                <span class="text-[10px]">🎁</span>
+<svg class="w-3.5 h-3.5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7C10.4 4.2 7.5 4.2 7.5 6C7.5 7 9.6 7.4 12 7ZM12 7C13.6 4.2 16.5 4.2 16.5 6C16.5 7 14.4 7.4 12 7Z" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="7.5" width="17" height="4" rx="1.2" fill="#7f1d1d" stroke="#f3ca74" stroke-width="1.5"/><path d="M5 11.5V19.2C5 20.1 5.7 20.8 6.6 20.8H17.4C18.3 20.8 19 20.1 19 19.2V11.5" fill="#450a0a" stroke="#f3ca74" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5V20.8" stroke="#fde68a" stroke-width="1.8"/></svg>
               </button>
               <button id="editNicknameTrigger" type="button"
                 class="flex items-center gap-1.5 min-w-0 hover:opacity-85 transition cursor-pointer text-left">
@@ -697,7 +710,7 @@
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <span id="profileStreakBadge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-md bg-[#d4a359]/20 text-[#f3ca74] border border-[#d4a359]/40 flex-shrink-0">🔥 2연승</span>
-              <span id="profileRankBadge" class="px-2 py-0.5 rounded-lg bg-[#d4a359]/15 border border-[#d4a359]/40 text-[11px] font-black text-[#f3ca74] flex-shrink-0 tabular-nums">🏆 1등</span>
+              <span id="profileRankBadge" class="px-2 py-0.5 rounded-lg bg-[#d4a359]/15 border border-[#d4a359]/40 text-[11px] font-black text-[#f3ca74] flex-shrink-0 tabular-nums inline-flex items-center gap-1">1등</span>
             </div>
           </div>
 
@@ -756,7 +769,12 @@
             <button id="openFriendlyPvpBtn" type="button"
               class="action-tile rounded-2xl p-3 text-left flex flex-col justify-between gap-2 cursor-pointer">
               <div class="flex items-center justify-between w-full">
-                <span class="text-lg">🤝</span>
+                <svg class="w-6 h-6 text-[#7fe0c5]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 16.5C7 10.5 17 10.5 20 16.5L12 20L4 16.5Z" fill="#4ea898" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <path d="M12 20V11.8M12 11.8L7.5 14M12 11.8L16.5 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  <circle cx="9" cy="7.5" r="2.5" fill="#1c1917" stroke="#f5efe6" stroke-width="1.4"/>
+                  <circle cx="15" cy="7.5" r="2.5" fill="#f5efe6" stroke="#1c1917" stroke-width="1.2"/>
+                </svg>
                 <span class="px-1.5 py-0.5 rounded bg-[#4ea898]/20 text-[9px] font-black text-[#7fe0c5]">코드 대전</span>
               </div>
               <div>
@@ -768,7 +786,11 @@
             <button id="openRankedPvpBtn" type="button"
               class="action-tile action-tile-primary rounded-2xl p-3 text-left flex flex-col justify-between gap-2 cursor-pointer">
               <div class="flex items-center justify-between w-full">
-                <span class="text-lg">⚔️</span>
+                <svg class="w-6 h-6 text-[#f3ca74]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 19L17.5 4.5C18.5 3.8 19.8 4.2 19.5 5.5L8.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M19 19L6.5 4.5C5.5 3.8 4.2 4.2 4.5 5.5L15.5 19" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4.5 16.5L7.5 19.5M19.5 16.5L16.5 19.5" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/>
+                </svg>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#d4a359]/25 text-[9px] font-black text-[#f3ca74] whitespace-nowrap">
                   <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ef4444] opacity-80"></span>
@@ -789,21 +811,32 @@
         <section class="grid grid-cols-3 gap-2.5">
           <button id="tileStageBtn" type="button"
             class="action-tile action-tile-primary rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center gap-1.5">
-            <svg class="w-6 h-6 text-[#f3ca74]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+            <svg class="w-6 h-6 text-[#f3ca74]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6 4.5h12l-2.5 4L18 12.5H6" fill="#991b1b" fill-opacity="0.7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <circle cx="6" cy="3" r="1.4" fill="#fde68a"/>
             </svg>
             <span class="text-xs font-black text-[#f3ca74] tracking-tight whitespace-nowrap">스테이지모드</span>
           </button>
 
           <button id="subLocalBtn" type="button"
             class="action-tile rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center gap-1.5">
-            <span class="text-xl leading-none">👥</span>
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="12" r="5" fill="#1c1917" stroke="#d4a359" stroke-width="1.6"/>
+              <circle cx="7" cy="10.2" r="1.3" fill="rgba(255,255,255,0.28)"/>
+              <circle cx="15.5" cy="12" r="5" fill="#f5efe6" stroke="#a8a29e" stroke-width="1.4"/>
+              <circle cx="14" cy="10.2" r="1.3" fill="#ffffff"/>
+            </svg>
             <span class="text-xs font-black text-[#f5efe6] tracking-tight whitespace-nowrap">2인 로컬</span>
           </button>
 
           <button id="openFriendsBtn" type="button"
             class="relative action-tile rounded-2xl py-3.5 px-2 flex flex-col items-center justify-center gap-1.5">
-            <span class="text-xl leading-none">🧑‍🤝‍🧑</span>
+            <svg class="w-6 h-6 text-[#93c5fd]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 5h10a2 2 0 012 2v10a2 2 0 01-2 2H6" fill="#1e3a5f" fill-opacity="0.45" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <rect x="4" y="4" width="3" height="16" rx="1.5" fill="#d4a359" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M10 9.5h5M10 13h4" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
             <span class="text-xs font-black text-[#93c5fd] tracking-tight whitespace-nowrap">친구</span>
             <span id="friendsReqBadge" class="hidden absolute top-2 right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ef4444] text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
           </button>
@@ -814,22 +847,28 @@
       <!-- 7) 하단 고정 5등분 네비게이션 바 -->
       <nav class="bottom-nav-bar absolute bottom-0 inset-x-0 z-20 grid grid-cols-5 py-2 px-1">
         <button id="dockRankBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl hover:bg-white/5 transition cursor-pointer">
-          <svg class="w-5 h-5 text-[#d4a359]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+          <svg class="w-5 h-5 text-[#d4a359]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 18h14M6.5 18l1.5-8.5 4 3.5 4-3.5L17.5 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="6" r="1.6" fill="#fde68a"/>
+            <circle cx="7" cy="8" r="1.2" fill="currentColor"/>
+            <circle cx="17" cy="8" r="1.2" fill="currentColor"/>
           </svg>
           <span class="text-[11px] font-bold text-[#f5efe6]">랭킹</span>
         </button>
 
         <button id="dockShopBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl hover:bg-white/5 transition cursor-pointer">
-          <svg class="w-5 h-5 text-[#4ea898]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          <svg class="w-5 h-5 text-[#4ea898]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9l2-4h12l2 4H4z" fill="#4ea898" fill-opacity="0.22" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M5 9v10h14V9M9 13h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="13" r="1.4" fill="#f3ca74"/>
           </svg>
           <span class="text-[11px] font-bold text-[#f5efe6]">알마트</span>
         </button>
 
         <button id="dockGuideBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl hover:bg-white/5 transition cursor-pointer">
-          <svg class="w-5 h-5 text-[#aba092]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg class="w-5 h-5 text-[#d6cec2]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 4h10a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M9.8 9.2a2.3 2.3 0 014.4.8c0 1.4-2.2 1.8-2.2 3.2M12 16.5v.3" stroke="#f3ca74" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
           <span class="text-[11px] font-bold text-[#f5efe6]">Help</span>
         </button>
@@ -837,16 +876,15 @@
         <button id="dockEventBtn" type="button" class="relative flex flex-col items-center justify-center gap-1 py-1 rounded-xl hover:bg-white/5 transition cursor-pointer">
           <span id="checkinDot" class="w-2 h-2 rounded-full bg-[#d94f4f] absolute top-1 right-4 animate-ping"></span>
           <span id="checkinDotSolid" class="w-2 h-2 rounded-full bg-[#d94f4f] absolute top-1 right-4"></span>
-          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
-          </svg>
+<svg class="w-5 h-5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7C10.4 4.2 7.5 4.2 7.5 6C7.5 7 9.6 7.4 12 7ZM12 7C13.6 4.2 16.5 4.2 16.5 6C16.5 7 14.4 7.4 12 7Z" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="7.5" width="17" height="4" rx="1.2" fill="#7f1d1d" stroke="#f3ca74" stroke-width="1.5"/><path d="M5 11.5V19.2C5 20.1 5.7 20.8 6.6 20.8H17.4C18.3 20.8 19 20.1 19 19.2V11.5" fill="#450a0a" stroke="#f3ca74" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5V20.8" stroke="#fde68a" stroke-width="1.8"/></svg>
           <span class="text-[11px] font-bold text-[#f5efe6]">이벤트</span>
         </button>
 
         <button id="dockPracticeBtn" type="button" class="flex flex-col items-center justify-center gap-1 py-1 rounded-xl hover:bg-white/5 transition cursor-pointer">
-          <svg class="w-5 h-5 text-[#7fe0c5]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg class="w-5 h-5 text-[#7fe0c5]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="12" cy="12" r="1.5" fill="#f3ca74"/>
           </svg>
           <span class="text-[11px] font-bold text-[#7fe0c5]">연습모드</span>
         </button>
@@ -1038,12 +1076,16 @@
           <div>
             <label class="block text-[11px] font-bold text-[#aba092] mb-1.5">PVP 대전 알 설정 (보유알: <span id="createModalAlHint" class="text-[#d4a359]">1,000알</span>)</label>
             <input id="createRoomTier" type="hidden" value="100" />
-            <div class="grid grid-cols-5 gap-1.5" data-chip-group="createRoomTier">
+            <div class="grid grid-cols-3 gap-1.5" data-chip-group="createRoomTier">
               <button type="button" data-chip-val="100" class="tier-chip tier-selected rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">100알</button>
               <button type="button" data-chip-val="500" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">500알</button>
               <button type="button" data-chip-val="1000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">1,000알</button>
               <button type="button" data-chip-val="5000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">5,000알</button>
               <button type="button" data-chip-val="10000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">10,000알</button>
+              <button type="button" data-chip-val="30000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">30,000알</button>
+              <button type="button" data-chip-val="50000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">50,000알</button>
+              <button type="button" data-chip-val="70000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">70,000알</button>
+              <button type="button" data-chip-val="100000" class="tier-chip rounded-xl py-2 px-1 text-[10.5px] font-black cursor-pointer">100,000알</button>
             </div>
           </div>
           <div class="space-y-2.5">
@@ -1127,11 +1169,11 @@
     <!-- (D) 빠른입장 빈 방 안내 모달 -->
     <div id="quickEmptyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-xs lacquer-card rounded-3xl p-5 border-[#d4a359]/40 text-center">
-        <div class="text-3xl mb-2">⚡</div>
+        <div class="mb-2 flex justify-center"><svg class="w-4 h-4 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19L17.5 4.5C18.5 3.8 19.8 4.2 19.5 5.5L8.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19L6.5 4.5C5.5 3.8 4.2 4.2 4.5 5.5L15.5 19" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5L7.5 19.5M19.5 16.5L16.5 19.5" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/></svg></div>
         <h3 id="quickEmptyTitle" class="text-base font-black text-[#f5efe6] mb-1">100알 PVP 대전 대기방이 없습니다</h3>
         <p class="text-xs text-[#aba092] mb-4">직접 이 대전 알로 경쟁전 방을 개설해 상대를 기다려 보세요!</p>
         <div class="flex flex-col gap-2">
-          <button id="quickCreateSameTierBtn" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">🏠 이 대전 알로 방 개설하기</button>
+          <button id="quickCreateSameTierBtn" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">이 대전 알로 방 개설하기</button>
           <button data-close-modal="quickEmptyModal" type="button" class="btn-surface w-full py-2 rounded-xl text-xs font-bold cursor-pointer">취소</button>
         </div>
       </div>
@@ -1142,7 +1184,7 @@
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[86dvh] space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-lg font-black text-[#f5efe6]">🏆 명예의 랭킹</h3>
+            <h3 class="text-lg font-black text-[#f5efe6] inline-flex items-center gap-1.5"><svg class="w-5 h-5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 18h14M6.5 18l1.5-8.5 4 3.5 4-3.5L17.5 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6" r="1.6" fill="#fde68a"/></svg><span>명예의 랭킹</span></h3>
             <p class="text-[10.5px] text-[#aba092]">7일마다 00:00 초기화 · Top 10 시즌 보상</p>
           </div>
           <button type="button" data-close-modal="rankingModal" aria-label="닫기"
@@ -1155,16 +1197,16 @@
 
         <!-- 7일 00:00 초기화 실시간 타이머 -->
         <div class="lacquer-inset rounded-xl px-3 py-2 flex items-center justify-between border border-[#d4a359]/30">
-          <span class="text-[11px] font-bold text-[#aba092]">⏱️ 다음 초기화 (00:00)</span>
+          <span class="text-[11px] font-bold text-[#aba092]">다음 초기화 (00:00)</span>
           <span id="rankingResetTimer" class="text-xs font-mono font-black text-[#f3ca74] tabular-nums">6일 23:59:59</span>
         </div>
 
         <!-- 시즌 순위 보상 안내 -->
         <div class="lacquer-inset rounded-xl p-2.5 space-y-1 text-[10.5px]">
-          <div class="flex items-center justify-between"><span class="font-black text-[#fde047]">🥇 1등</span><span class="font-bold text-[#f5efe6]">10,000알 + 황금알 10개</span></div>
-          <div class="flex items-center justify-between"><span class="font-black text-[#e5e7eb]">🥈 2등</span><span class="font-bold text-[#f5efe6]">7,000알 + 황금알 5개</span></div>
-          <div class="flex items-center justify-between"><span class="font-black text-[#fdba74]">🥉 3등</span><span class="font-bold text-[#f5efe6]">5,000알 + 황금알 3개</span></div>
-          <div class="flex items-center justify-between"><span class="font-bold text-[#7fe0c5]">🏅 4~10등</span><span class="font-semibold text-[#d6cec2]">3,000알 + 황금알 1개</span></div>
+          <div class="flex items-center justify-between"><span class="font-black text-[#fde047]">1등 (장원)</span><span class="font-bold text-[#f5efe6]">10,000알 + 황금알 10개</span></div>
+          <div class="flex items-center justify-between"><span class="font-black text-[#e5e7eb]">2등 (방안)</span><span class="font-bold text-[#f5efe6]">7,000알 + 황금알 5개</span></div>
+          <div class="flex items-center justify-between"><span class="font-black text-[#fdba74]">3등 (탐화)</span><span class="font-bold text-[#f5efe6]">5,000알 + 황금알 3개</span></div>
+          <div class="flex items-center justify-between"><span class="font-bold text-[#7fe0c5]">4~10등</span><span class="font-semibold text-[#d6cec2]">3,000알 + 황금알 1개</span></div>
         </div>
 
         <div id="rankingListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[170px]"></div>
@@ -1225,7 +1267,7 @@
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[86dvh] space-y-3">
         <div class="flex items-center justify-between gap-2 flex-shrink-0">
           <h3 class="text-base font-black text-[#f3ca74] flex items-center gap-1.5">
-            <span>🎁</span>
+            <svg class="w-5 h-5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7C10.4 4.2 7.5 4.2 7.5 6C7.5 7 9.6 7.4 12 7ZM12 7C13.6 4.2 16.5 4.2 16.5 6C16.5 7 14.4 7.4 12 7Z" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="7.5" width="17" height="4" rx="1.2" fill="#7f1d1d" stroke="#f3ca74" stroke-width="1.5"/><path d="M5 11.5V19.2C5 20.1 5.7 20.8 6.6 20.8H17.4C18.3 20.8 19 20.1 19 19.2V11.5" fill="#450a0a" stroke="#f3ca74" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5V20.8" stroke="#fde68a" stroke-width="1.8"/></svg>
             <span>이벤트 · 미션 · 업적</span>
           </h3>
           <button type="button" data-close-modal="checkinModal" aria-label="닫기"
@@ -1238,22 +1280,37 @@
 
         <!-- 3개 탭: 출석체크 / 일일 미션 / 도전과제 -->
         <div class="grid grid-cols-3 gap-1.5 bg-[#151210] p-1 rounded-xl border border-white/10 flex-shrink-0">
-          <button type="button" data-event-tab="checkin" class="py-1.5 rounded-lg text-[11px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer transition">출석체크</button>
-          <button type="button" data-event-tab="mission" class="py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition">일일 미션</button>
-          <button type="button" data-event-tab="achieve" class="py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition">도전과제</button>
+          <button type="button" data-event-tab="checkin" class="py-1.5 rounded-lg text-[11px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer transition inline-flex items-center justify-center gap-1">
+            <span>출석체크</span>
+            <span id="eventDotCheckin" class="hidden w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.95)] flex-shrink-0"></span>
+          </button>
+          <button type="button" data-event-tab="mission" class="py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition inline-flex items-center justify-center gap-1">
+            <span>일일 미션</span>
+            <span id="eventDotMission" class="hidden w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.95)] flex-shrink-0"></span>
+          </button>
+          <button type="button" data-event-tab="achieve" class="py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition inline-flex items-center justify-center gap-1">
+            <span>도전과제</span>
+            <span id="eventDotAchieve" class="hidden w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.95)] flex-shrink-0"></span>
+          </button>
         </div>
 
         <!-- 탭 1: 일일 출석 -->
         <div id="eventPanelCheckin" class="text-center space-y-3 overflow-y-auto">
           <p class="text-xs text-[#aba092]">매일 출석 시 100알, 7일 연속 출석 시 황금알!</p>
           <div class="lacquer-inset rounded-2xl p-3 space-y-1.5">
-            <div class="text-sm font-black text-[#f5efe6]">⚪ 매일 출석 보상: +100알</div>
-            <div class="text-xs font-black text-[#f3ca74]">🟡 7일 연속 출석: 황금알 +1알</div>
+            <div class="text-sm font-black text-[#f5efe6] inline-flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-gradient-to-br from-white to-stone-400 border border-white/60 inline-block"></span>
+              <span>매일 출석 보상: +100알</span>
+            </div>
+            <div class="text-xs font-black text-[#f3ca74] flex items-center justify-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-700 border border-yellow-100/70 inline-block"></span>
+              <span>7일 연속 출석: 황금알 +1알</span>
+            </div>
             <div id="dailyStreakLabel" class="text-[11px] font-bold text-[#7fe0c5] pt-0.5">연속 출석: 0 / 7일</div>
             <div id="dailyStreakSteps" class="grid grid-cols-7 gap-1 pt-1"></div>
           </div>
           <div class="text-[11px] text-[#aba092] font-medium">
-            ⚠️ 하루라도 출석하지 않으면 연속 출석이 0일로 초기화됩니다.
+            하루라도 출석하지 않으면 연속 출석이 0일로 초기화됩니다.
           </div>
           <button id="claimDailyBtn" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">오늘 출석 보상 받기</button>
         </div>
@@ -1263,18 +1320,29 @@
 
         <!-- 탭 3: 도전과제 (업적) -->
         <div id="eventPanelAchieve" class="hidden flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+        <!-- 일괄 수령 바 (미수령 보상이 1건 이상일 때 자동 표시) -->
+        <div id="claimAllRewardsBar" class="hidden lacquer-inset rounded-2xl px-3.5 py-2.5 border border-[#d4a359]/45 flex items-center justify-between gap-2.5 flex-shrink-0">
+          <div class="min-w-0">
+            <div id="claimAllCountText" class="text-[11px] font-black text-[#f5efe6] truncate">받을 수 있는 보상 0건</div>
+            <div id="claimAllAmountText" class="text-[10px] font-bold text-[#f3ca74] truncate">+0알</div>
+          </div>
+          <button id="claimAllRewardsBtn" type="button" class="btn-brass px-3.5 py-2 rounded-xl text-xs font-black cursor-pointer flex-shrink-0 whitespace-nowrap shadow-md">
+            일괄 수령
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- (H) Help 가이드 모달 -->
     <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[84dvh]">
-        <h3 class="text-lg font-black text-[#f5efe6] mb-3 text-center">📖 게임 &amp; PVP 대전 가이드</h3>
+        <h3 class="text-lg font-black text-[#f5efe6] mb-3 text-center inline-flex items-center justify-center gap-2"><svg class="w-4 h-4 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 5h10a2 2 0 012 2v10a2 2 0 01-2 2H6" fill="#422006" fill-opacity="0.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4" y="4" width="3" height="16" rx="1.5" fill="#d4a359" stroke="currentColor" stroke-width="1.3"/><path d="M10 9.5h5M10 13h4" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg><span>게임 &amp; PVP 대전 가이드</span></h3>
         <div class="flex-1 overflow-y-auto space-y-2.5 text-xs text-[#f5efe6]/90 leading-relaxed pr-1 mb-4">
           <div class="lacquer-inset rounded-xl p-3">
-            <div class="font-black text-[#d4a359] mb-1">⚔️ PVP 대전 &amp; 동반 아웃 선후 판정</div>
+            <div class="font-black text-[#d4a359] mb-1 inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19L17.5 4.5C18.5 3.8 19.8 4.2 19.5 5.5L8.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19L6.5 4.5C5.5 3.8 4.2 4.2 4.5 5.5L15.5 19" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5L7.5 19.5M19.5 16.5L16.5 19.5" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/></svg><span>PVP 대전 &amp; 동반 아웃 선후 판정</span></div>
             <ul class="list-disc list-inside space-y-1 text-[#aba092]">
-              <li>100 / 500 / 1,000 / 5,000 / 10,000알 5단계 PVP 대전으로 대결합니다.</li>
+              <li>100알부터 100,000알까지 9단계 PVP 대전으로 대결합니다.</li>
               <li><b class="text-[#f5efe6]">동반 아웃 시 무승부 없이 마지막 돌이 먼저 판 밖으로 나간 팀이 패배</b>하고 늦게 나간 팀이 승리합니다.</li>
               <li><b class="text-[#f5efe6]">승리 시</b> +대전 알 획득, <b class="text-[#f28b8b]">패배 시</b> -대전 알 차감, 3연승 시 황금알 +1 지급.</li>
               <li><b class="text-[#f5efe6]">중도 퇴장</b> 시 기권패 처리되어 대전 알을 잃습니다.</li>
@@ -1282,15 +1350,15 @@
             </ul>
           </div>
           <div class="lacquer-inset rounded-xl p-3">
-            <div class="font-black text-[#d4a359] mb-1">🎯 새총 조작 방법</div>
+            <div class="font-black text-[#d4a359] mb-1 inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-[#7fe0c5] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="1.5" fill="#f3ca74"/></svg><span>새총 조작 방법</span></div>
             <p class="text-[#aba092]">내 차례에 본인 색상의 돌을 클릭·터치한 채 <b class="text-[#f5efe6]">뒤로 당겼다가 놓으면</b> 발사됩니다. 돌 중심으로 되돌리거나 우클릭 / ESC로 발사를 취소할 수 있습니다.</p>
           </div>
           <div class="lacquer-inset rounded-xl p-3">
-            <div class="font-black text-[#d4a359] mb-1">🤖 순수 연습 모드 안내</div>
+            <div class="font-black text-[#d4a359] mb-1 inline-flex items-center gap-1.5"><svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="12" r="5" fill="#1c1917" stroke="#d4a359" stroke-width="1.6"/><circle cx="15.5" cy="12" r="5" fill="#f5efe6" stroke="#a8a29e" stroke-width="1.4"/></svg><span>순수 연습 모드 안내</span></div>
             <p class="text-[#aba092]"><b class="text-[#7fe0c5]">AI 연습대전</b>과 <b class="text-[#7fe0c5]">2인용 로컬 대전</b>은 순수 연습 모드로, 승패 전적·레벨·보유알·황금알에 일절 영향을 주지 않습니다.</p>
           </div>
         </div>
-        <button id="openTermsFromGuideBtn" type="button" class="btn-surface w-full py-2 rounded-xl text-xs font-bold text-[#d4a359] mb-2 cursor-pointer">📜 서비스 이용약관 및 개인정보처리방침</button>
+        <button id="openTermsFromGuideBtn" type="button" class="btn-surface w-full py-2 rounded-xl text-xs font-bold text-[#d4a359] mb-2 cursor-pointer">서비스 이용약관 및 개인정보처리방침</button>
         <button data-close-modal="guideModal" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">확인했습니다</button>
       </div>
     </div>
@@ -1299,7 +1367,7 @@
     <div id="practiceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#4ea898]/45">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-black text-[#f5efe6]">🎯 순수 연습 모드</h3>
+          <h3 class="text-base font-black text-[#f5efe6] inline-flex items-center gap-1.5"><svg class="w-4 h-4 text-[#7fe0c5] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="1.5" fill="#f3ca74"/></svg><span>순수 연습 모드</span></h3>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4ea898]/15 text-[#7fe0c5] border border-[#4ea898]/35">전적·보유알 미반영</span>
         </div>
         <div class="space-y-2.5 mb-4">
@@ -1336,8 +1404,8 @@
           </div>
         </div>
         <div class="flex flex-col gap-2">
-          <button id="startPracticeAiBtn" type="button" class="btn-jade w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">🤖 AI 연습대전 시작하기</button>
-          <button id="startPracticeLocalBtn" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">👥 2인용 로컬 대전 시작하기</button>
+          <button id="startPracticeAiBtn" type="button" class="btn-jade w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">AI 연습대전 시작하기</button>
+          <button id="startPracticeLocalBtn" type="button" class="btn-brass w-full py-2.5 rounded-xl text-xs font-black cursor-pointer">2인용 로컬 대전 시작하기</button>
           <button data-close-modal="practiceModal" type="button" class="btn-surface w-full py-2 rounded-xl text-xs font-bold cursor-pointer">닫기</button>
         </div>
       </div>
@@ -1379,7 +1447,7 @@
     <!-- (K) 경기 중 나가기 기권 확인 모달 -->
     <div id="forfeitConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
       <div class="w-full max-w-xs lacquer-card rounded-3xl p-5 border-[#d94f4f]/50 text-center">
-        <div class="text-3xl mb-2">⚠️</div>
+        <svg class="w-9 h-9 mx-auto mb-2 text-[#f87171]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,3 22,20 2,20" fill="#7f1d1d" fill-opacity="0.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.8v.4" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>
         <h3 class="text-base font-black text-[#f5efe6] mb-1">경기 중 퇴장하시겠습니까?</h3>
         <p id="forfeitWarningText" class="text-xs text-[#f28b8b] mb-4">지금 나가면 기권패 처리되어 대전 알을 잃게 됩니다.</p>
         <div class="flex gap-2">
@@ -1588,7 +1656,7 @@
     <div id="gameOverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="w-full max-w-xs lacquer-card rounded-3xl p-5 border-[#d4a359]/50 text-center">
         <div id="winnerIcon" class="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#e7bd67] to-[#b5842c] border-2 border-[#fef3c7]">
-          <span class="text-2xl">👑</span>
+          <svg class="w-7 h-7 text-[#fffbeb]" viewBox="0 0 24 24" fill="none"><path d="M5 18h14M6.5 18l1.5-8.5 4 3.5 4-3.5L17.5 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6" r="1.8" fill="currentColor"/></svg>
         </div>
         <h2 id="winnerTitle" class="text-xl font-black text-[#f5efe6] mb-1">승리!</h2>
         <p id="winnerSubtitle" class="text-xs text-[#aba092] mb-3">상대의 모든 돌을 밀어냈습니다!</p>
@@ -1605,7 +1673,7 @@
         <!-- 순수 연습 모드 안내 박스 -->
         <div id="practiceNoticeBox" class="hidden lacquer-inset rounded-2xl px-3 py-2.5 mb-3 border border-[#4ea898]/40">
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7fe0c5]">
-            <span>🎯</span>
+            <svg class="w-4 h-4 text-[#7fe0c5] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="1.5" fill="#f3ca74"/></svg>
             <span id="practiceNoticeText">연습 대전은 전적 및 보유알에 반영되지 않습니다</span>
           </span>
         </div>
@@ -1675,7 +1743,7 @@
       <div class="flex items-center justify-between gap-2 flex-shrink-0">
         <div>
           <h3 class="text-base font-black text-[#7fe0c5] flex items-center gap-1.5">
-            <span>🎁</span>
+            <svg class="w-5 h-5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7C10.4 4.2 7.5 4.2 7.5 6C7.5 7 9.6 7.4 12 7ZM12 7C13.6 4.2 16.5 4.2 16.5 6C16.5 7 14.4 7.4 12 7Z" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="7.5" width="17" height="4" rx="1.2" fill="#7f1d1d" stroke="#f3ca74" stroke-width="1.5"/><path d="M5 11.5V19.2C5 20.1 5.7 20.8 6.6 20.8H17.4C18.3 20.8 19 20.1 19 19.2V11.5" fill="#450a0a" stroke="#f3ca74" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 7.5V20.8" stroke="#fde68a" stroke-width="1.8"/></svg>
             <span>레벨 달성 보상</span>
           </h3>
           <p id="levelRewardSubText" class="text-[11px] text-[#aba092] mt-0.5">PVP 3승마다 레벨업 · 달성 시 자동 지급</p>
@@ -1694,7 +1762,7 @@
   <!-- 모달: 회원탈퇴 확인 (#deleteAccountModal) -->
   <div id="deleteAccountModal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-xs lacquer-card rounded-2xl p-5 border-[#ef4444]/55 shadow-2xl space-y-4 text-center">
-      <div class="text-3xl">⚠️</div>
+      <svg class="w-9 h-9 mx-auto mb-2 text-[#f87171]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,3 22,20 2,20" fill="#7f1d1d" fill-opacity="0.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 16.8v.4" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/></svg>
       <div class="space-y-1.5">
         <h3 class="text-base font-black text-[#fca5a5]">정말 회원탈퇴 하시겠습니까?</h3>
         <p class="text-xs text-[#e5ddd0] leading-relaxed">
@@ -1715,7 +1783,7 @@
       <div class="flex items-center justify-between gap-2 flex-shrink-0">
         <div>
           <h3 class="text-base font-black text-[#f5efe6] flex items-center gap-1.5">
-            <span>🧑‍🤝‍🧑</span>
+            <svg class="w-4 h-4 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 5h10a2 2 0 012 2v10a2 2 0 01-2 2H6" fill="#422006" fill-opacity="0.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="4" y="4" width="3" height="16" rx="1.5" fill="#d4a359" stroke="currentColor" stroke-width="1.3"/><path d="M10 9.5h5M10 13h4" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg>
             <span>친구 관리</span>
           </h3>
           <p class="text-[11px] text-[#aba092] mt-0.5">내 닉네임: <strong id="friendsMyNickText" class="text-[#f3ca74]">-</strong></p>
@@ -1779,7 +1847,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-black text-[#7fe0c5] flex items-center gap-1.5">
-            <span>🤝</span>
+            <svg class="w-5 h-5 text-[#7fe0c5] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 16.5C7 10.5 17 10.5 20 16.5L12 20L4 16.5Z" fill="#4ea898" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="9" cy="7.5" r="2.3" fill="#1c1917" stroke="#f5efe6" stroke-width="1.3"/><circle cx="15" cy="7.5" r="2.3" fill="#f5efe6" stroke="#1c1917" stroke-width="1.1"/></svg>
             <span>친선 PVP</span>
           </h3>
           <p class="text-[11px] text-[#aba092] mt-0.5">원하는 배팅 알을 고르고 코드로 방을 만들거나 입장하세요</p>
@@ -1794,7 +1862,7 @@
 
       <div class="space-y-1.5">
         <div class="text-[11px] font-extrabold text-[#f5efe6]">1. 대전 알 선택</div>
-        <div id="friendlyTierGrid" class="grid grid-cols-5 gap-1.5"></div>
+        <div id="friendlyTierGrid" class="grid grid-cols-3 gap-1.5"></div>
       </div>
 
       <button id="friendlyCreateRoomBtn" type="button"
@@ -1824,7 +1892,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-black text-[#f3ca74] flex items-center gap-1.5">
-            <span>⚔️</span>
+            <svg class="w-4 h-4 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19L17.5 4.5C18.5 3.8 19.8 4.2 19.5 5.5L8.5 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 19L6.5 4.5C5.5 3.8 4.2 4.2 4.5 5.5L15.5 19" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5L7.5 19.5M19.5 16.5L16.5 19.5" stroke="#b91c1c" stroke-width="2" stroke-linecap="round"/></svg>
             <span>경쟁전 PVP</span>
           </h3>
           <p class="text-[11px] text-[#aba092] mt-0.5">원하는 배팅 알을 누르면 즉시 매칭·입장됩니다</p>
@@ -1837,12 +1905,16 @@
         </button>
       </div>
 
-      <div id="pvpTierGrid" class="grid grid-cols-5 gap-1.5">
+      <div id="pvpTierGrid" class="grid grid-cols-3 gap-1.5">
         <button type="button" data-tier="100" class="tier-chip tier-selected rounded-xl py-2 px-1 text-center text-[11px] font-black">100알</button>
         <button type="button" data-tier="500" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">500알</button>
         <button type="button" data-tier="1000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">1,000알</button>
         <button type="button" data-tier="5000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">5,000알</button>
         <button type="button" data-tier="10000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">10,000알</button>
+        <button type="button" data-tier="30000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">30,000알</button>
+        <button type="button" data-tier="50000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">50,000알</button>
+        <button type="button" data-tier="70000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">70,000알</button>
+        <button type="button" data-tier="100000" class="tier-chip rounded-xl py-2 px-1 text-center text-[11px] font-black">100,000알</button>
       </div>
 
       <div class="text-[10px] text-[#aba092] text-center">보유 알이 부족한 구간은 잠금 표시됩니다 (승패 ±대전 알)</div>
@@ -2038,11 +2110,15 @@
     const MAX_LAUNCH_SPEED = 12.2;
 
     const PVP_TIERS = [
-      { amount: 100,   short: '100알',    label: '입문', badgeBg: 'rgba(78, 168, 152, 0.2)',  badgeText: '#7fe0c5' },
-      { amount: 500,   short: '500알',    label: '초수', badgeBg: 'rgba(59, 130, 246, 0.18)', badgeText: '#93c5fd' },
-      { amount: 1000,  short: '1,000알',  label: '고수', badgeBg: 'rgba(168, 85, 247, 0.18)', badgeText: '#d8b4fe' },
-      { amount: 5000,  short: '5,000알',  label: '달인', badgeBg: 'rgba(234, 88, 12, 0.2)',   badgeText: '#fdba74' },
-      { amount: 10000, short: '10,000알', label: '전설', badgeBg: 'rgba(212, 163, 89, 0.22)', badgeText: '#fde68a' }
+      { amount: 100,    short: '100알',     label: '입문', badgeBg: 'rgba(78, 168, 152, 0.2)',  badgeText: '#7fe0c5' },
+      { amount: 500,    short: '500알',     label: '초수', badgeBg: 'rgba(59, 130, 246, 0.18)', badgeText: '#93c5fd' },
+      { amount: 1000,   short: '1,000알',   label: '고수', badgeBg: 'rgba(168, 85, 247, 0.18)', badgeText: '#d8b4fe' },
+      { amount: 5000,   short: '5,000알',   label: '달인', badgeBg: 'rgba(234, 88, 12, 0.2)',   badgeText: '#fdba74' },
+      { amount: 10000,  short: '10,000알',  label: '전설', badgeBg: 'rgba(212, 163, 89, 0.22)', badgeText: '#fde68a' },
+      { amount: 30000,  short: '30,000알',  label: '명인', badgeBg: 'rgba(244, 114, 182, 0.20)', badgeText: '#f9a8d4' },
+      { amount: 50000,  short: '50,000알',  label: '지존', badgeBg: 'rgba(239, 68, 68, 0.22)',  badgeText: '#fca5a5' },
+      { amount: 70000,  short: '70,000알',  label: '패왕', badgeBg: 'rgba(139, 92, 246, 0.24)', badgeText: '#c4b5fd' },
+      { amount: 100000, short: '100,000알', label: '천제', badgeBg: 'rgba(250, 204, 21, 0.26)', badgeText: '#fef08a' }
     ];
 
     const FORMATION_LABELS = { line: '일자 대형', triangle: '삼각 대형', diamond: '다이아몬드', wings: '학익진', fortress: '철벽 방진', diagonal: '사선진', split: '양익진', random: '랜덤 배치' };
@@ -2057,48 +2133,48 @@
 
     const STONE_SKINS = [
       { id: 'classic',     name: '클래식',        desc: '전통 유광 흑돌과 백돌 (기본)',          priceAl: 0, priceGold: 0,  previewB: '#18181b', previewW: '#f5f2eb', character: null },
-      { id: 'jade',        name: '비취옥',        desc: '고려 청자빛 비취와 백옥 (색상)',        priceAl: 0, priceGold: 1,  previewB: '#0f766e', previewW: '#ccfbf1', character: null },
-      { id: 'cobalt',      name: '코발트블루',    desc: '깊은 사파이어와 하늘빛 (색상)',          priceAl: 0, priceGold: 1,  previewB: '#1d4ed8', previewW: '#dbeafe', character: null },
-      { id: 'amber',       name: '호박석',        desc: '따뜻한 꿀빛 호박과 상아 (색상)',        priceAl: 0, priceGold: 1,  previewB: '#b45309', previewW: '#fef3c7', character: null },
-      { id: 'ruby',        name: '루비레드',      desc: '선명한 루비와 로즈빛 (색상)',            priceAl: 0, priceGold: 2,  previewB: '#be123c', previewW: '#ffe4e6', character: null },
-      { id: 'amethyst',    name: '자수정',        desc: '신비로운 보라빛 자수정과 라일락',       priceAl: 0, priceGold: 2,  previewB: '#6d28d9', previewW: '#ede9fe', character: null },
-      { id: 'obsidian',    name: '흑요석 & 진주', desc: '영롱한 진주 광택 링 에디션',            priceAl: 0, priceGold: 3,  previewB: '#09090b', previewW: '#fdf4ff', character: null, ring: true },
-      { id: 'emerald',     name: '에메랄드 크라운', desc: '황금 테두리가 감싸는 보석돌',         priceAl: 0, priceGold: 3,  previewB: '#065f46', previewW: '#ecfdf5', character: null, ring: true },
-      { id: 'sakura',      name: '벚꽃 에디션',   desc: '봄밤의 흑단과 흩날리는 벚꽃 문양',      priceAl: 0, priceGold: 4,  previewB: '#3b0764', previewW: '#fbcfe8', character: 'sakura' },
-      { id: 'cyber',       name: '사이버 네온',   desc: '미래형 네온 시안 & 마젠타 코어',        priceAl: 0, priceGold: 5,  previewB: '#0f172a', previewW: '#1e1b4b', character: 'cyber' },
-      { id: 'tiger',       name: '호랑이',        desc: '늠름한 흑호 & 백호 캐릭터',              priceAl: 0, priceGold: 6,  previewB: '#292524', previewW: '#f8fafc', character: 'tiger' },
-      { id: 'cat',         name: '고양이',        desc: '귀여운 까만냥 & 하얀냥 캐릭터',          priceAl: 0, priceGold: 7,  previewB: '#1e1b4b', previewW: '#fff1f2', character: 'cat' },
-      { id: 'panda',       name: '판다',          desc: '먹물 판다 & 대나무 판다 캐릭터',         priceAl: 0, priceGold: 8,  previewB: '#18181b', previewW: '#ffffff', character: 'panda' },
-      { id: 'fox',         name: '구미호',        desc: '도도한 흑여우 & 백여우 캐릭터',          priceAl: 0, priceGold: 9,  previewB: '#451a03', previewW: '#fff7ed', character: 'fox' },
-      { id: 'rabbit',      name: '달토끼',        desc: '몽환적인 보름달 옥토끼 캐릭터',          priceAl: 0, priceGold: 10, previewB: '#312e81', previewW: '#fef9c3', character: 'rabbit' },
-      { id: 'bear',        name: '반달곰',        desc: '듬직한 반달곰 & 북극곰 캐릭터',          priceAl: 0, priceGold: 11, previewB: '#27272a', previewW: '#f1f5f9', character: 'bear' },
-      { id: 'owl',         name: '지혜의 부엉이', desc: '황금 눈동자 밤부엉이 & 설부엉이',        priceAl: 0, priceGold: 12, previewB: '#1e293b', previewW: '#f8fafc', character: 'owl' },
-      { id: 'galaxy',      name: '은하수 성운',   desc: '반짝이는 별빛이 담긴 우주 오라',        priceAl: 0, priceGold: 14, previewB: '#090d29', previewW: '#3b0764', character: 'galaxy' },
-      { id: 'phoenix',     name: '주작의 불꽃',   desc: '타오르는 홍염과 백염의 봉황 문양',      priceAl: 0, priceGold: 17, previewB: '#450a0a', previewW: '#fef2f2', character: 'phoenix' },
-      { id: 'gold_dragon', name: '황금용왕',      desc: '최고위 전설의 흑룡 & 순금 용왕',        priceAl: 0, priceGold: 20, previewB: '#1c1917', previewW: '#facc15', character: 'dragon' }
+      { id: 'jade',        name: '비취옥',        desc: '고려 청자빛 비취와 백옥 (색상)',        priceAl: 0, priceGold: 3,  previewB: '#0f766e', previewW: '#ccfbf1', character: null },
+      { id: 'cobalt',      name: '코발트블루',    desc: '깊은 사파이어와 하늘빛 (색상)',          priceAl: 0, priceGold: 3,  previewB: '#1d4ed8', previewW: '#dbeafe', character: null },
+      { id: 'amber',       name: '호박석',        desc: '따뜻한 꿀빛 호박과 상아 (색상)',        priceAl: 0, priceGold: 4,  previewB: '#b45309', previewW: '#fef3c7', character: null },
+      { id: 'ruby',        name: '루비레드',      desc: '선명한 루비와 로즈빛 (색상)',            priceAl: 0, priceGold: 5,  previewB: '#be123c', previewW: '#ffe4e6', character: null },
+      { id: 'amethyst',    name: '자수정',        desc: '신비로운 보라빛 자수정과 라일락',       priceAl: 0, priceGold: 5,  previewB: '#6d28d9', previewW: '#ede9fe', character: null },
+      { id: 'obsidian',    name: '흑요석 & 진주', desc: '영롱한 진주 광택 링 에디션',            priceAl: 0, priceGold: 7,  previewB: '#09090b', previewW: '#fdf4ff', character: null, ring: true },
+      { id: 'emerald',     name: '에메랄드 크라운', desc: '황금 테두리가 감싸는 보석돌',         priceAl: 0, priceGold: 8,  previewB: '#065f46', previewW: '#ecfdf5', character: null, ring: true },
+      { id: 'sakura',      name: '벚꽃 에디션',   desc: '봄밤의 흑단과 흩날리는 벚꽃 문양',      priceAl: 0, priceGold: 10, previewB: '#3b0764', previewW: '#fbcfe8', character: 'sakura' },
+      { id: 'cyber',       name: '사이버 네온',   desc: '미래형 네온 시안 & 마젠타 코어',        priceAl: 0, priceGold: 12, previewB: '#0f172a', previewW: '#1e1b4b', character: 'cyber' },
+      { id: 'tiger',       name: '호랑이',        desc: '늠름한 흑호 & 백호 캐릭터',              priceAl: 0, priceGold: 14, previewB: '#292524', previewW: '#f8fafc', character: 'tiger' },
+      { id: 'cat',         name: '고양이',        desc: '귀여운 까만냥 & 하얀냥 캐릭터',          priceAl: 0, priceGold: 16, previewB: '#1e1b4b', previewW: '#fff1f2', character: 'cat' },
+      { id: 'panda',       name: '판다',          desc: '먹물 판다 & 대나무 판다 캐릭터',         priceAl: 0, priceGold: 18, previewB: '#18181b', previewW: '#ffffff', character: 'panda' },
+      { id: 'fox',         name: '구미호',        desc: '도도한 흑여우 & 백여우 캐릭터',          priceAl: 0, priceGold: 21, previewB: '#451a03', previewW: '#fff7ed', character: 'fox' },
+      { id: 'rabbit',      name: '달토끼',        desc: '몽환적인 보름달 옥토끼 캐릭터',          priceAl: 0, priceGold: 24, previewB: '#312e81', previewW: '#fef9c3', character: 'rabbit' },
+      { id: 'bear',        name: '반달곰',        desc: '듬직한 반달곰 & 북극곰 캐릭터',          priceAl: 0, priceGold: 27, previewB: '#27272a', previewW: '#f1f5f9', character: 'bear' },
+      { id: 'owl',         name: '지혜의 부엉이', desc: '황금 눈동자 밤부엉이 & 설부엉이',        priceAl: 0, priceGold: 30, previewB: '#1e293b', previewW: '#f8fafc', character: 'owl' },
+      { id: 'galaxy',      name: '은하수 성운',   desc: '반짝이는 별빛이 담긴 우주 오라',        priceAl: 0, priceGold: 35, previewB: '#090d29', previewW: '#3b0764', character: 'galaxy' },
+      { id: 'phoenix',     name: '주작의 불꽃',   desc: '타오르는 홍염과 백염의 봉황 문양',      priceAl: 0, priceGold: 42, previewB: '#450a0a', previewW: '#fef2f2', character: 'phoenix' },
+      { id: 'gold_dragon', name: '황금용왕',      desc: '최고위 전설의 흑룡 & 순금 용왕',        priceAl: 0, priceGold: 50, previewB: '#1c1917', previewW: '#facc15', character: 'dragon' }
     ];
 
     const BOARD_SKINS = [
       { id: 'kaya',            name: '비자나무',       desc: '따뜻한 전통 비자나무 바둑판 (기본)',    priceAl: 0, priceGold: 0,  c1: '#e3b874', c2: '#be873e', grid: 'rgba(42,26,12,0.78)',    pattern: 'wood' },
-      { id: 'bamboo',          name: '대나무 마디판',  desc: '싱그러운 연녹빛 대나무 원목',           priceAl: 0, priceGold: 1,  c1: '#b5d99c', c2: '#7fb069', grid: 'rgba(20,45,18,0.68)',    pattern: 'wood' },
-      { id: 'walnut',          name: '다크월넛',       desc: '중후하고 고급스러운 호두나무 원목',     priceAl: 0, priceGold: 2,  c1: '#6a462c', c2: '#3f2514', grid: 'rgba(245,224,185,0.42)', pattern: 'wood' },
-      { id: 'rosewood',        name: '자단목',         desc: '붉은빛이 감도는 최고급 자단 원목',      priceAl: 0, priceGold: 2,  c1: '#7f2c24', c2: '#4c1611', grid: 'rgba(255,220,185,0.48)', pattern: 'wood' },
-      { id: 'marble',          name: '화이트 마블',    desc: '세련된 밝은 아이보리 대리석 결',        priceAl: 0, priceGold: 3,  c1: '#ebe8e1', c2: '#cfc9be', grid: 'rgba(40,36,32,0.58)',    pattern: 'marble' },
-      { id: 'obsidian_slate',  name: '현무암 슬레이트',desc: '매트한 짙은 먹색 천연 돌판',            priceAl: 0, priceGold: 3,  c1: '#373a40', c2: '#1f2125', grid: 'rgba(226,232,240,0.34)', pattern: 'marble' },
-      { id: 'jade_board',      name: '고려 청자판',    desc: '은은한 비취빛 도자기 빙렬 문양',        priceAl: 0, priceGold: 4,  c1: '#86c5ba', c2: '#4e8f84', grid: 'rgba(12,48,42,0.62)',    pattern: 'crackle' },
-      { id: 'lacquer_gold',    name: '옻칠 금박판',    desc: '칠흑 옻칠 위 눈부신 금실 격자',         priceAl: 0, priceGold: 5,  c1: '#1a1614', c2: '#0d0b0a', grid: 'rgba(212,163,89,0.68)',  pattern: 'royal' },
-      { id: 'sakura_wood',     name: '벚꽃나무판',     desc: '은은한 벚꽃빛이 스며든 봄날의 원목',    priceAl: 0, priceGold: 6,  c1: '#f5d0d8', c2: '#d998a8', grid: 'rgba(92,30,48,0.55)',    pattern: 'sakura' },
-      { id: 'blueprint',       name: '아키텍트 청사진',desc: '정밀한 네이비 설계도 스타일 격자',      priceAl: 0, priceGold: 7,  c1: '#1e3a5f', c2: '#0f2342', grid: 'rgba(147,197,253,0.55)', pattern: 'neon' },
-      { id: 'brushed_steel',   name: '브러시드 티타늄',desc: '차가운 메탈릭 헤어라인 질감',           priceAl: 0, priceGold: 8,  c1: '#94a3b8', c2: '#475569', grid: 'rgba(15,23,42,0.65)',    pattern: 'steel' },
-      { id: 'cyber_grid',      name: '사이버 네온판',  desc: '네온 시안과 핑크빛이 감도는 야광판',    priceAl: 0, priceGold: 9,  c1: '#110f29', c2: '#060514', grid: 'rgba(34,211,238,0.62)',  pattern: 'neon' },
-      { id: 'ocean_reef',      name: '심해 산호판',    desc: '에메랄드와 딥블루 바다 물결 패턴',      priceAl: 0, priceGold: 10, c1: '#0e7490', c2: '#082f49', grid: 'rgba(165,243,252,0.48)', pattern: 'wave' },
-      { id: 'sunset_amber',    name: '황혼의 노을판',  desc: '붉은 노을빛이 물든 그라데이션 원목',    priceAl: 0, priceGold: 11, c1: '#ea580c', c2: '#7c2d12', grid: 'rgba(254,243,199,0.55)', pattern: 'wood' },
-      { id: 'aurora',          name: '오로라 나이트',  desc: '북극 밤하늘의 에메랄드·보라 오로라',    priceAl: 0, priceGold: 12, c1: '#1e1b4b', c2: '#064e3b', grid: 'rgba(110,231,183,0.52)', pattern: 'starlight' },
-      { id: 'mother_of_pearl', name: '나전칠기',       desc: '전통 흑칠 위 영롱한 자개빛 무지개',     priceAl: 0, priceGold: 14, c1: '#18181b', c2: '#09090b', grid: 'rgba(240,171,252,0.52)', pattern: 'pearl' },
-      { id: 'starlight',       name: '은하수 성좌판',  desc: '반짝이는 별빛과 성운이 수놓인 판',      priceAl: 0, priceGold: 15, c1: '#0f172a', c2: '#020617', grid: 'rgba(196,181,253,0.50)', pattern: 'starlight' },
-      { id: 'crimson_royal',   name: '황실 적금판',    desc: '진홍빛 비단 질감과 황금 테두리',        priceAl: 0, priceGold: 17, c1: '#881337', c2: '#4c0519', grid: 'rgba(253,224,71,0.62)',  pattern: 'royal' },
-      { id: 'celestial_jade',  name: '천상의 백옥판',  desc: '눈부신 순백 옥판과 황금실 격자',        priceAl: 0, priceGold: 18, c1: '#f8fafc', c2: '#cbd5e1', grid: 'rgba(180,120,25,0.68)',  pattern: 'marble' },
-      { id: 'imperial_gold',   name: '순금 황제판',    desc: '24K 순금 브러시드 메탈 & 다이아 화점',  priceAl: 0, priceGold: 20, c1: '#fde047', c2: '#a16207', grid: 'rgba(69,26,3,0.78)',     pattern: 'royal' }
+      { id: 'bamboo',          name: '대나무 마디판',  desc: '싱그러운 연녹빛 대나무 원목',           priceAl: 0, priceGold: 3,  c1: '#b5d99c', c2: '#7fb069', grid: 'rgba(20,45,18,0.68)',    pattern: 'wood' },
+      { id: 'walnut',          name: '다크월넛',       desc: '중후하고 고급스러운 호두나무 원목',     priceAl: 0, priceGold: 4,  c1: '#6a462c', c2: '#3f2514', grid: 'rgba(245,224,185,0.42)', pattern: 'wood' },
+      { id: 'rosewood',        name: '자단목',         desc: '붉은빛이 감도는 최고급 자단 원목',      priceAl: 0, priceGold: 5,  c1: '#7f2c24', c2: '#4c1611', grid: 'rgba(255,220,185,0.48)', pattern: 'wood' },
+      { id: 'marble',          name: '화이트 마블',    desc: '세련된 밝은 아이보리 대리석 결',        priceAl: 0, priceGold: 6,  c1: '#ebe8e1', c2: '#cfc9be', grid: 'rgba(40,36,32,0.58)',    pattern: 'marble' },
+      { id: 'obsidian_slate',  name: '현무암 슬레이트',desc: '매트한 짙은 먹색 천연 돌판',            priceAl: 0, priceGold: 6,  c1: '#373a40', c2: '#1f2125', grid: 'rgba(226,232,240,0.34)', pattern: 'marble' },
+      { id: 'jade_board',      name: '고려 청자판',    desc: '은은한 비취빛 도자기 빙렬 문양',        priceAl: 0, priceGold: 8,  c1: '#86c5ba', c2: '#4e8f84', grid: 'rgba(12,48,42,0.62)',    pattern: 'crackle' },
+      { id: 'lacquer_gold',    name: '옻칠 금박판',    desc: '칠흑 옻칠 위 눈부신 금실 격자',         priceAl: 0, priceGold: 10, c1: '#1a1614', c2: '#0d0b0a', grid: 'rgba(212,163,89,0.68)',  pattern: 'royal' },
+      { id: 'sakura_wood',     name: '벚꽃나무판',     desc: '은은한 벚꽃빛이 스며든 봄날의 원목',    priceAl: 0, priceGold: 12, c1: '#f5d0d8', c2: '#d998a8', grid: 'rgba(92,30,48,0.55)',    pattern: 'sakura' },
+      { id: 'blueprint',       name: '아키텍트 청사진',desc: '정밀한 네이비 설계도 스타일 격자',      priceAl: 0, priceGold: 14, c1: '#1e3a5f', c2: '#0f2342', grid: 'rgba(147,197,253,0.55)', pattern: 'neon' },
+      { id: 'brushed_steel',   name: '브러시드 티타늄',desc: '차가운 메탈릭 헤어라인 질감',           priceAl: 0, priceGold: 16, c1: '#94a3b8', c2: '#475569', grid: 'rgba(15,23,42,0.65)',    pattern: 'steel' },
+      { id: 'cyber_grid',      name: '사이버 네온판',  desc: '네온 시안과 핑크빛이 감도는 야광판',    priceAl: 0, priceGold: 18, c1: '#110f29', c2: '#060514', grid: 'rgba(34,211,238,0.62)',  pattern: 'neon' },
+      { id: 'ocean_reef',      name: '심해 산호판',    desc: '에메랄드와 딥블루 바다 물결 패턴',      priceAl: 0, priceGold: 21, c1: '#0e7490', c2: '#082f49', grid: 'rgba(165,243,252,0.48)', pattern: 'wave' },
+      { id: 'sunset_amber',    name: '황혼의 노을판',  desc: '붉은 노을빛이 물든 그라데이션 원목',    priceAl: 0, priceGold: 24, c1: '#ea580c', c2: '#7c2d12', grid: 'rgba(254,243,199,0.55)', pattern: 'wood' },
+      { id: 'aurora',          name: '오로라 나이트',  desc: '북극 밤하늘의 에메랄드·보라 오로라',    priceAl: 0, priceGold: 27, c1: '#1e1b4b', c2: '#064e3b', grid: 'rgba(110,231,183,0.52)', pattern: 'starlight' },
+      { id: 'mother_of_pearl', name: '나전칠기',       desc: '전통 흑칠 위 영롱한 자개빛 무지개',     priceAl: 0, priceGold: 30, c1: '#18181b', c2: '#09090b', grid: 'rgba(240,171,252,0.52)', pattern: 'pearl' },
+      { id: 'starlight',       name: '은하수 성좌판',  desc: '반짝이는 별빛과 성운이 수놓인 판',      priceAl: 0, priceGold: 34, c1: '#0f172a', c2: '#020617', grid: 'rgba(196,181,253,0.50)', pattern: 'starlight' },
+      { id: 'crimson_royal',   name: '황실 적금판',    desc: '진홍빛 비단 질감과 황금 테두리',        priceAl: 0, priceGold: 39, c1: '#881337', c2: '#4c0519', grid: 'rgba(253,224,71,0.62)',  pattern: 'royal' },
+      { id: 'celestial_jade',  name: '천상의 백옥판',  desc: '눈부신 순백 옥판과 황금실 격자',        priceAl: 0, priceGold: 44, c1: '#f8fafc', c2: '#cbd5e1', grid: 'rgba(180,120,25,0.68)',  pattern: 'marble' },
+      { id: 'imperial_gold',   name: '순금 황제판',    desc: '24K 순금 브러시드 메탈 & 다이아 화점',  priceAl: 0, priceGold: 50, c1: '#fde047', c2: '#a16207', grid: 'rgba(69,26,3,0.78)',     pattern: 'royal' }
     ];
 
     const AL_PACKS = [
@@ -2566,113 +2642,160 @@
           };
 
           if (skinId === 'classic') {
-            fxOsc('triangle', 320, 125, 0.09, 0.24);
+            // 클래식: 묵직한 비자나무 울림 + 단단한 조개·흑돌 맞부딪힘
+            fxOsc('triangle', 340, 110, 0.11, 0.30);
+            fxOsc('sine', 1350, 620, 0.055, 0.22);
+            fxOsc('sine', 165, 58, 0.10, 0.28);
           } else if (skinId === 'jade') {
-            // 비취옥: 맑고 청아한 옥구슬·청자 종소리
-            fxOsc('sine', 1568, 2350, 0.24, 0.34);
-            fxOsc('sine', 2350, 3136, 0.20, 0.24, 0.012);
-            fxOsc('triangle', 784, 1174, 0.18, 0.20);
+            // 비취옥: 맑고 청아한 고려청자·옥구슬 3중 공명
+            fxOsc('sine', 1568, 1562, 0.30, 0.34);
+            fxOsc('sine', 2349, 2340, 0.28, 0.26, 0.018);
+            fxOsc('sine', 3136, 3124, 0.25, 0.20, 0.036);
+            fxOsc('triangle', 784, 1174, 0.18, 0.22);
           } else if (skinId === 'cobalt') {
-            // 코발트블루: 깊고 청량한 물방울·사파이어 공명
-            fxOsc('sine', 580, 1480, 0.16, 0.36);
-            fxOsc('sine', 190, 82, 0.18, 0.34);
-            fxOsc('sine', 1160, 1760, 0.14, 0.20, 0.03);
+            // 코발트블루: 깊고 청량한 심해 물방울 2단 스플래시 + 사파이어 울림
+            fxOsc('sine', 340, 1520, 0.17, 0.38);
+            fxOsc('sine', 680, 2240, 0.15, 0.26, 0.032);
+            fxOsc('sine', 195, 68, 0.20, 0.38);
+            fxNoise('bandpass', 1800, 620, 1.8, 0.16, 0.32);
           } else if (skinId === 'amber') {
-            // 호박석: 묵직하고 따뜻한 꿀빛 원목·호박 공명
-            fxOsc('triangle', 520, 270, 0.18, 0.38);
-            fxOsc('sine', 780, 410, 0.15, 0.26);
-            fxOsc('sine', 160, 75, 0.16, 0.30);
+            // 호박석: 묵직하고 따뜻한 호박 보석 & 고급 원목 화음
+            fxOsc('triangle', 440, 329, 0.24, 0.38);
+            fxOsc('sine', 659, 493, 0.22, 0.28, 0.02);
+            fxOsc('sine', 175, 72, 0.20, 0.36);
+            fxNoise('lowpass', 950, 320, 1.2, 0.14, 0.26);
           } else if (skinId === 'ruby') {
-            // 루비레드: 날카롭고 강렬한 보석 파열음
-            fxOsc('triangle', 2200, 1080, 0.16, 0.36);
-            fxOsc('sine', 3300, 1650, 0.14, 0.26);
-            fxOsc('sawtooth', 320, 110, 0.12, 0.24);
+            // 루비레드: 강렬한 진홍빛 크리스탈 파열 + 묵직한 충격파
+            fxOsc('triangle', 2400, 1120, 0.18, 0.38);
+            fxOsc('sine', 3520, 1760, 0.18, 0.28, 0.015);
+            fxOsc('sawtooth', 310, 96, 0.15, 0.30);
+            fxNoise('highpass', 3200, 1500, 1.6, 0.11, 0.44);
           } else if (skinId === 'amethyst') {
-            // 자수정: 신비로운 2단 크리스탈 아르페지오
-            fxOsc('sine', 1175, 1760, 0.22, 0.32);
-            fxOsc('sine', 1760, 2637, 0.22, 0.26, 0.045);
-            fxOsc('triangle', 880, 1318, 0.18, 0.18);
+            // 자수정: 신비로운 보랏빛 3단 크리스탈 아르페지오
+            fxOsc('sine', 1175, 1170, 0.26, 0.30);
+            fxOsc('sine', 1760, 1754, 0.26, 0.26, 0.035);
+            fxOsc('sine', 2349, 2340, 0.28, 0.24, 0.07);
+            fxOsc('triangle', 3136, 3124, 0.24, 0.16, 0.10);
           } else if (skinId === 'obsidian') {
-            // 흑요석 & 진주: 날카로운 유리·흑요석 쨍! + 진주 광택 링
-            fxOsc('square', 2850, 1720, 0.11, 0.24);
-            fxOsc('sine', 4100, 2600, 0.16, 0.26);
-            fxNoise('highpass', 3800, 2200, 1.8, 0.08, 0.45);
+            // 흑요석 & 진주: 날카로운 흑요석 유리 쨍! + 영롱한 진주 링 + 저음 충격
+            fxOsc('sine', 180, 56, 0.18, 0.38);
+            fxOsc('square', 2950, 1750, 0.12, 0.26);
+            fxOsc('sine', 4200, 2600, 0.22, 0.28, 0.012);
+            fxNoise('highpass', 4000, 2100, 2.0, 0.10, 0.50);
           } else if (skinId === 'emerald') {
-            // 에메랄드 크라운: 화려한 황금 왕관 보석 화음
-            fxOsc('sine', 1318, 1975, 0.24, 0.32);
-            fxOsc('sine', 1661, 2489, 0.22, 0.26, 0.02);
-            fxOsc('triangle', 659, 987, 0.18, 0.22);
+            // 에메랄드 크라운: 화려한 황금 왕관 4화음 팡파르
+            fxOsc('triangle', 659, 656, 0.24, 0.26);
+            fxOsc('sine', 1318, 1314, 0.28, 0.32, 0.015);
+            fxOsc('sine', 1661, 1656, 0.28, 0.26, 0.035);
+            fxOsc('sine', 2637, 2628, 0.30, 0.22, 0.055);
           } else if (skinId === 'sakura') {
-            // 벚꽃 에디션: 봄바람과 맑은 풍경(풍령) 울림
-            fxOsc('sine', 1046, 1568, 0.26, 0.32);
-            fxOsc('sine', 1318, 1975, 0.24, 0.24, 0.045);
-            fxNoise('bandpass', 2400, 1100, 1.4, 0.20, 0.28);
+            // 벚꽃 에디션: 봄바람 스윕 + 맑은 유리 풍령 4연음 아르페지오 + 가야금 꽃잎 여운
+            fxOsc('triangle', 392, 523, 0.22, 0.30);
+            fxNoise('bandpass', 950, 3200, 1.8, 0.34, 0.36);
+            fxNoise('bandpass', 3200, 1200, 1.2, 0.28, 0.24, 0.10);
+            [
+              { f1: 1318.5, f2: 1315, dur: 0.34, amp: 0.30, delay: 0.00 },
+              { f1: 1661.2, f2: 1656, dur: 0.32, amp: 0.26, delay: 0.032 },
+              { f1: 1975.5, f2: 1970, dur: 0.34, amp: 0.24, delay: 0.064 },
+              { f1: 2637.0, f2: 2628, dur: 0.38, amp: 0.22, delay: 0.096 }
+            ].forEach(ch => {
+              fxOsc('sine', ch.f1, ch.f2, ch.dur, ch.amp, ch.delay);
+              fxOsc('triangle', ch.f1 * 2, ch.f2 * 2, ch.dur * 0.65, ch.amp * 0.35, ch.delay);
+            });
           } else if (skinId === 'cyber') {
-            // 사이버 네온: 강렬한 네온 레이저 잽 + 디지털 칩 임팩트
-            fxOsc('sawtooth', 2400, 220, 0.17, 0.34);
-            fxOsc('square', 1500, 3200, 0.10, 0.22, 0.02);
-            fxOsc('sine', 210, 58, 0.16, 0.36);
+            // 사이버 네온: 묵직한 서브 베이스 드롭 + 공명 필터 레이저 잽 + 3단 네온 펄스 + 스파크
+            fxOsc('sine', 280, 42, 0.24, 0.54);
+            fxNoise('highpass', 4200, 1900, 2.2, 0.12, 0.42);
+
+            const cFlt = ac.createBiquadFilter();
+            cFlt.type = 'bandpass';
+            cFlt.frequency.setValueAtTime(3400, now);
+            cFlt.frequency.exponentialRampToValueAtTime(240, now + 0.22);
+            cFlt.Q.setValueAtTime(4.5, now);
+            const cGain = ac.createGain();
+            cGain.gain.setValueAtTime(0.0001, now);
+            cGain.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.005);
+            cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+            [2600, 2640].forEach(sf => {
+              const co = ac.createOscillator();
+              co.type = 'sawtooth';
+              co.frequency.setValueAtTime(sf * pitchJitter, now);
+              co.frequency.exponentialRampToValueAtTime(175 * pitchJitter, now + 0.22);
+              co.connect(cFlt);
+              co.start(now); co.stop(now + 0.25);
+            });
+            cFlt.connect(cGain);
+            cGain.connect(this.output);
+
+            // 미래형 3단 디지털 네온 아르페지오
+            fxOsc('square', 980, 1180, 0.06, 0.22, 0.02);
+            fxOsc('square', 1760, 2100, 0.06, 0.20, 0.055);
+            fxOsc('sawtooth', 2640, 3520, 0.11, 0.22, 0.09);
           } else if (skinId === 'tiger') {
-            // 호랑이: 맹수의 날카로운 포효 ("어흥!")
-            const tOsc = ac.createOscillator();
-            const tLfo = ac.createOscillator();
-            const tLfoG = ac.createGain();
+            // 호랑이: 발톱 찢는 타격 + 맹수의 2중 포효 ("어흥!")
+            fxOsc('sine', 175, 48, 0.24, 0.48);
             const tFlt = ac.createBiquadFilter();
+            tFlt.type = 'bandpass'; tFlt.frequency.setValueAtTime(720, now); tFlt.Q.setValueAtTime(1.9, now);
             const tGain = ac.createGain();
-            tOsc.type = 'sawtooth';
-            tOsc.frequency.setValueAtTime(245 * pitchJitter, now);
-            tOsc.frequency.exponentialRampToValueAtTime(84 * pitchJitter, now + 0.28);
-            tLfo.type = 'sine'; tLfo.frequency.setValueAtTime(38, now);
-            tLfoG.gain.setValueAtTime(22, now);
-            tLfo.connect(tLfoG); tLfoG.connect(tOsc.frequency);
-            tFlt.type = 'bandpass'; tFlt.frequency.setValueAtTime(640, now); tFlt.Q.setValueAtTime(1.8, now);
             tGain.gain.setValueAtTime(0.0001, now);
             tGain.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.01);
-            tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.29);
-            tOsc.connect(tFlt); tFlt.connect(tGain); tGain.connect(this.output);
-            tOsc.start(now); tOsc.stop(now + 0.31);
-            tLfo.start(now); tLfo.stop(now + 0.31);
-            fxNoise('bandpass', 950, 340, 1.3, 0.24, 0.44);
+            tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+            const tLfo = ac.createOscillator(), tLfoG = ac.createGain();
+            tLfo.type = 'sine'; tLfo.frequency.setValueAtTime(38, now); tLfoG.gain.setValueAtTime(24, now);
+            [240, 252].forEach(tf => {
+              const tOsc = ac.createOscillator();
+              tOsc.type = 'sawtooth';
+              tOsc.frequency.setValueAtTime(tf * pitchJitter, now);
+              tOsc.frequency.exponentialRampToValueAtTime(tf * 0.34 * pitchJitter, now + 0.32);
+              tLfo.connect(tLfoG); tLfoG.connect(tOsc.frequency);
+              tOsc.connect(tFlt);
+              tOsc.start(now); tOsc.stop(now + 0.35);
+            });
+            tFlt.connect(tGain); tGain.connect(this.output);
+            tLfo.start(now); tLfo.stop(now + 0.35);
+            fxNoise('bandpass', 2400, 420, 1.4, 0.24, 0.48);
           } else if (skinId === 'cat') {
-            // 고양이: 선명하고 앙증맞은 "야옹~!"
+            // 고양이: 앙증맞은 2음절 "야옹~!" + 목걸이 방울 딸랑
             const meow = (mult, amp) => {
-              const o = ac.createOscillator();
-              const g = ac.createGain();
+              const o = ac.createOscillator(), g = ac.createGain();
               o.type = 'triangle';
-              o.frequency.setValueAtTime(680 * mult * pitchJitter, now);
-              o.frequency.linearRampToValueAtTime(1320 * mult * pitchJitter, now + 0.075);
-              o.frequency.linearRampToValueAtTime(840 * mult * pitchJitter, now + 0.22);
+              o.frequency.setValueAtTime(660 * mult * pitchJitter, now);
+              o.frequency.linearRampToValueAtTime(1380 * mult * pitchJitter, now + 0.075);
+              o.frequency.linearRampToValueAtTime(820 * mult * pitchJitter, now + 0.24);
               g.gain.setValueAtTime(0.0001, now);
               g.gain.linearRampToValueAtTime(amp * (0.65 + vol * 0.35), now + 0.012);
-              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
               o.connect(g); g.connect(this.output);
-              o.start(now); o.stop(now + 0.26);
+              o.start(now); o.stop(now + 0.28);
             };
-            meow(1, 0.34);
-            meow(2, 0.18);
+            meow(1, 0.36); meow(2, 0.20);
+            fxOsc('sine', 2637, 2630, 0.16, 0.18, 0.05);
           } else if (skinId === 'panda') {
-            // 판다: 통통 튀는 대나무 목탁 2연타 ("통! 딱!")
-            fxOsc('sine', 490, 290, 0.13, 0.40);
-            fxOsc('triangle', 740, 440, 0.10, 0.26);
-            fxOsc('sine', 660, 390, 0.11, 0.34, 0.055);
+            // 판다: 경쾌한 대나무통 목탁 3연타 ("통! 딱! 통!")
+            fxOsc('sine', 490, 275, 0.13, 0.44);
+            fxOsc('triangle', 740, 420, 0.10, 0.28);
+            fxOsc('sine', 660, 380, 0.12, 0.38, 0.055);
+            fxOsc('sine', 880, 510, 0.14, 0.30, 0.11);
           } else if (skinId === 'fox') {
-            // 구미호: 여우 요괴의 신비로운 울음 + 요술 방울
-            const fOsc = ac.createOscillator();
-            const fG = ac.createGain();
+            // 구미호: 매혹적인 여우 요괴 울음 + 요술 은방울 3연음
+            const fOsc = ac.createOscillator(), fG = ac.createGain();
             fOsc.type = 'sine';
-            fOsc.frequency.setValueAtTime(860 * pitchJitter, now);
-            fOsc.frequency.linearRampToValueAtTime(1680 * pitchJitter, now + 0.07);
-            fOsc.frequency.exponentialRampToValueAtTime(1040 * pitchJitter, now + 0.24);
+            fOsc.frequency.setValueAtTime(880 * pitchJitter, now);
+            fOsc.frequency.linearRampToValueAtTime(1820 * pitchJitter, now + 0.065);
+            fOsc.frequency.exponentialRampToValueAtTime(1020 * pitchJitter, now + 0.26);
             fG.gain.setValueAtTime(0.0001, now);
-            fG.gain.linearRampToValueAtTime(0.36 * (0.65 + vol * 0.35), now + 0.01);
-            fG.gain.exponentialRampToValueAtTime(0.0008, now + 0.25);
+            fG.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.01);
+            fG.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
             fOsc.connect(fG); fG.connect(this.output);
-            fOsc.start(now); fOsc.stop(now + 0.27);
-            fxOsc('triangle', 2093, 2793, 0.18, 0.22, 0.03);
+            fOsc.start(now); fOsc.stop(now + 0.30);
+            fxOsc('triangle', 2093, 2088, 0.20, 0.22, 0.025);
+            fxOsc('sine', 2793, 2786, 0.22, 0.18, 0.06);
           } else if (skinId === 'rabbit') {
-            // 달토끼: 통통 튀는 경쾌한 보잉 + 옥토끼 방울
-            fxOsc('sine', 520, 1480, 0.18, 0.38);
-            fxOsc('sine', 1760, 2637, 0.22, 0.26, 0.04);
+            // 달토끼: 통통 튀는 달빛 탄성 보잉 + 옥토끼 은방울
+            fxOsc('sine', 420, 1580, 0.19, 0.42);
+            fxOsc('triangle', 840, 1980, 0.16, 0.24, 0.02);
+            fxOsc('sine', 1760, 1754, 0.24, 0.26, 0.05);
+            fxOsc('sine', 2637, 2628, 0.24, 0.20, 0.085);
           } else if (skinId === 'bear') {
             // 반달곰: 묵직한 곰 발바닥 타격 + 거친 저음 포효("크르릉!")
             fxOsc('sine', 150, 44, 0.26, 0.52);
@@ -2712,21 +2835,27 @@
 
             fxNoise('bandpass', 520, 210, 1.5, 0.28, 0.42);
           } else if (skinId === 'owl') {
-            // 지혜의 부엉이: 밤하늘의 2단 울음 ("부엉~ 부엉!")
-            fxOsc('sine', 560, 420, 0.14, 0.36);
-            fxOsc('triangle', 280, 210, 0.14, 0.22);
-            fxOsc('sine', 620, 390, 0.22, 0.38, 0.11);
+            // 지혜의 부엉이: 날갯짓 바람 + 밤하늘의 묵직한 2단 울음 ("부엉~ 부엉!")
+            fxNoise('lowpass', 720, 220, 1.3, 0.18, 0.34);
+            fxOsc('sine', 560, 410, 0.15, 0.40);
+            fxOsc('triangle', 280, 205, 0.15, 0.26);
+            fxOsc('sine', 640, 380, 0.24, 0.42, 0.11);
+            fxOsc('triangle', 320, 190, 0.22, 0.24, 0.11);
           } else if (skinId === 'galaxy') {
-            // 은하수 성운: 우주 워프 스윕 + 별빛 스파클
-            fxOsc('sine', 160, 520, 0.22, 0.32);
-            fxOsc('sine', 1800, 3100, 0.24, 0.28);
-            fxOsc('triangle', 2400, 3800, 0.22, 0.22, 0.04);
+            // 은하수 성운: 깊은 우주 워프 스윕 + 4연음 별빛 스파클
+            fxOsc('sine', 130, 640, 0.26, 0.38);
+            fxNoise('bandpass', 600, 2800, 2.0, 0.28, 0.30);
+            fxOsc('sine', 1760, 1756, 0.24, 0.26, 0.02);
+            fxOsc('sine', 2349, 2342, 0.26, 0.24, 0.055);
+            fxOsc('triangle', 2960, 2950, 0.26, 0.20, 0.09);
+            fxOsc('sine', 3951, 3940, 0.28, 0.16, 0.125);
           } else if (skinId === 'phoenix') {
-            // 주작의 불꽃: 봉황의 날카로운 울음 + 타오르는 화염 폭발음
-            fxOsc('sawtooth', 1450, 2900, 0.20, 0.28);
-            fxOsc('sine', 2100, 1350, 0.22, 0.24, 0.04);
-            fxOsc('sine', 165, 55, 0.22, 0.40);
-            fxNoise('bandpass', 520, 1950, 1.1, 0.28, 0.56);
+            // 주작의 불꽃: 봉황의 고음 절규 + 거대한 화염 폭발음 + 불티 파열
+            fxOsc('sine', 180, 48, 0.28, 0.50);
+            fxOsc('sawtooth', 1550, 3100, 0.22, 0.30);
+            fxOsc('sine', 2350, 1520, 0.26, 0.28, 0.045);
+            fxOsc('triangle', 3100, 2100, 0.22, 0.20, 0.075);
+            fxNoise('bandpass', 480, 2150, 1.1, 0.34, 0.62);
           } else if (skinId === 'gold_dragon') {
             // 황금용왕(최고위 전설): 천둥 대지진 임팩트 + 용의 웅장한 포효 + 황금 대종/징 여운!
             fxOsc('sine', 155, 36, 0.48, 0.62);
@@ -3059,81 +3188,355 @@
       startBgmIfEnabled(overrideBoardId = null) {
         if (!this.bgmEnabled || this.muted || this.volume <= 0 || this.bgmTimer || !this.ctx || !this.masterGain || document.hidden) return;
         const BOARD_BGM_THEMES = {
-          kaya:            { notes: [293.66, 440.00, 392.00, 329.63, 293.66, 392.00, 440.00, 587.33], interval: 700, wave: 'sine',     padWave: 'triangle', gain: 0.046 },
-          bamboo:          { notes: [587.33, 659.25, 783.99, 659.25, 587.33, 783.99, 880.00, 783.99], interval: 560, wave: 'sine',     padWave: 'sine',     gain: 0.038 },
-          walnut:          { notes: [196.00, 246.94, 293.66, 220.00, 196.00, 293.66, 329.63, 246.94], interval: 820, wave: 'triangle', padWave: 'sine',     gain: 0.048 },
-          rosewood:        { notes: [220.00, 261.63, 329.63, 293.66, 220.00, 329.63, 392.00, 261.63], interval: 760, wave: 'triangle', padWave: 'triangle', gain: 0.045 },
-          marble:          { notes: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 523.25, 659.25], interval: 620, wave: 'sine',     padWave: 'sine',     gain: 0.038 },
-          obsidian_slate:  { notes: [164.81, 246.94, 329.63, 246.94, 196.00, 293.66, 246.94, 164.81], interval: 860, wave: 'sine',     padWave: 'triangle', gain: 0.050 },
-          jade_board:      { notes: [659.25, 783.99, 987.77, 1174.66, 987.77, 783.99, 659.25, 587.33], interval: 680, wave: 'sine',     padWave: 'sine',     gain: 0.035 },
-          lacquer_gold:    { notes: [261.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 261.63], interval: 720, wave: 'triangle', padWave: 'sine',     gain: 0.044 },
-          sakura_wood:     { notes: [440.00, 493.88, 587.33, 659.25, 880.00, 659.25, 587.33, 493.88], interval: 600, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
-          blueprint:       { notes: [329.63, 493.88, 659.25, 493.88, 392.00, 587.33, 659.25, 493.88], interval: 460, wave: 'triangle', padWave: 'sine',     gain: 0.036 },
-          brushed_steel:   { notes: [246.94, 369.99, 493.88, 369.99, 293.66, 440.00, 493.88, 369.99], interval: 580, wave: 'triangle', padWave: 'triangle', gain: 0.036 },
-          cyber_grid:      { notes: [220.00, 329.63, 440.00, 659.25, 880.00, 659.25, 440.00, 523.25], interval: 360, wave: 'sawtooth', padWave: 'triangle', gain: 0.022 },
-          ocean_reef:      { notes: [261.63, 311.13, 392.00, 466.16, 392.00, 311.13, 293.66, 261.63], interval: 840, wave: 'sine',     padWave: 'sine',     gain: 0.045 },
-          sunset_amber:    { notes: [293.66, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63, 293.66], interval: 660, wave: 'triangle', padWave: 'sine',     gain: 0.042 },
-          aurora:          { notes: [392.00, 493.88, 587.33, 739.99, 587.33, 493.88, 440.00, 392.00], interval: 780, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
-          mother_of_pearl: { notes: [523.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25], interval: 640, wave: 'sine',     padWave: 'triangle', gain: 0.036 },
-          starlight:       { notes: [349.23, 523.25, 698.46, 880.00, 698.46, 523.25, 440.00, 349.23], interval: 740, wave: 'sine',     padWave: 'sine',     gain: 0.040 },
-          crimson_royal:   { notes: [246.94, 329.63, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63], interval: 580, wave: 'triangle', padWave: 'triangle', gain: 0.042 },
-          celestial_jade:  { notes: [698.46, 880.00, 1046.50, 1396.91, 1046.50, 880.00, 783.99, 698.46], interval: 650, wave: 'sine',   padWave: 'sine',     gain: 0.034 },
-          imperial_gold:   { notes: [261.63, 329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63], interval: 540, wave: 'triangle', padWave: 'triangle', gain: 0.044 }
+          kaya: {
+            notes: [293.66, 329.63, 440.00, 392.00, 587.33, 440.00, 392.00, 329.63, 293.66, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66],
+            bass:  [146.83, 146.83, 110.00, 146.83],
+            chords:[[293.66, 440.00, 587.33], [196.00, 293.66, 392.00], [220.00, 329.63, 440.00], [146.83, 220.00, 293.66]],
+            interval: 340, wave: 'triangle', padWave: 'sine', gain: 0.042, pluck: true, perc: 'janggu', harmony: 'fifth'
+          },
+          bamboo: {
+            notes: [587.33, 0, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33, 440.00],
+            bass:  [196.00, 220.00, 246.94, 196.00],
+            chords:[[392.00, 493.88, 587.33], [440.00, 523.25, 659.25], [329.63, 440.00, 587.33], [392.00, 493.88, 587.33]],
+            interval: 260, wave: 'sine', padWave: 'triangle', gain: 0.036, pluck: true, perc: 'wood', harmony: 'octave'
+          },
+          walnut: {
+            notes: [196.00, 233.08, 293.66, 349.23, 392.00, 349.23, 293.66, 261.63, 233.08, 293.66, 349.23, 466.16, 392.00, 349.23, 293.66, 233.08],
+            bass:  [98.00, 130.81, 116.54, 98.00],
+            chords:[[196.00, 233.08, 293.66, 349.23], [174.61, 207.65, 261.63, 311.13], [155.56, 196.00, 233.08, 293.66], [146.83, 196.00, 233.08, 293.66]],
+            interval: 390, wave: 'triangle', padWave: 'sine', gain: 0.044, pluck: false, perc: 'lofi', harmony: 'third'
+          },
+          rosewood: {
+            notes: [440.00, 523.25, 659.25, 523.25, 392.00, 493.88, 587.33, 493.88, 349.23, 440.00, 523.25, 440.00, 329.63, 415.30, 493.88, 659.25],
+            bass:  [110.00, 98.00, 87.31, 82.41],
+            chords:[[220.00, 261.63, 329.63], [196.00, 246.94, 293.66], [174.61, 220.00, 261.63], [164.81, 207.65, 246.94]],
+            interval: 310, wave: 'triangle', padWave: 'sine', gain: 0.040, pluck: true, perc: 'brush', harmony: 'third'
+          },
+          marble: {
+            notes: [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 523.25, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25, 392.00],
+            bass:  [130.81, 146.83, 164.81, 130.81],
+            chords:[[261.63, 329.63, 392.00], [293.66, 349.23, 440.00], [246.94, 329.63, 392.00], [261.63, 329.63, 392.00]],
+            interval: 300, wave: 'sine', padWave: 'triangle', gain: 0.036, pluck: true, perc: 'none', harmony: 'octave'
+          },
+          obsidian_slate: {
+            notes: [164.81, 0, 246.94, 196.00, 164.81, 0, 293.66, 246.94, 164.81, 196.00, 246.94, 329.63, 293.66, 246.94, 196.00, 146.83],
+            bass:  [82.41, 82.41, 73.42, 82.41],
+            chords:[[164.81, 246.94, 329.63], [146.83, 220.00, 293.66], [130.81, 196.00, 261.63], [164.81, 246.94, 329.63]],
+            interval: 380, wave: 'sawtooth', padWave: 'triangle', gain: 0.024, pluck: true, perc: 'taiko', harmony: 'fifth'
+          },
+          jade_board: {
+            notes: [493.88, 587.33, 739.99, 987.77, 739.99, 587.33, 493.88, 440.00, 587.33, 739.99, 880.00, 1174.66, 987.77, 880.00, 739.99, 587.33],
+            bass:  [123.47, 146.83, 110.00, 123.47],
+            chords:[[246.94, 369.99, 493.88], [293.66, 440.00, 587.33], [220.00, 329.63, 440.00], [246.94, 369.99, 493.88]],
+            interval: 350, wave: 'sine', padWave: 'sine', gain: 0.036, pluck: true, perc: 'wood', harmony: 'fifth'
+          },
+          lacquer_gold: {
+            notes: [261.63, 329.63, 392.00, 523.25, 440.00, 392.00, 329.63, 293.66, 392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00],
+            bass:  [130.81, 110.00, 87.31, 98.00],
+            chords:[[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [174.61, 220.00, 261.63], [196.00, 246.94, 293.66]],
+            interval: 360, wave: 'triangle', padWave: 'triangle', gain: 0.042, pluck: true, perc: 'gong', harmony: 'fifth'
+          },
+          sakura_wood: {
+            notes: [440.00, 493.88, 659.25, 587.33, 440.00, 659.25, 880.00, 739.99, 659.25, 587.33, 493.88, 440.00, 587.33, 659.25, 739.99, 880.00],
+            bass:  [110.00, 146.83, 164.81, 110.00],
+            chords:[[220.00, 277.18, 329.63], [293.66, 369.99, 440.00], [329.63, 415.30, 493.88], [220.00, 277.18, 329.63]],
+            interval: 290, wave: 'sine', padWave: 'sine', gain: 0.038, pluck: true, perc: 'none', harmony: 'third'
+          },
+          blueprint: {
+            notes: [329.63, 493.88, 392.00, 659.25, 329.63, 587.33, 493.88, 392.00, 293.66, 440.00, 349.23, 587.33, 329.63, 493.88, 659.25, 783.99],
+            bass:  [164.81, 164.81, 146.83, 164.81],
+            chords:[[329.63, 392.00, 493.88], [293.66, 349.23, 440.00], [261.63, 329.63, 392.00], [329.63, 392.00, 493.88]],
+            interval: 230, wave: 'triangle', padWave: 'sine', gain: 0.035, pluck: true, perc: 'tech', harmony: 'fifth'
+          },
+          brushed_steel: {
+            notes: [246.94, 369.99, 440.00, 554.37, 493.88, 369.99, 329.63, 293.66, 246.94, 440.00, 554.37, 659.25, 554.37, 493.88, 440.00, 369.99],
+            bass:  [123.47, 110.00, 92.50, 110.00],
+            chords:[[246.94, 293.66, 369.99], [220.00, 277.18, 329.63], [185.00, 220.00, 277.18], [220.00, 277.18, 329.63]],
+            interval: 270, wave: 'square', padWave: 'triangle', gain: 0.018, pluck: true, perc: 'tech', harmony: 'octave'
+          },
+          cyber_grid: {
+            notes: [440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 659.25, 349.23, 440.00, 523.25, 698.46, 659.25, 587.33, 523.25, 493.88],
+            bass:  [110.00, 130.81, 87.31, 98.00],
+            chords:[[220.00, 261.63, 329.63], [196.00, 246.94, 293.66], [174.61, 220.00, 261.63], [164.81, 196.00, 246.94]],
+            interval: 195, wave: 'sawtooth', padWave: 'triangle', gain: 0.022, pluck: true, perc: 'synth', harmony: 'octave'
+          },
+          ocean_reef: {
+            notes: [261.63, 311.13, 392.00, 466.16, 587.33, 466.16, 392.00, 311.13, 293.66, 349.23, 466.16, 523.25, 466.16, 392.00, 349.23, 311.13],
+            bass:  [130.81, 116.54, 103.83, 98.00],
+            chords:[[261.63, 311.13, 392.00, 466.16], [233.08, 293.66, 349.23, 466.16], [207.65, 261.63, 311.13, 392.00], [196.00, 233.08, 293.66, 392.00]],
+            interval: 380, wave: 'sine', padWave: 'sine', gain: 0.042, pluck: false, perc: 'wave', harmony: 'third'
+          },
+          sunset_amber: {
+            notes: [293.66, 369.99, 440.00, 554.37, 587.33, 554.37, 440.00, 369.99, 329.63, 440.00, 493.88, 659.25, 587.33, 493.88, 440.00, 369.99],
+            bass:  [146.83, 123.47, 110.00, 98.00],
+            chords:[[293.66, 369.99, 440.00, 554.37], [246.94, 293.66, 369.99, 440.00], [220.00, 277.18, 329.63, 415.30], [196.00, 246.94, 293.66, 369.99]],
+            interval: 340, wave: 'triangle', padWave: 'sine', gain: 0.040, pluck: false, perc: 'lofi', harmony: 'third'
+          },
+          aurora: {
+            notes: [392.00, 493.88, 587.33, 739.99, 880.00, 739.99, 587.33, 493.88, 440.00, 554.37, 659.25, 880.00, 739.99, 659.25, 587.33, 493.88],
+            bass:  [98.00, 110.00, 123.47, 98.00],
+            chords:[[196.00, 246.94, 293.66, 369.99], [220.00, 277.18, 329.63, 440.00], [246.94, 293.66, 369.99, 493.88], [196.00, 246.94, 293.66, 369.99]],
+            interval: 370, wave: 'sine', padWave: 'sine', gain: 0.040, pluck: true, perc: 'none', harmony: 'fifth'
+          },
+          mother_of_pearl: {
+            notes: [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 523.25, 587.33, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33],
+            bass:  [130.81, 146.83, 164.81, 130.81],
+            chords:[[261.63, 392.00, 523.25], [293.66, 440.00, 587.33], [329.63, 493.88, 659.25], [261.63, 392.00, 523.25]],
+            interval: 270, wave: 'triangle', padWave: 'sine', gain: 0.038, pluck: true, perc: 'janggu', harmony: 'fifth'
+          },
+          starlight: {
+            notes: [349.23, 440.00, 523.25, 659.25, 880.00, 659.25, 523.25, 440.00, 392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 523.25, 440.00],
+            bass:  [87.31, 98.00, 110.00, 130.81],
+            chords:[[174.61, 220.00, 261.63, 329.63], [196.00, 246.94, 293.66, 392.00], [220.00, 261.63, 329.63, 392.00], [174.61, 220.00, 261.63, 349.23]],
+            interval: 320, wave: 'sine', padWave: 'triangle', gain: 0.038, pluck: true, perc: 'none', harmony: 'octave'
+          },
+          crimson_royal: {
+            notes: [293.66, 293.66, 440.00, 349.23, 392.00, 440.00, 523.25, 440.00, 293.66, 349.23, 440.00, 587.33, 523.25, 440.00, 392.00, 329.63],
+            bass:  [146.83, 116.54, 130.81, 110.00],
+            chords:[[293.66, 349.23, 440.00], [233.08, 293.66, 349.23], [261.63, 329.63, 392.00], [220.00, 277.18, 329.63]],
+            interval: 265, wave: 'sawtooth', padWave: 'triangle', gain: 0.024, pluck: true, perc: 'taiko', harmony: 'fifth'
+          },
+          celestial_jade: {
+            notes: [698.46, 880.00, 1046.50, 1174.66, 1396.91, 1174.66, 1046.50, 880.00, 783.99, 987.77, 1174.66, 1318.51, 1174.66, 1046.50, 880.00, 698.46],
+            bass:  [174.61, 196.00, 146.83, 174.61],
+            chords:[[349.23, 440.00, 523.25], [392.00, 493.88, 587.33], [293.66, 349.23, 440.00], [349.23, 440.00, 523.25]],
+            interval: 340, wave: 'sine', padWave: 'sine', gain: 0.032, pluck: true, perc: 'gong', harmony: 'third'
+          },
+          imperial_gold: {
+            notes: [261.63, 392.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 523.25],
+            bass:  [130.81, 98.00, 110.00, 130.81],
+            chords:[[261.63, 329.63, 392.00, 523.25], [196.00, 246.94, 293.66, 392.00], [220.00, 261.63, 329.63, 440.00], [261.63, 392.00, 523.25, 659.25]],
+            interval: 255, wave: 'triangle', padWave: 'sawtooth', gain: 0.044, pluck: true, perc: 'taiko', harmony: 'fifth'
+          }
         };
         const LOBBY_SAGEUK_THEME = {
+          // 조선시대 궁중·풍류 64박자 4악장 구성 (서주 -> 가야금 본선율 -> 대금·거문고 대답 -> 여운 회귀)
           notes: [
-            293.66, 329.63, 392.00, 440.00,
-            587.33, 523.25, 440.00, 392.00,
-            329.63, 293.66, 220.00, 293.66,
-            392.00, 440.00, 329.63, 293.66
+            // [1악장] 고요한 가야금 서주 (평조 D-E-G-A-B-D)
+            293.66, 0,      392.00, 440.00,   587.33, 0,      493.88, 440.00,
+            392.00, 440.00, 329.63, 0,        293.66, 0,      220.00, 293.66,
+            // [2악장] 가야금 농현과 유려한 상행 선율
+            440.00, 493.88, 587.33, 0,        659.25, 587.33, 493.88, 440.00,
+            392.00, 493.88, 440.00, 392.00,   329.63, 0,      293.66, 0,
+            // [3악장] 대금과 거문고의 깊은 문답
+            587.33, 0,      659.25, 783.99,   659.25, 587.33, 493.88, 440.00,
+            392.00, 0,      440.00, 493.88,   440.00, 392.00, 329.63, 293.66,
+            // [4악장] 여운을 남기는 종지
+            220.00, 293.66, 392.00, 0,        440.00, 392.00, 329.63, 293.66,
+            246.94, 293.66, 220.00, 0,        293.66, 0,      0,      0
           ],
-          interval: 680,
-          wave: 'sine',
-          padWave: 'triangle',
-          gain: 0.048
+          geomungo: [
+            146.83, 0, 110.00, 0,   98.00,  0, 146.83, 0,
+            110.00, 0, 146.83, 0,   98.00,  0, 146.83, 0
+          ],
+          daegeum: [
+            0, 0, 0, 0,             587.33, 659.25, 493.88, 440.00,
+            783.99, 659.25, 587.33, 493.88, 440.00, 392.00, 293.66, 0
+          ],
+          bass:  [146.83, 110.00, 98.00, 146.83],
+          chords:[[293.66, 440.00], [220.00, 329.63], [196.00, 293.66], [293.66, 440.00]],
+          interval: 560,
+          wave: 'triangle',
+          padWave: 'sine',
+          gain: 0.042,
+          pluck: true,
+          perc: 'janggu',
+          harmony: 'fifth',
+          joseonEnsemble: true
         };
         const isIngame = typeof state !== 'undefined' && state.screen === 'game-screen';
         const activeBoardId = overrideBoardId || ((typeof profile !== 'undefined' && profile.equippedBoardSkin) ? profile.equippedBoardSkin : 'kaya');
         const theme = (overrideBoardId || isIngame) ? (BOARD_BGM_THEMES[activeBoardId] || BOARD_BGM_THEMES.kaya) : LOBBY_SAGEUK_THEME;
+        const effectiveInterval = theme.joseonEnsemble ? theme.interval : Math.round(theme.interval * 1.32);
+        const stepSec = Math.max(0.24, effectiveInterval / 1000);
+
         const playStep = () => {
           if (!this.bgmEnabled || this.muted || this.volume <= 0 || !this.ctx || !this.masterGain || document.hidden) return;
           try {
             const ac = this.ctx;
             if (ac.state === 'suspended') return;
             const now = ac.currentTime;
-            const freq = theme.notes[this.bgmStep % theme.notes.length];
-            const isDownbeat = this.bgmStep % 4 === 0;
+            const step = this.bgmStep;
+            const barIdx = Math.floor(step / 4) % 4;
+            const beatInBar = step % 4;
+            const freq = theme.notes[step % theme.notes.length];
             this.bgmStep++;
 
-            const osc = ac.createOscillator();
-            const g = ac.createGain();
-            osc.type = theme.wave;
-            osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(isDownbeat ? theme.gain : theme.gain * 0.68, now + 0.025);
-            g.gain.exponentialRampToValueAtTime(0.0004, now + Math.max(0.32, theme.interval / 1000 * 1.02));
-            osc.connect(g);
-            g.connect(this.masterGain);
-            osc.start(now);
-            osc.stop(now + Math.max(0.35, theme.interval / 1000 * 1.05));
+            // 0) 조선 사극 합주 전용: 거문고(깊은 저음 뜯기 + 술대 타격) & 대금(부드러운 대나무 관악)
+            if (theme.joseonEnsemble) {
+              const gIdx = Math.floor(step / 4) % theme.geomungo.length;
+              const geoFreq = beatInBar === 0 ? theme.geomungo[gIdx] : 0;
+              if (geoFreq > 0) {
+                const gOsc = ac.createOscillator();
+                const gSub = ac.createOscillator();
+                const gFlt = ac.createBiquadFilter();
+                const gGain = ac.createGain();
+                gOsc.type = 'sawtooth';
+                gOsc.frequency.setValueAtTime(geoFreq * 1.015, now);
+                gOsc.frequency.exponentialRampToValueAtTime(geoFreq, now + 0.14);
+                gSub.type = 'triangle';
+                gSub.frequency.setValueAtTime(geoFreq * 0.5, now);
+                gFlt.type = 'lowpass';
+                gFlt.frequency.setValueAtTime(geoFreq * 4.5, now);
+                gFlt.frequency.exponentialRampToValueAtTime(geoFreq * 1.35, now + stepSec * 2.2);
+                gGain.gain.setValueAtTime(0.0001, now);
+                gGain.gain.linearRampToValueAtTime(0.036, now + 0.012);
+                gGain.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * 2.4);
+                gOsc.connect(gFlt); gSub.connect(gFlt); gFlt.connect(gGain); gGain.connect(this.masterGain);
+                gOsc.start(now); gSub.start(now); gOsc.stop(now + stepSec * 2.5); gSub.stop(now + stepSec * 2.5);
+              }
+              const dIdx = Math.floor(step / 4) % theme.daegeum.length;
+              const daeFreq = beatInBar === 2 ? theme.daegeum[dIdx] : 0;
+              if (daeFreq > 0) {
+                const dOsc = ac.createOscillator();
+                const dVib = ac.createOscillator();
+                const dVibG = ac.createGain();
+                const dGain = ac.createGain();
+                dOsc.type = 'sine';
+                dOsc.frequency.setValueAtTime(daeFreq * 0.985, now);
+                dOsc.frequency.linearRampToValueAtTime(daeFreq, now + 0.12);
+                dVib.type = 'sine'; dVib.frequency.setValueAtTime(5.2, now);
+                dVibG.gain.setValueAtTime(4.2, now);
+                dVib.connect(dVibG); dVibG.connect(dOsc.frequency);
+                dGain.gain.setValueAtTime(0.0001, now);
+                dGain.gain.linearRampToValueAtTime(0.022, now + 0.14);
+                dGain.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * 2.1);
+                dOsc.connect(dGain); dGain.connect(this.masterGain);
+                dOsc.start(now); dVib.start(now); dOsc.stop(now + stepSec * 2.2); dVib.stop(now + stepSec * 2.2);
+              }
+            }
 
-            if (isDownbeat) {
-              const pad = ac.createOscillator();
-              const pg = ac.createGain();
-              pad.type = theme.padWave;
-              pad.frequency.setValueAtTime(freq * 0.5, now);
-              pg.gain.setValueAtTime(0.0001, now);
-              pg.gain.linearRampToValueAtTime(0.022, now + 0.08);
-              pg.gain.exponentialRampToValueAtTime(0.0004, now + 1.35);
-              pad.connect(pg);
-              pg.connect(this.masterGain);
-              pad.start(now);
-              pad.stop(now + 1.4);
+            // 1) 주 선율 (가야금 농현 플럭 / Lead Melody)
+            if (freq > 0) {
+              const osc = ac.createOscillator();
+              const flt = ac.createBiquadFilter();
+              const g = ac.createGain();
+              osc.type = theme.wave;
+              osc.frequency.setValueAtTime(freq, now);
+              if (theme.joseonEnsemble && beatInBar === 0) {
+                // 가야금 특유의 명주실 농현(미세한 음 떨림)
+                const vib = ac.createOscillator(), vibG = ac.createGain();
+                vib.type = 'sine'; vib.frequency.setValueAtTime(5.6, now);
+                vibG.gain.setValueAtTime(3.2, now);
+                vib.connect(vibG); vibG.connect(osc.frequency);
+                vib.start(now); vib.stop(now + stepSec * 1.6);
+              }
+              flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(theme.pluck ? Math.min(4800, freq * 5.5) : Math.min(3200, freq * 3.5), now);
+              flt.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.3), now + stepSec * 1.5);
+              const peak = beatInBar === 0 ? theme.gain : theme.gain * 0.72;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(peak, now + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * (theme.pluck ? 1.65 : 1.2));
+              osc.connect(flt); flt.connect(g); g.connect(this.masterGain);
+              osc.start(now); osc.stop(now + stepSec * 1.7);
+
+              // 2) 부선율 화음 (Harmony Overtones)
+              if (beatInBar === 0 || beatInBar === 2) {
+                const hMult = theme.harmony === 'fifth' ? 1.498 : (theme.harmony === 'third' ? 1.25 : 2.0);
+                const hOsc = ac.createOscillator();
+                const hG = ac.createGain();
+                hOsc.type = 'sine';
+                hOsc.frequency.setValueAtTime(freq * hMult, now);
+                hG.gain.setValueAtTime(0.0001, now);
+                hG.gain.linearRampToValueAtTime(theme.gain * 0.36, now + 0.02);
+                hG.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * 1.6);
+                hOsc.connect(hG); hG.connect(this.masterGain);
+                hOsc.start(now); hOsc.stop(now + stepSec * 1.65);
+              }
+            }
+
+            // 3) 베이스라인 (2박마다 묵직한 저음 지탱)
+            if (beatInBar === 0 || beatInBar === 2) {
+              const bassFreq = theme.bass[barIdx % theme.bass.length];
+              const bOsc = ac.createOscillator();
+              const bG = ac.createGain();
+              bOsc.type = 'triangle';
+              bOsc.frequency.setValueAtTime(beatInBar === 2 ? bassFreq * 1.5 : bassFreq, now);
+              bG.gain.setValueAtTime(0.0001, now);
+              bG.gain.linearRampToValueAtTime(beatInBar === 0 ? 0.032 : 0.020, now + 0.02);
+              bG.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * 1.9);
+              bOsc.connect(bG); bG.connect(this.masterGain);
+              bOsc.start(now); bOsc.stop(now + stepSec * 1.95);
+            }
+
+            // 4) 다성부 코드 패드 (마디 첫 박에 화음 깔아줌)
+            if (beatInBar === 0 && Array.isArray(theme.chords)) {
+              const chord = theme.chords[barIdx % theme.chords.length];
+              chord.forEach((cf) => {
+                const pad = ac.createOscillator();
+                const pFlt = ac.createBiquadFilter();
+                const pg = ac.createGain();
+                pad.type = theme.padWave;
+                pad.frequency.setValueAtTime(cf, now);
+                pFlt.type = 'lowpass';
+                pFlt.frequency.setValueAtTime(950, now);
+                pg.gain.setValueAtTime(0.0001, now);
+                pg.gain.linearRampToValueAtTime(0.011, now + 0.10);
+                pg.gain.exponentialRampToValueAtTime(0.0004, now + stepSec * 3.8);
+                pad.connect(pFlt); pFlt.connect(pg); pg.connect(this.masterGain);
+                pad.start(now); pad.stop(now + stepSec * 3.85);
+              });
+            }
+
+            // 5) 테마별 리듬 타악 (장구 / 대고 / 목탁 / 신스비트 / 파도 / 로파이)
+            const pType = theme.perc;
+            if (pType && pType !== 'none') {
+              if ((pType === 'janggu' || pType === 'taiko') && beatInBar === 0) {
+                const dr = ac.createOscillator(), dg = ac.createGain();
+                dr.type = 'sine';
+                dr.frequency.setValueAtTime(pType === 'taiko' ? 115 : 145, now);
+                dr.frequency.exponentialRampToValueAtTime(46, now + 0.14);
+                dg.gain.setValueAtTime(0.0001, now);
+                dg.gain.linearRampToValueAtTime(pType === 'taiko' ? 0.048 : 0.032, now + 0.005);
+                dg.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+                dr.connect(dg); dg.connect(this.masterGain);
+                dr.start(now); dr.stop(now + 0.18);
+              }
+              if (pType === 'janggu' && beatInBar === 2 && this.noiseBuffer) {
+                const n = ac.createBufferSource(); n.buffer = this.noiseBuffer;
+                const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1900, now); bp.Q.setValueAtTime(2.5, now);
+                const ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, now); ng.gain.linearRampToValueAtTime(0.018, now + 0.002); ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.05);
+                n.connect(bp); bp.connect(ng); ng.connect(this.masterGain); n.start(now); n.stop(now + 0.06);
+              }
+              if (pType === 'wood' && (beatInBar === 1 || beatInBar === 3)) {
+                const w = ac.createOscillator(), wg = ac.createGain();
+                w.type = 'sine'; w.frequency.setValueAtTime(beatInBar === 1 ? 820 : 1040, now);
+                w.frequency.exponentialRampToValueAtTime(420, now + 0.045);
+                wg.gain.setValueAtTime(0.0001, now); wg.gain.linearRampToValueAtTime(0.020, now + 0.002); wg.gain.exponentialRampToValueAtTime(0.0004, now + 0.05);
+                w.connect(wg); wg.connect(this.masterGain); w.start(now); w.stop(now + 0.06);
+              }
+              if ((pType === 'synth' || pType === 'tech' || pType === 'lofi') && this.noiseBuffer) {
+                if (beatInBar === 0 && pType !== 'tech') {
+                  const k = ac.createOscillator(), kg = ac.createGain();
+                  k.type = 'sine'; k.frequency.setValueAtTime(130, now); k.frequency.exponentialRampToValueAtTime(44, now + 0.10);
+                  kg.gain.setValueAtTime(0.0001, now); kg.gain.linearRampToValueAtTime(0.040, now + 0.004); kg.gain.exponentialRampToValueAtTime(0.0004, now + 0.11);
+                  k.connect(kg); kg.connect(this.masterGain); k.start(now); k.stop(now + 0.12);
+                }
+                if (beatInBar === 2 || pType === 'tech') {
+                  const n = ac.createBufferSource(); n.buffer = this.noiseBuffer;
+                  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(pType === 'lofi' ? 2800 : 4800, now);
+                  const ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, now); ng.gain.linearRampToValueAtTime(beatInBar === 2 ? 0.018 : 0.010, now + 0.002); ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.045);
+                  n.connect(hp); hp.connect(ng); ng.connect(this.masterGain); n.start(now); n.stop(now + 0.05);
+                }
+              }
+              if (pType === 'gong' && step % 8 === 0) {
+                const go = ac.createOscillator(), gg = ac.createGain();
+                go.type = 'triangle'; go.frequency.setValueAtTime(196, now);
+                gg.gain.setValueAtTime(0.0001, now); gg.gain.linearRampToValueAtTime(0.028, now + 0.02); gg.gain.exponentialRampToValueAtTime(0.0004, now + 1.1);
+                go.connect(gg); gg.connect(this.masterGain); go.start(now); go.stop(now + 1.15);
+              }
+              if (pType === 'wave' && beatInBar === 0 && this.noiseBuffer) {
+                const wv = ac.createBufferSource(); wv.buffer = this.noiseBuffer;
+                const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(360, now); bp.frequency.linearRampToValueAtTime(780, now + 0.4); bp.Q.setValueAtTime(1.1, now);
+                const wg = ac.createGain(); wg.gain.setValueAtTime(0.0001, now); wg.gain.linearRampToValueAtTime(0.018, now + 0.25); wg.gain.exponentialRampToValueAtTime(0.0004, now + 0.9);
+                wv.connect(bp); bp.connect(wg); wg.connect(this.masterGain); wv.start(now); wv.stop(now + 0.95);
+              }
             }
           } catch (_) {}
         };
         playStep();
-        this.bgmTimer = setInterval(playStep, theme.interval);
+        this.bgmTimer = setInterval(playStep, effectiveInterval);
       }
 
       toggleMute() {
@@ -3212,14 +3615,23 @@
     ];
 
     const LEVEL_REWARDS = {
-      2:  { al: 300,   goldAl: 0,  label: '+300알' },
-      3:  { al: 500,   goldAl: 0,  label: '+500알' },
-      5:  { al: 1000,  goldAl: 1,  label: '+1,000알 · 황금알 1개' },
-      7:  { al: 1500,  goldAl: 2,  label: '+1,500알 · 황금알 2개' },
-      10: { al: 3000,  goldAl: 3,  label: '+3,000알 · 황금알 3개' },
-      15: { al: 5000,  goldAl: 5,  label: '+5,000알 · 황금알 5개' },
-      20: { al: 8000,  goldAl: 7,  label: '+8,000알 · 황금알 7개' },
-      30: { al: 15000, goldAl: 10, label: '+15,000알 · 황금알 10개' }
+      2:   { al: 300,    goldAl: 0,  label: '+300알' },
+      3:   { al: 500,    goldAl: 0,  label: '+500알' },
+      5:   { al: 1000,   goldAl: 1,  label: '+1,000알 · 황금알 1개' },
+      7:   { al: 1500,   goldAl: 2,  label: '+1,500알 · 황금알 2개' },
+      10:  { al: 3000,   goldAl: 3,  label: '+3,000알 · 황금알 3개' },
+      15:  { al: 5000,   goldAl: 5,  label: '+5,000알 · 황금알 5개' },
+      20:  { al: 8000,   goldAl: 7,  label: '+8,000알 · 황금알 7개' },
+      25:  { al: 11000,  goldAl: 9,  label: '+11,000알 · 황금알 9개' },
+      30:  { al: 15000,  goldAl: 10, label: '+15,000알 · 황금알 10개' },
+      35:  { al: 20000,  goldAl: 12, label: '+20,000알 · 황금알 12개' },
+      40:  { al: 25000,  goldAl: 15, label: '+25,000알 · 황금알 15개' },
+      50:  { al: 35000,  goldAl: 20, label: '+35,000알 · 황금알 20개' },
+      60:  { al: 45000,  goldAl: 25, label: '+45,000알 · 황금알 25개' },
+      70:  { al: 55000,  goldAl: 30, label: '+55,000알 · 황금알 30개' },
+      80:  { al: 70000,  goldAl: 35, label: '+70,000알 · 황금알 35개' },
+      90:  { al: 85000,  goldAl: 42, label: '+85,000알 · 황금알 42개' },
+      100: { al: 100000, goldAl: 50, label: '+100,000알 · 황금알 50개' }
     };
 
     function loadLocalProfile() {
@@ -3243,6 +3655,8 @@
         if (typeof d.stageCleared === 'number') profile.stageCleared = d.stageCleared;
         if (d.dailyRefillDate) profile.dailyRefillDate = d.dailyRefillDate;
         if (typeof d.dailyRefillCount === 'number') profile.dailyRefillCount = d.dailyRefillCount;
+        if (typeof d.termsAccepted === 'boolean') profile.termsAccepted = d.termsAccepted;
+        if (typeof d.tutorialCompleted === 'boolean') profile.tutorialCompleted = d.tutorialCompleted;
       } catch (_) {}
     }
 
@@ -3264,7 +3678,9 @@
           lastNickChangeAt: profile.lastNickChangeAt,
           stageCleared: profile.stageCleared,
           dailyRefillDate: profile.dailyRefillDate,
-          dailyRefillCount: profile.dailyRefillCount
+          dailyRefillCount: profile.dailyRefillCount,
+          termsAccepted: Boolean(profile.termsAccepted),
+          tutorialCompleted: Boolean(profile.tutorialCompleted)
         }));
       } catch (_) {}
     }
@@ -3345,6 +3761,7 @@
       const wasIngame = state.screen === 'game-screen';
       state.screen = screenId;
       const nowIngame = screenId === 'game-screen';
+      if (nowIngame && typeof ensureGameLoop === 'function') ensureGameLoop();
       if (wasIngame !== nowIngame && typeof sound !== 'undefined' && sound.restartBgm) {
         sound.restartBgm();
       }
@@ -3532,7 +3949,7 @@
       profileGoldText.textContent = `${profile.goldAl.toLocaleString()} 알`;
 
       if (profile.winStreak >= 2) {
-        profileStreakBadge.textContent = `🔥 ${profile.winStreak}연승`;
+        profileStreakBadge.textContent = `${profile.winStreak}연승`;
         profileStreakBadge.classList.remove('hidden');
       } else {
         profileStreakBadge.classList.add('hidden');
@@ -3562,6 +3979,7 @@
       const hasUnclaimed = !claimedToday || (typeof hasAnyEventRewardReady === 'function' && hasAnyEventRewardReady());
       checkinDot.classList.toggle('hidden', !hasUnclaimed);
       checkinDotSolid.classList.toggle('hidden', !hasUnclaimed);
+      if (typeof window.updateEventTabDots === 'function') window.updateEventTabDots();
       claimDailyBtn.disabled = claimedToday;
       claimDailyBtn.textContent = claimedToday ? '오늘 출석 보상 수령 완료' : '오늘 출석 보상 받기 (+100알)';
 
@@ -3666,6 +4084,8 @@
           missionClaimed: profile.missionClaimed || { play: false, win: false, emote: false },
           achieveFlags: profile.achieveFlags || { firstWin: false, doubleKo: false, tripleKo: false, igniteWin: false, perfectWin: false, streak3: false },
           achieveClaimed: profile.achieveClaimed || { firstWin: false, doubleKo: false, igniteWin: false, stage10: false, skin3: false, wins10: false },
+          termsAccepted: Boolean(profile.termsAccepted),
+          tutorialCompleted: Boolean(profile.tutorialCompleted),
           matchHistory: Array.isArray(profile.matchHistory) ? profile.matchHistory.slice(0, 10) : [],
           updatedAt: Date.now()
         }, { merge: true });
@@ -3706,6 +4126,19 @@
           if (Array.isArray(d.matchHistory)) profile.matchHistory = d.matchHistory.slice(0, 10);
           profile.dailyRefillDate = d.dailyRefillDate || '';
           profile.dailyRefillCount = typeof d.dailyRefillCount === 'number' ? d.dailyRefillCount : 0;
+          profile.termsAccepted = d.termsAccepted !== undefined ? Boolean(d.termsAccepted) : true;
+          profile.tutorialCompleted = Boolean(
+            d.tutorialCompleted ||
+            (profile.wins + profile.losses > 0) ||
+            profile.stageCleared > 0 ||
+            Boolean(profile.lastDailyDate)
+          );
+          if (profile.tutorialCompleted) {
+            try {
+              localStorage.setItem(`alkkagi_tutorial_done_v1_${profile.uid || 'default'}`, '1');
+              localStorage.setItem('alkkagi_tutorial_done_global_v1', '1');
+            } catch (_) {}
+          }
           prerenderBoard();
           if (state.screen === 'game-screen') sound.restartBgm();
           updateProfileUI();
@@ -3882,7 +4315,7 @@
       if (titleAuthCard) titleAuthCard.classList.toggle('hidden', signedIn);
       if (titleReadyBox) titleReadyBox.classList.toggle('hidden', !signedIn);
       if (signedIn && titleGoogleEmail) {
-        titleGoogleEmail.textContent = `✅ ${currentUser.nickname || profile.nickname} 계정 연결됨`;
+        titleGoogleEmail.textContent = `${currentUser.nickname || profile.nickname} 계정 연결됨`;
       }
     }
 
@@ -4021,10 +4454,12 @@
               }));
             }
           } catch (_) {}
-          if ((profile.wins + profile.losses > 0) || profile.level > 1 || profile.tutorialCompleted) {
-            profile.tutorialCompleted = true;
-            try { localStorage.setItem(`alkkagi_tutorial_done_v1_${profile.uid || 'default'}`, '1'); } catch (_) {}
-          }
+          profile.tutorialCompleted = true;
+          try {
+            localStorage.setItem(`alkkagi_tutorial_done_v1_${profile.uid || 'default'}`, '1');
+            localStorage.setItem('alkkagi_tutorial_done_global_v1', '1');
+          } catch (_) {}
+          saveProfileToCloud();
           showToast(`${savedNick}님, 환영합니다!`, 'success');
         }
       } catch (err) {
@@ -4214,8 +4649,8 @@
       const list = getSortedRankingProfiles(seasonId);
       const idx = list.findIndex(u => u.uid === profile.uid);
       const rank = idx >= 0 ? idx + 1 : 1;
-      const prefix = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '🏆';
-      badgeEl.textContent = `${prefix} ${rank}등`;
+      const sealCol = rank === 1 ? '#facc15' : (rank === 2 ? '#e2e8f0' : (rank === 3 ? '#d97706' : '#5ec0ae'));
+      badgeEl.innerHTML = `<svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><polygon points="12,2 19,5 22,12 19,19 12,22 5,19 2,12 5,5" fill="${sealCol}" fill-opacity="0.2" stroke="${sealCol}" stroke-width="1.8"/><path d="M12 6.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L12 6.5z" fill="${sealCol}"/></svg><span>${rank}등</span>`;
     }
 
     function getSortedRankingProfiles(seasonId) {
@@ -4276,7 +4711,7 @@
         const rate = total > 0 ? Math.round(((u.wins || 0) / total) * 100) : 0;
         const wWins = u.rankingSeasonId === seasonId ? (u.weeklyWins || 0) : 0;
         const isMe = u.uid === profile.uid;
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${rankNum}`;
+        const medal = `${rankNum}`;
         const reward = getSeasonRankReward(rankNum);
         return `
           <div class="flex items-center justify-between gap-2 lacquer-inset rounded-xl px-3 py-2 ${isMe ? 'ring-1 ring-[#d4a359]' : ''}">
@@ -4415,7 +4850,7 @@
                   <span class="text-xs font-extrabold text-[#f5efe6] group-hover:text-[#f3ca74] transition truncate">${item.name}</span>
                   <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#f3ca74]/85 flex-shrink-0">▶ 미리보기</span>
                 </div>
-                <div class="text-[10px] text-[#aba092] truncate">${item.desc}</div>
+                <div class="text-[10px] text-[#aba092] truncate"><span class="font-bold ${item.priceGold > 0 ? 'text-[#f3ca74]' : 'text-[#7fe0c5]'}">${priceLabel}</span> · ${item.desc}</div>
               </div>
             </button>
             <div class="flex-shrink-0">${btnHtml}</div>
@@ -4694,7 +5129,7 @@
             roundRectPath(pCtx, 186, 26, 108, 34, 6);
             pCtx.fill(); pCtx.stroke();
             pCtx.fillStyle = '#fde68a';
-            pCtx.font = '900 15px "Noto Sans KR", sans-serif';
+            pCtx.font = '900 16px "궁서체", "궁서", "Gungsuh", "Noto Serif KR", serif';
             pCtx.textAlign = 'center';
             pCtx.textBaseline = 'middle';
             pCtx.fillText('아웃!', 240, 44);
@@ -4902,9 +5337,85 @@
           bCtx.fill();
         }
       } else if (skin.pattern === 'royal') {
-        bCtx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
-        bCtx.lineWidth = 4;
-        bCtx.strokeRect(BOARD_MIN + 14, BOARD_MIN + 14, BOARD_SIZE - 28, BOARD_SIZE - 28);
+        if (skin.id === 'imperial_gold') {
+          // 24K 순금 황제판 전용: 브러시드 메탈 광택 + 황실 적금 이중 테두리 + 중앙 황제 문양
+          const sheen = bCtx.createLinearGradient(BOARD_MIN, BOARD_MIN, BOARD_MAX, BOARD_MAX);
+          sheen.addColorStop(0, 'rgba(255, 251, 215, 0.30)');
+          sheen.addColorStop(0.28, 'rgba(180, 110, 12, 0.08)');
+          sheen.addColorStop(0.52, 'rgba(255, 250, 205, 0.36)');
+          sheen.addColorStop(0.76, 'rgba(146, 64, 14, 0.14)');
+          sheen.addColorStop(1, 'rgba(254, 240, 138, 0.24)');
+          bCtx.fillStyle = sheen;
+          bCtx.fillRect(BOARD_MIN, BOARD_MIN, BOARD_SIZE, BOARD_SIZE);
+
+          for (let i = 0; i < 140; i++) {
+            const y = BOARD_MIN + (i / 140) * BOARD_SIZE;
+            bCtx.strokeStyle = i % 2 === 0 ? 'rgba(255, 250, 215, 0.14)' : 'rgba(110, 58, 6, 0.08)';
+            bCtx.lineWidth = 1;
+            bCtx.beginPath(); bCtx.moveTo(BOARD_MIN, y); bCtx.lineTo(BOARD_MAX, y); bCtx.stroke();
+          }
+
+          // 황실 적금 이중 테두리 & 네 모서리 장식
+          bCtx.strokeStyle = 'rgba(127, 29, 29, 0.72)';
+          bCtx.lineWidth = 7;
+          bCtx.strokeRect(BOARD_MIN + 12, BOARD_MIN + 12, BOARD_SIZE - 24, BOARD_SIZE - 24);
+          bCtx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
+          bCtx.lineWidth = 2;
+          bCtx.strokeRect(BOARD_MIN + 19, BOARD_MIN + 19, BOARD_SIZE - 38, BOARD_SIZE - 38);
+
+          const corners = [
+            [BOARD_MIN + 16, BOARD_MIN + 16, 1, 1],
+            [BOARD_MAX - 16, BOARD_MIN + 16, -1, 1],
+            [BOARD_MIN + 16, BOARD_MAX - 16, 1, -1],
+            [BOARD_MAX - 16, BOARD_MAX - 16, -1, -1]
+          ];
+          corners.forEach(([cx, cy, sx, sy]) => {
+            bCtx.save();
+            bCtx.translate(cx, cy);
+            bCtx.scale(sx, sy);
+            bCtx.strokeStyle = 'rgba(120, 42, 8, 0.75)';
+            bCtx.lineWidth = 3;
+            bCtx.beginPath();
+            bCtx.moveTo(0, 34); bCtx.lineTo(0, 0); bCtx.lineTo(34, 0);
+            bCtx.moveTo(10, 24); bCtx.lineTo(10, 10); bCtx.lineTo(24, 10);
+            bCtx.stroke();
+            bCtx.fillStyle = '#991b1b';
+            bCtx.beginPath(); bCtx.arc(10, 10, 4.5, 0, Math.PI * 2); bCtx.fill();
+            bCtx.strokeStyle = '#fef08a'; bCtx.lineWidth = 1.2; bCtx.stroke();
+            bCtx.restore();
+          });
+
+          // 중앙 황제 천원 문양 (8방위 금빛 광선 + 皇 인장)
+          const mid = LOGICAL_SIZE / 2;
+          bCtx.save();
+          bCtx.translate(mid, mid);
+          for (let rIdx = 0; rIdx < 8; rIdx++) {
+            const ang = (Math.PI * 2 * rIdx) / 8;
+            bCtx.save();
+            bCtx.rotate(ang);
+            bCtx.fillStyle = rIdx % 2 === 0 ? 'rgba(130, 58, 8, 0.16)' : 'rgba(255, 251, 210, 0.22)';
+            bCtx.beginPath();
+            bCtx.moveTo(0, -108); bCtx.lineTo(12, -26); bCtx.lineTo(-12, -26);
+            bCtx.closePath(); bCtx.fill();
+            bCtx.restore();
+          }
+          bCtx.strokeStyle = 'rgba(120, 53, 15, 0.34)';
+          bCtx.lineWidth = 2.5;
+          bCtx.beginPath(); bCtx.arc(0, 0, 74, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+          bCtx.lineWidth = 1.6;
+          bCtx.beginPath(); bCtx.arc(0, 0, 62, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.fillStyle = 'rgba(120, 42, 8, 0.24)';
+          bCtx.font = '900 44px "Noto Serif KR", serif';
+          bCtx.textAlign = 'center';
+          bCtx.textBaseline = 'middle';
+          bCtx.fillText('皇', 0, 2);
+          bCtx.restore();
+        } else {
+          bCtx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
+          bCtx.lineWidth = 4;
+          bCtx.strokeRect(BOARD_MIN + 14, BOARD_MIN + 14, BOARD_SIZE - 28, BOARD_SIZE - 28);
+        }
       } else if (skin.pattern !== 'neon') {
         for (let i = 0; i < 100; i++) {
           const y = BOARD_MIN + (i / 100) * BOARD_SIZE;
@@ -4947,16 +5458,30 @@
         bCtx.beginPath(); bCtx.moveTo(pos, gridStart); bCtx.lineTo(pos, gridStart + gridSpan); bCtx.stroke();
       }
 
-      bCtx.fillStyle = skin.grid;
       [[3, 3], [3, 9], [9, 3], [9, 9], [6, 6]].forEach(([gx, gy]) => {
-        bCtx.beginPath();
-        bCtx.arc(gridStart + gx * step, gridStart + gy * step, 4.6, 0, Math.PI * 2);
-        bCtx.fill();
+        const sx = gridStart + gx * step;
+        const sy = gridStart + gy * step;
+        if (skin.id === 'imperial_gold') {
+          bCtx.save();
+          bCtx.translate(sx, sy);
+          bCtx.rotate(Math.PI / 4);
+          bCtx.fillStyle = '#991b1b';
+          bCtx.strokeStyle = '#fef08a';
+          bCtx.lineWidth = 1.8;
+          bCtx.fillRect(-5.5, -5.5, 11, 11);
+          bCtx.strokeRect(-5.5, -5.5, 11, 11);
+          bCtx.restore();
+        } else {
+          bCtx.fillStyle = skin.grid;
+          bCtx.beginPath();
+          bCtx.arc(sx, sy, 4.6, 0, Math.PI * 2);
+          bCtx.fill();
+        }
       });
 
       bCtx.restore();
-      bCtx.strokeStyle = 'rgba(212, 163, 89, 0.35)';
-      bCtx.lineWidth = 2;
+      bCtx.strokeStyle = skin.id === 'imperial_gold' ? 'rgba(253, 224, 71, 0.85)' : 'rgba(212, 163, 89, 0.35)';
+      bCtx.lineWidth = skin.id === 'imperial_gold' ? 3.2 : 2;
       roundRectPath(bCtx, BOARD_MIN, BOARD_MIN, BOARD_SIZE, BOARD_SIZE, 8);
       bCtx.stroke();
     }
@@ -8045,7 +8570,19 @@
     /* --------------------------------------------------------------------------
      * 18. 메인 애니메이션 루프
      * -------------------------------------------------------------------------- */
+    let gameLoopRunning = false;
+    function ensureGameLoop() {
+      if (!gameLoopRunning && state.screen === 'game-screen') {
+        gameLoopRunning = true;
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
     function gameLoop() {
+      if (state.screen !== 'game-screen') {
+        gameLoopRunning = false;
+        return;
+      }
       state.time++;
       if (state.screen === 'game-screen') {
         const isHitStopped = performance.now() < state.hitStopUntil;
@@ -8116,8 +8653,28 @@
         loginWithNicknamePin();
       });
 
+      const togglePinVisBtn = document.getElementById('togglePinVisBtn');
+      if (togglePinVisBtn && loginPinInput) {
+        togglePinVisBtn.addEventListener('click', () => {
+          const isPw = loginPinInput.type === 'password';
+          loginPinInput.type = isPw ? 'text' : 'password';
+          togglePinVisBtn.textContent = isPw ? '숨김' : '보기';
+        });
+      }
+
+      if (loginNickInput) {
+        loginNickInput.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.key === 'Enter' && loginPinInput) {
+            e.preventDefault();
+            loginPinInput.focus();
+          }
+        });
+      }
+
       if (loginPinInput) {
         loginPinInput.addEventListener('keydown', (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
           if (e.key === 'Enter') {
             sound.ensureContext();
             sound.playTap();
@@ -8271,6 +8828,7 @@
       });
 
       titleNicknameInput.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') document.getElementById('enterLobbyBtn').click();
       });
 
@@ -8474,11 +9032,19 @@
       }
       function hasCompletedTutorial() {
         if (typeof profile !== 'undefined' && profile && profile.tutorialCompleted) return true;
-        try { return localStorage.getItem(getTutorialStorageKey()) === '1'; } catch (_) { return false; }
+        try {
+          if (localStorage.getItem(getTutorialStorageKey()) === '1') return true;
+          if (localStorage.getItem('alkkagi_tutorial_done_global_v1') === '1') return true;
+        } catch (_) {}
+        return false;
       }
       function markTutorialCompleted() {
         if (typeof profile !== 'undefined' && profile) profile.tutorialCompleted = true;
-        try { localStorage.setItem(getTutorialStorageKey(), '1'); } catch (_) {}
+        try {
+          localStorage.setItem(getTutorialStorageKey(), '1');
+          localStorage.setItem('alkkagi_tutorial_done_global_v1', '1');
+        } catch (_) {}
+        saveProfileToCloud();
       }
       function renderTutorialStep() {
         const s = TUTORIAL_STEPS[tutorialStep] || TUTORIAL_STEPS[0];
@@ -8822,6 +9388,7 @@
       });
 
       nicknameModalInput.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') document.getElementById('saveNickBtn').click();
       });
 
@@ -8842,6 +9409,7 @@
         profile.al += 100;
         updateProfileUI();
         saveProfileToCloud();
+        renderMissionsAndAchievements();
         sound.playReward();
         triggerVibrate([25, 35, 45]);
         const left = Math.max(0, 3 - profile.dailyRefillCount);
@@ -9289,16 +9857,75 @@
         document.querySelectorAll('[data-event-tab]').forEach(b => {
           const on = b.dataset.eventTab === tab;
           b.className = on
-            ? 'py-1.5 rounded-lg text-[11px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer transition'
-            : 'py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition';
+            ? 'py-1.5 rounded-lg text-[11px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer transition inline-flex items-center justify-center gap-1'
+            : 'py-1.5 rounded-lg text-[11px] font-bold text-[#aba092] hover:text-white cursor-pointer transition inline-flex items-center justify-center gap-1';
         });
         eventPanelCheckin.classList.toggle('hidden', tab !== 'checkin');
         eventPanelMission.classList.toggle('hidden', tab !== 'mission');
         eventPanelAchieve.classList.toggle('hidden', tab !== 'achieve');
       }
 
-      function renderMissionsAndAchievements() {
+      window.updateEventTabDots = () => {
         ensureDailyMissionDate();
+        const checkinReady = profile.lastDailyDate !== getTodayDateString();
+        const missionReady = DAILY_MISSIONS.some(m => (profile.missionProgress[m.id] || 0) >= m.target && !profile.missionClaimed[m.id]);
+        const achieveReady = ACHIEVEMENTS.some(a => a.check() && !profile.achieveClaimed[a.id]);
+        const dotC = document.getElementById('eventDotCheckin');
+        const dotM = document.getElementById('eventDotMission');
+        const dotA = document.getElementById('eventDotAchieve');
+        if (dotC) dotC.classList.toggle('hidden', !checkinReady);
+        if (dotM) dotM.classList.toggle('hidden', !missionReady);
+        if (dotA) dotA.classList.toggle('hidden', !achieveReady);
+      };
+
+      function getClaimableSummary() {
+        ensureDailyMissionDate();
+        let count = 0, al = 0, gold = 0;
+        const today = getTodayDateString();
+        const yesterday = getYesterdayDateString();
+        if (profile.lastDailyDate !== today) {
+          count += 1;
+          al += 100;
+          const prevStreak = profile.lastDailyDate === yesterday ? (Number(profile.dailyStreak) || 0) : 0;
+          const nextStreak = prevStreak >= 7 ? 1 : prevStreak + 1;
+          if (nextStreak === 7) gold += 1;
+        }
+        DAILY_MISSIONS.forEach(m => {
+          if ((profile.missionProgress[m.id] || 0) >= m.target && !profile.missionClaimed[m.id]) {
+            count += 1;
+            al += m.rewardAl;
+          }
+        });
+        ACHIEVEMENTS.forEach(a => {
+          if (a.check() && !profile.achieveClaimed[a.id]) {
+            count += 1;
+            al += a.rewardAl;
+            gold += (a.rewardGold || 0);
+          }
+        });
+        return { count, al, gold };
+      }
+
+      function updateClaimAllBar() {
+        const bar = document.getElementById('claimAllRewardsBar');
+        const cntEl = document.getElementById('claimAllCountText');
+        const amtEl = document.getElementById('claimAllAmountText');
+        if (!bar || !cntEl || !amtEl) return;
+        const sum = getClaimableSummary();
+        if (sum.count <= 0) {
+          bar.classList.add('hidden');
+          return;
+        }
+        cntEl.textContent = `미수령 보상 ${sum.count}건`;
+        amtEl.textContent = sum.gold > 0
+          ? `+${sum.al.toLocaleString()}알 · 황금알 +${sum.gold}개`
+          : `+${sum.al.toLocaleString()}알`;
+        bar.classList.remove('hidden');
+      }
+
+      function renderMissionsAndAchievements() {
+        window.updateEventTabDots();
+        updateClaimAllBar();
         if (eventPanelMission) {
           eventPanelMission.innerHTML = DAILY_MISSIONS.map(m => {
             const cur = Math.min(m.target, Number(profile.missionProgress[m.id]) || 0);
@@ -9307,7 +9934,7 @@
             return `
               <div class="lacquer-inset rounded-xl p-3 flex items-center justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-black text-[#f5efe6]">${m.title}</div>
+                  <div class="text-xs font-black text-[#f5efe6] flex items-center gap-1.5"><span>${m.title}</span>${(done && !claimed) ? '<span class="w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.95)] flex-shrink-0"></span>' : ''}</div>
                   <div class="text-[10px] text-[#aba092] mt-0.5">${m.desc} (${cur}/${m.target})</div>
                   <div class="text-[10.5px] font-black text-[#f3ca74] mt-1">보상: +${m.rewardAl}알</div>
                 </div>
@@ -9342,7 +9969,7 @@
             return `
               <div class="lacquer-inset rounded-xl p-3 flex items-center justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-black text-[#f5efe6]">${a.title}</div>
+                  <div class="text-xs font-black text-[#f5efe6] flex items-center gap-1.5"><span>${a.title}</span>${(unlocked && !claimed) ? '<span class="w-2 h-2 rounded-full bg-[#ef4444] shadow-[0_0_6px_rgba(239,68,68,0.95)] flex-shrink-0"></span>' : ''}</div>
                   <div class="text-[10px] text-[#aba092] mt-0.5">${a.desc}</div>
                   <div class="text-[10.5px] font-black text-[#f3ca74] mt-1">${rewardStr}</div>
                 </div>
@@ -9378,6 +10005,59 @@
           renderMissionsAndAchievements();
         });
       });
+
+      const claimAllRewardsBtn = document.getElementById('claimAllRewardsBtn');
+      if (claimAllRewardsBtn) {
+        claimAllRewardsBtn.addEventListener('click', () => {
+          ensureDailyMissionDate();
+          let count = 0, totalAl = 0, totalGold = 0;
+
+          const today = getTodayDateString();
+          const yesterday = getYesterdayDateString();
+          if (profile.lastDailyDate !== today) {
+            const prevStreak = profile.lastDailyDate === yesterday ? (Number(profile.dailyStreak) || 0) : 0;
+            const nextStreak = prevStreak >= 7 ? 1 : prevStreak + 1;
+            profile.dailyStreak = nextStreak;
+            profile.lastDailyDate = today;
+            totalAl += 100;
+            if (nextStreak === 7) totalGold += 1;
+            count += 1;
+          }
+
+          DAILY_MISSIONS.forEach(m => {
+            if ((profile.missionProgress[m.id] || 0) >= m.target && !profile.missionClaimed[m.id]) {
+              profile.missionClaimed[m.id] = true;
+              totalAl += m.rewardAl;
+              count += 1;
+            }
+          });
+
+          ACHIEVEMENTS.forEach(a => {
+            if (a.check() && !profile.achieveClaimed[a.id]) {
+              profile.achieveClaimed[a.id] = true;
+              totalAl += a.rewardAl;
+              totalGold += (a.rewardGold || 0);
+              count += 1;
+            }
+          });
+
+          if (count === 0) {
+            sound.playTap();
+            showToast('받을 수 있는 보상이 없습니다.', 'info');
+            return;
+          }
+
+          profile.al += totalAl;
+          profile.goldAl += totalGold;
+          updateProfileUI();
+          saveProfileToCloud();
+          renderMissionsAndAchievements();
+          sound.playReward();
+          triggerVibrate([30, 40, 55]);
+          const goldText = totalGold > 0 ? ` · 황금알 +${totalGold}개` : '';
+          showToast(`총 ${count}건 일괄 수령 완료! +${totalAl.toLocaleString()}알${goldText} 지급!`, 'success');
+        });
+      }
 
       document.getElementById('dockEventBtn').addEventListener('click', () => {
         sound.playTap();
