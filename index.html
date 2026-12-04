@@ -7324,10 +7324,20 @@
       if (Array.isArray(data.obstacles)) state.obstacles = data.obstacles.map(o => ({ ...o }));
       updateObstacleButtonUI();
       state.turn = data.turn;
-      if (data.status === 'finished' && data.winner) {
+      const syncCounts = getRemainingCounts();
+      const boardFinished = !state.online.isWaitingInGame && (syncCounts.black === 0 || syncCounts.white === 0);
+      const resolvedWinner = data.winner || (syncCounts.white === 0 && syncCounts.black > 0 ? 'black' : (syncCounts.black === 0 && syncCounts.white > 0 ? 'white' : (boardFinished ? (state.online.myTeam || 'black') : null)));
+      if ((data.status === 'finished' || boardFinished) && resolvedWinner) {
         state.phase = 'gameover';
         updateHUD();
-        showGameOverModal(data.winner, { winReason: data.winReason || null });
+        if (boardFinished && data.status !== 'finished' && !p2pMode && firebaseReady && fsApi && state.online.roomCode) {
+          fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), {
+            status: 'finished',
+            winner: resolvedWinner,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+        showGameOverModal(resolvedWinner, { winReason: data.winReason || (syncCounts.black === 0 && syncCounts.white === 0 ? 'mutual_out' : null) });
       } else {
         checkAndTriggerAwakening();
         state.phase = 'aiming';
@@ -9789,6 +9799,25 @@
     }
 
     function gameLoop() {
+      if (state.screen === 'game-screen' && !state.online.isWaitingInGame && !state.matchSettled &&
+          (state.phase === 'aiming' || state.phase === 'sync_wait')) {
+        const { black: remB, white: remW } = getRemainingCounts();
+        if (remB === 0 || remW === 0) {
+          const w = remW === 0 && remB > 0 ? 'black' : (remB === 0 && remW > 0 ? 'white' : (state.turnShotBy || 'black'));
+          const wr = (remB === 0 && remW === 0) ? 'mutual_out' : null;
+          state.phase = 'gameover';
+          updateHUD();
+          if (state.mode === 'online' && !p2pMode && firebaseReady && fsApi && state.online.roomCode) {
+            fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), {
+              status: 'finished',
+              winner: w,
+              winReason: wr,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+          showGameOverModal(w, { winReason: wr });
+        }
+      }
       if (state.screen !== 'game-screen') {
         gameLoopRunning = false;
         return;
