@@ -7181,11 +7181,16 @@
           if (!snap.exists()) {
             const wasGameOver = state.phase === 'gameover' || state.matchSettled;
             const savedTeam = state.online.myTeam;
-            cleanupOnlineListener();
-            if (state.screen === 'game-screen' && !wasGameOver) {
+            const wasWaiting = Boolean(state.online.isWaitingInGame);
+            if (state.screen === 'game-screen' && !wasGameOver && !wasWaiting && savedTeam) {
+              sound.playDoorLeave();
               state.phase = 'gameover';
-              showGameOverModal(savedTeam, { isForfeitWin: true });
+              showBanner('상대 퇴장 · 기권승!', 'gold');
+              showToast('상대방이 게임을 나가 기권승 처리되었습니다!', 'success');
+              showGameOverModal(savedTeam, { isForfeitWin: true, myTeamOverride: savedTeam });
+              cleanupOnlineListener();
             } else if (wasGameOver) {
+              cleanupOnlineListener();
               if (rematchStatusText) {
                 rematchStatusText.textContent = '상대방이 대기실로 이동했습니다.';
                 rematchStatusText.classList.remove('hidden');
@@ -7208,12 +7213,15 @@
           if (data.status === 'abandoned' && data.abandonedBy !== state.online.myTeam) {
             const myTeam = state.online.myTeam;
             const wasGameOver = state.phase === 'gameover' || state.matchSettled;
-            cleanupOnlineListener();
-            if (state.screen === 'game-screen' && !wasGameOver) {
+            if (state.screen === 'game-screen' && !wasGameOver && myTeam) {
               sound.playDoorLeave();
               state.phase = 'gameover';
-              showGameOverModal(myTeam, { isForfeitWin: true });
+              showBanner('상대 퇴장 · 기권승!', 'gold');
+              showToast('상대방이 게임을 나가 기권승 처리되었습니다!', 'success');
+              showGameOverModal(myTeam, { isForfeitWin: true, myTeamOverride: myTeam });
+              cleanupOnlineListener();
             } else if (wasGameOver) {
+              cleanupOnlineListener();
               if (rematchStatusText) {
                 rematchStatusText.textContent = '상대방이 대기실로 나갔습니다.';
                 rematchStatusText.classList.remove('hidden');
@@ -7337,7 +7345,16 @@
             updatedAt: Date.now()
           }).catch(() => {});
         }
-        showGameOverModal(resolvedWinner, { winReason: data.winReason || (syncCounts.black === 0 && syncCounts.white === 0 ? 'mutual_out' : null) });
+        const isForfeitOrDc = data.winReason === 'disconnect' || data.winReason === 'forfeit' || Boolean(data.abandonedBy);
+        if (isForfeitOrDc && resolvedWinner === state.online.myTeam) {
+          sound.playDoorLeave();
+          showBanner('상대 퇴장 · 기권승!', 'gold');
+          showToast('상대방이 게임을 나가 기권승 처리되었습니다!', 'success');
+        }
+        showGameOverModal(resolvedWinner, {
+          isForfeitWin: isForfeitOrDc,
+          winReason: data.winReason || (syncCounts.black === 0 && syncCounts.white === 0 ? 'mutual_out' : null)
+        });
       } else {
         checkAndTriggerAwakening();
         state.phase = 'aiming';
@@ -7655,7 +7672,8 @@
           if (wasWaiting && wasHost) {
             await fsApi.deleteDoc(pubDoc(ROOMS_COL, code));
           } else {
-            await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { status: 'abandoned', abandonedBy: myTeam, updatedAt: Date.now() });
+            const oppTeam = myTeam === 'black' ? 'white' : 'black';
+            await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { status: 'abandoned', abandonedBy: myTeam || 'black', winner: oppTeam, winReason: 'forfeit', updatedAt: Date.now() });
           }
         } catch (_) {
           try {
@@ -8207,7 +8225,7 @@
       finalWhiteLabel.textContent = whiteLabelEl.textContent;
 
       const isDisconnectWin = opts.winReason === 'disconnect';
-      const isForfeitWin = Boolean(opts.isForfeitWin) || isDisconnectWin;
+      const isForfeitWin = Boolean(opts.isForfeitWin) || isDisconnectWin || opts.winReason === 'forfeit';
       const isMutualOut = opts.winReason === 'mutual_out';
       const loserLabel = winner === 'black' ? '백돌' : '흑돌';
       const winnerLabel = winner === 'black' ? '흑돌' : '백돌';
@@ -8215,7 +8233,8 @@
       let playWinSfx = true;
 
       if (state.mode === 'online') {
-        didIWin = winner === state.online.myTeam;
+        const effectiveMyTeam = opts.myTeamOverride || state.online.myTeam;
+        didIWin = Boolean(effectiveMyTeam && winner === effectiveMyTeam);
         if (didIWin) {
           winnerTitle.textContent = isDisconnectWin
             ? '상대 연결 끊김 · 부전승! 👑'
@@ -8771,6 +8790,7 @@
         const winnerLabel = winner === 'black' ? '흑돌' : '백돌';
         showBanner(`동반 아웃! (선후 판정) ${winnerLabel} 승리!`, 'epic');
       } else {
+        if (!profile.achieveFlags || typeof profile.achieveFlags !== 'object') profile.achieveFlags = {};
         if (enemyOut >= 3) { showBanner('트리플 아웃!', 'epic'); profile.achieveFlags.tripleKo = true; profile.achieveFlags.doubleKo = true; }
         else if (enemyOut === 2) { showBanner('1타2피!', 'epic'); profile.achieveFlags.doubleKo = true; }
         else if (enemyOut === 1 && ownOut === 0) showBanner(state.turnStrongHit ? '나이스 샷!' : '아웃!', 'gold');
@@ -9798,32 +9818,48 @@
       }
     }
 
+    let gameoverGuardAt = 0;
     function gameLoop() {
-      if (state.screen === 'game-screen' && !state.online.isWaitingInGame && !state.matchSettled &&
-          (state.phase === 'aiming' || state.phase === 'sync_wait')) {
-        const { black: remB, white: remW } = getRemainingCounts();
-        if (remB === 0 || remW === 0) {
-          const w = remW === 0 && remB > 0 ? 'black' : (remB === 0 && remW > 0 ? 'white' : (state.turnShotBy || 'black'));
-          const wr = (remB === 0 && remW === 0) ? 'mutual_out' : null;
-          state.phase = 'gameover';
-          updateHUD();
-          if (state.mode === 'online' && !p2pMode && firebaseReady && fsApi && state.online.roomCode) {
-            fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), {
-              status: 'finished',
-              winner: w,
-              winReason: wr,
-              updatedAt: Date.now()
-            }).catch(() => {});
-          }
-          showGameOverModal(w, { winReason: wr });
-        }
-      }
       if (state.screen !== 'game-screen') {
         gameLoopRunning = false;
+        gameoverGuardAt = 0;
         return;
       }
-      state.time++;
-      if (state.screen === 'game-screen') {
+      try {
+        if (!state.online.isWaitingInGame) {
+          const { black: remB, white: remW } = getRemainingCounts();
+          const hasAnyFalling = state.stones.some(s => s.status === 'falling');
+          const modalHidden = gameOverModal && gameOverModal.classList.contains('hidden');
+          if ((remB === 0 || remW === 0) && !hasAnyFalling && modalHidden) {
+            if (state.phase === 'aiming' || state.phase === 'sync_wait' || state.phase === 'countdown') {
+              const w = remW === 0 && remB > 0 ? 'black' : (remB === 0 && remW > 0 ? 'white' : (state.turnShotBy || 'black'));
+              const wr = (remB === 0 && remW === 0) ? 'mutual_out' : null;
+              state.phase = 'gameover';
+              gameoverGuardAt = Date.now();
+              updateHUD();
+              if (state.mode === 'online' && !p2pMode && firebaseReady && fsApi && state.online.roomCode) {
+                fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), {
+                  status: 'finished',
+                  winner: w,
+                  winReason: wr,
+                  updatedAt: Date.now()
+                }).catch(() => {});
+              }
+              showGameOverModal(w, { winReason: wr });
+            } else if (state.phase === 'gameover') {
+              if (!gameoverGuardAt) gameoverGuardAt = Date.now();
+              if (Date.now() - gameoverGuardAt > 700) {
+                const w = remW === 0 && remB > 0 ? 'black' : (remB === 0 && remW > 0 ? 'white' : (state.turnShotBy || 'black'));
+                const wr = (remB === 0 && remW === 0) ? 'mutual_out' : null;
+                gameoverGuardAt = Date.now();
+                showGameOverModal(w, { winReason: wr });
+              }
+            }
+          } else {
+            gameoverGuardAt = 0;
+          }
+        }
+        state.time++;
         const isHitStopped = performance.now() < state.hitStopUntil;
 
         if (gameSettings.highEffects && state.phase === 'moving' && state.shakeIntensity > 0.15) {
@@ -9865,6 +9901,8 @@
         }
         updateEffects();
         render();
+      } catch (loopErr) {
+        console.error('gameLoop 오류:', loopErr);
       }
       requestAnimationFrame(gameLoop);
     }
