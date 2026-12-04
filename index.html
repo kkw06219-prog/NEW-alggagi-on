@@ -268,13 +268,21 @@
     .wood-dock-btn:active:not(:disabled) { transform: scale(0.97); background: rgba(68, 34, 12, 0.14); }
     .wood-dock-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* 인게임 보드 스테이지 */
+    /* 인게임 화면 및 보드 스테이지: 드래그 중 줌인/줌아웃 및 스크롤 방지 */
+    #game-screen {
+      touch-action: none;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
     .board-stage {
       position: relative;
       width: min(92vw, 404px, calc(100dvh - 340px));
       height: min(92vw, 404px, calc(100dvh - 340px));
       min-width: 250px;
       min-height: 250px;
+      touch-action: none;
+      overscroll-behavior: none;
     }
 
     #gameCanvas {
@@ -2310,7 +2318,7 @@
     const SUBSTEPS = 8;
     const MAX_DRAG_DIST = 175;
     const MIN_DRAG_DIST = 16;
-    const MAX_LAUNCH_SPEED = 12.2;
+    const MAX_LAUNCH_SPEED = 10.4;
 
     const PVP_TIERS = [
       { amount: 100,    short: '100알',     label: '입문', badgeBg: 'rgba(78, 168, 152, 0.2)',  badgeText: '#7fe0c5' },
@@ -7154,10 +7162,21 @@
         (snap) => {
           if (state.online.isLeaving) return;
           if (!snap.exists()) {
+            const wasGameOver = state.phase === 'gameover' || state.matchSettled;
+            const savedTeam = state.online.myTeam;
             cleanupOnlineListener();
-            if (state.screen === 'game-screen' && state.phase !== 'gameover' && !state.matchSettled) {
+            if (state.screen === 'game-screen' && !wasGameOver) {
               state.phase = 'gameover';
-              showGameOverModal(state.online.myTeam, { isForfeitWin: true });
+              showGameOverModal(savedTeam, { isForfeitWin: true });
+            } else if (wasGameOver) {
+              if (rematchStatusText) {
+                rematchStatusText.textContent = '상대방이 대기실로 이동했습니다.';
+                rematchStatusText.classList.remove('hidden');
+              }
+              if (playAgainBtn) {
+                playAgainBtn.disabled = true;
+                playAgainBtn.textContent = '상대 퇴장';
+              }
             } else {
               closeAllModals();
               showScreen('lobby-screen');
@@ -7171,11 +7190,21 @@
 
           if (data.status === 'abandoned' && data.abandonedBy !== state.online.myTeam) {
             const myTeam = state.online.myTeam;
+            const wasGameOver = state.phase === 'gameover' || state.matchSettled;
             cleanupOnlineListener();
-            if (state.screen === 'game-screen' && !state.matchSettled) {
+            if (state.screen === 'game-screen' && !wasGameOver) {
               sound.playDoorLeave();
               state.phase = 'gameover';
               showGameOverModal(myTeam, { isForfeitWin: true });
+            } else if (wasGameOver) {
+              if (rematchStatusText) {
+                rematchStatusText.textContent = '상대방이 대기실로 나갔습니다.';
+                rematchStatusText.classList.remove('hidden');
+              }
+              if (playAgainBtn) {
+                playAgainBtn.disabled = true;
+                playAgainBtn.textContent = '상대 퇴장';
+              }
             } else {
               closeAllModals();
               showToast('상대방이 방을 나갔습니다.', 'info');
@@ -7513,13 +7542,19 @@
             await fsApi.updateDoc(pubDoc(ROOMS_COL, code), { [myField]: now });
           } catch (_) {}
 
-          const curOppPing = Number(rd[oppField]) || Number(rd.updatedAt) || 0;
+          if (state.screen !== 'game-screen' || state.mode !== 'online' || state.matchSettled || state.phase === 'gameover' || state.online.isLeaving) {
+            clearPvpHeartbeat();
+            return;
+          }
+
+          const latestRd = state.online.roomData || rd;
+          const curOppPing = Number(latestRd[oppField]) || Number(latestRd.updatedAt) || 0;
           if (curOppPing > lastOppPingVal) {
             lastOppPingVal = curOppPing;
             lastOppPingLocalAt = now;
           }
 
-          if (now - pvpMatchStartAt >= 3200 && now - lastOppPingLocalAt >= 3000) {
+          if (now - pvpMatchStartAt >= 8000 && now - lastOppPingLocalAt >= 10000) {
             clearPvpHeartbeat();
             state.phase = 'gameover';
             try {
@@ -8115,6 +8150,8 @@
     }
 
     function showGameOverModal(winner, opts = {}) {
+      clearPvpHeartbeat();
+      clearPvpCountdown();
       const { black, white } = getRemainingCounts();
       finalBlackCount.textContent = black;
       finalWhiteCount.textContent = white;
@@ -8894,8 +8931,24 @@
       }
     }
 
+    // 모바일·트랙패드 줌인/줌아웃 차단 (게임 화면 및 캔버스 드래그 중)
+    ['touchstart', 'touchmove'].forEach(evtName => {
+      canvas.addEventListener(evtName, (e) => {
+        e.preventDefault();
+      }, { passive: false });
+    });
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(evtName => {
+      document.addEventListener(evtName, (e) => {
+        if (state.screen === 'game-screen') e.preventDefault();
+      }, { passive: false });
+    });
+    window.addEventListener('wheel', (e) => {
+      if (state.screen === 'game-screen' && e.ctrlKey) e.preventDefault();
+    }, { passive: false });
+
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button === 2) { cancelDrag(); return; }
+      if (state.draggingStone && state.dragPointerId !== null && e.pointerId !== state.dragPointerId) return;
       if (!canUserControl()) return;
       sound.ensureContext();
       const pos = getLogicalPos(e);
@@ -8936,7 +8989,7 @@
       if (dist < MIN_DRAG_DIST) { updatePowerUI(0); return; }
 
       const ratio = (Math.min(MAX_DRAG_DIST, dist) - MIN_DRAG_DIST) / (MAX_DRAG_DIST - MIN_DRAG_DIST);
-      const speed = Math.max(2.2, ratio * MAX_LAUNCH_SPEED);
+      const speed = Math.max(1.8, ratio * MAX_LAUNCH_SPEED);
       const vx = (dx / dist) * speed, vy = (dy / dist) * speed;
       if (state.mode === 'online' && !state.online.isWaitingInGame) sendOnlineShot(stone, vx, vy);
       launchStone(stone, vx, vy);
