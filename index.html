@@ -7286,6 +7286,10 @@
 
           if (data.lastShot && data.lastShot.seq > state.online.lastProcessedShotSeq && data.lastShot.byTeam !== state.online.myTeam) {
             state.online.lastProcessedShotSeq = data.lastShot.seq;
+            clearPvpCountdown();
+            if (data.lastShot.byTeam === 'black' || data.lastShot.byTeam === 'white') {
+              state.turn = data.lastShot.byTeam;
+            }
             const target = state.stones.find(s => s.id === data.lastShot.stoneId && s.status === 'active');
             if (target) {
               if (data.turnSeq >= data.lastShot.seq) state.online.pendingSyncData = data;
@@ -8103,6 +8107,12 @@
       state.matchSettled = true;
 
       if (typeof ensureDailyMissionDate === 'function') ensureDailyMissionDate();
+      if (!profile.missionProgress || typeof profile.missionProgress !== 'object') {
+        profile.missionProgress = { date: '', play: 0, win: 0, emote: 0 };
+      }
+      if (!profile.achieveFlags || typeof profile.achieveFlags !== 'object') {
+        profile.achieveFlags = {};
+      }
       profile.missionProgress.play = (profile.missionProgress.play || 0) + 1;
       if (didWin) {
         profile.missionProgress.win = (profile.missionProgress.win || 0) + 1;
@@ -8293,7 +8303,12 @@
         rematchStatusText.classList.add('hidden');
       }
 
-      const res = settleMatchOnce(didIWin);
+      let res = { delta: 0, goldBonus: false, isPractice: state.mode !== 'online' };
+      try {
+        res = settleMatchOnce(didIWin);
+      } catch (err) {
+        console.error('매치 정산 오류:', err);
+      }
       if (res.isPractice) {
         const noticeTextEl = document.getElementById('practiceNoticeText');
         if (noticeTextEl) {
@@ -8337,13 +8352,16 @@
         settlementTotalAl.textContent = `${profile.al.toLocaleString()}알`;
       }
 
-      if (playWinSfx) {
-        sound.playVictory();
-        if (res && (res.isStageFirstClear || res.goldBonus || res.delta > 0)) {
-          setTimeout(() => sound.playReward(), 340);
+      try {
+        if (playWinSfx) {
+          sound.playVictory();
+          if (res && (res.isStageFirstClear || res.goldBonus || res.delta > 0)) {
+            setTimeout(() => { try { sound.playReward(); } catch (_) {} }, 340);
+          }
+        } else {
+          sound.playDefeat();
         }
-      }
-      else sound.playDefeat();
+      } catch (_) {}
       openModal(gameOverModal);
     }
 
