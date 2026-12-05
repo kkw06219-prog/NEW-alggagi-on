@@ -715,7 +715,7 @@
 
         <div class="pt-1.5 flex items-center justify-between text-[10px] font-medium text-[#aba092]/75 px-1">
           <span>© 2026 GBB studio. All rights reserved.</span>
-          <span class="font-mono font-bold text-[#d4a359]/80">v2.3</span>
+          <span class="font-mono font-bold text-[#d4a359]/80">v2.5</span>
         </div>
       </div>
     </div>
@@ -1855,7 +1855,7 @@
     </div>
 
     <!-- (L) 게임 종료 & 결과 정산 모달 -->
-    <div id="gameOverModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div id="gameOverModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
       <div class="w-full max-w-xs lacquer-card rounded-3xl p-5 border-[#d4a359]/50 text-center">
         <div id="winnerIcon" class="mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#e7bd67] to-[#b5842c] border-2 border-[#fef3c7]">
           <svg class="w-7 h-7 text-[#fffbeb]" viewBox="0 0 24 24" fill="none"><path d="M5 18h14M6.5 18l1.5-8.5 4 3.5 4-3.5L17.5 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="6" r="1.8" fill="currentColor"/></svg>
@@ -2303,7 +2303,7 @@
       </div>
 
       <div class="text-center text-[10px] text-[#aba092]/75 pt-1">
-        신 알까기 온라인 v2.3 · 전체이용가
+        신 알까기 온라인 v2.5 · 전체이용가
       </div>
     </div>
   </div>
@@ -7101,6 +7101,7 @@
       state.turn = state.online.myTeam || 'black';
       state.phase = 'aiming';
       state.matchSettled = false;
+      state.lastSettlement = null;
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
@@ -7142,6 +7143,7 @@
       state.turn = roomData.turn || 'black';
       state.phase = 'countdown';
       state.matchSettled = false;
+      state.lastSettlement = null;
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
@@ -7282,14 +7284,14 @@
 
           if (data.status === 'finished') {
             handleRematchUpdate(data);
-            if (data.winner && state.phase !== 'gameover' && !state.matchSettled) {
+            if (data.winner) {
               if (state.phase === 'moving') {
                 state.online.pendingSyncData = data;
-              } else {
+              } else if (state.phase !== 'gameover' || (gameOverModal && gameOverModal.classList.contains('hidden'))) {
                 applyAuthoritativeSync(data);
-                return;
               }
             }
+            return;
           }
 
           if (data.lastShot && data.lastShot.seq > state.online.lastProcessedShotSeq && data.lastShot.byTeam !== state.online.myTeam) {
@@ -7773,6 +7775,7 @@
       state.turn = 'black';
       state.phase = 'aiming';
       state.matchSettled = false;
+      state.lastSettlement = null;
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
@@ -8131,7 +8134,7 @@
     }
 
     function settleMatchOnce(didWin) {
-      if (state.matchSettled) return { delta: 0, goldBonus: false, isPractice: state.mode !== 'online' };
+      if (state.matchSettled) return state.lastSettlement || { delta: 0, goldBonus: false, isPractice: state.mode !== 'online' };
       state.matchSettled = true;
 
       if (typeof ensureDailyMissionDate === 'function') ensureDailyMissionDate();
@@ -8211,10 +8214,12 @@
       recordMatchHistory(pvpModeLabel, oppName, didWin, delta);
       updateProfileUI();
       saveProfileToCloud();
-      return { delta, goldBonus, isPractice: false };
+      state.lastSettlement = { delta, goldBonus, isPractice: false };
+      return state.lastSettlement;
     }
 
     function showGameOverModal(winner, opts = {}) {
+      if (state.matchSettled && gameOverModal && !gameOverModal.classList.contains('hidden')) return;
       clearTurnTimer();
       clearPvpHeartbeat();
       clearPvpCountdown();
@@ -8530,6 +8535,7 @@
       const mult = isAwakenedStone(stone) ? 1.22 : 1.0;
       stone.vx = vx * mult; stone.vy = vy * mult;
       state.phase = 'moving';
+      state.movingStartedAt = Date.now();
       state.turnShotBy = state.turn;
       state.turnOutBlack = 0;
       state.turnOutWhite = 0;
@@ -8748,6 +8754,11 @@
       for (const s of state.stones) {
         if (s.status !== 'active') {
           if (s.trail && s.trail.length) s.trail.shift();
+          continue;
+        }
+        if (!Number.isFinite(s.x) || !Number.isFinite(s.y) || !Number.isFinite(s.vx) || !Number.isFinite(s.vy)) {
+          s.vx = 0; s.vy = 0;
+          if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) s.status = 'out';
           continue;
         }
         if (!s.trail) s.trail = [];
@@ -11827,6 +11838,37 @@
     bindAllEvents();
     startSplashSequence();
     initFirebase();
+    // 독립 1초 감시 타이머: 탭 백그라운드·동기화 지연·물리 정지 시에도 결과/재대결 창 보장
+    setInterval(() => {
+      if (state.screen !== 'game-screen') return;
+      if (state.mode === 'online' && state.online.isWaitingInGame) return;
+      if (state.phase === 'moving' && state.movingStartedAt && Date.now() - state.movingStartedAt > 7000) {
+        for (const s of state.stones) {
+          if (s.status === 'active') { s.vx = 0; s.vy = 0; }
+          else if (s.status === 'falling') { s.status = 'out'; }
+        }
+        finishTurn();
+        return;
+      }
+      const { black: remB, white: remW } = getRemainingCounts();
+      const hasFalling = state.stones.some(s => s.status === 'falling');
+      const modalHidden = gameOverModal && gameOverModal.classList.contains('hidden');
+      if ((remB === 0 || remW === 0) && !hasFalling && modalHidden && state.phase !== 'moving') {
+        const w = remW === 0 && remB > 0 ? 'black' : (remB === 0 && remW > 0 ? 'white' : (state.turnShotBy || 'black'));
+        const wr = (remB === 0 && remW === 0) ? 'mutual_out' : null;
+        state.phase = 'gameover';
+        updateHUD();
+        if (state.mode === 'online' && !p2pMode && firebaseReady && fsApi && state.online.roomCode) {
+          fsApi.updateDoc(pubDoc(ROOMS_COL, state.online.roomCode), {
+            status: 'finished',
+            winner: w,
+            winReason: wr,
+            updatedAt: Date.now()
+          }).catch(() => {});
+        }
+        showGameOverModal(w, { winReason: wr });
+      }
+    }, 1000);
     requestAnimationFrame(gameLoop);
   </script>
 </body>
