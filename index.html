@@ -715,7 +715,7 @@
 
         <div class="pt-1.5 flex items-center justify-between text-[10px] font-medium text-[#aba092]/75 px-1">
           <span>© 2026 GBB studio. All rights reserved.</span>
-          <span class="font-mono font-bold text-[#d4a359]/80">v2.5</span>
+          <span class="font-mono font-bold text-[#d4a359]/80">v2.6</span>
         </div>
       </div>
     </div>
@@ -1104,11 +1104,6 @@
             <button type="button" data-emote="좋은 대국이었소" class="emote-btn flex items-center justify-center gap-1 py-1 px-1.5 rounded-lg bg-[#1a2234] border border-[#93c5fd]/40 text-[10px] font-black text-[#bfdbfe] hover:border-[#93c5fd] hover:brightness-110 cursor-pointer whitespace-nowrap transition">
               <span class="w-4 h-4 rounded bg-[#1e3a8a] border border-[#93c5fd]/45 text-[#dbeafe] text-[9px] flex items-center justify-center leading-none">謝</span><span>감사</span>
             </button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="pvpChatInput" type="text" inputmode="text" lang="ko" autocomplete="off" maxlength="24" placeholder="상대에게 전할 말 입력..."
-              class="flex-1 min-w-0 rounded-xl bg-[#110c09] border border-[#d4a359]/35 px-2.5 py-1 text-[11px] font-bold text-[#f5efe6] placeholder-[#aba092]/60 focus:outline-none focus:border-[#f3ca74]" />
-            <button id="pvpChatSendBtn" type="button" class="btn-brass px-2.5 py-1 rounded-xl text-[11px] font-black cursor-pointer flex-shrink-0 whitespace-nowrap">전송</button>
           </div>
         </div>
 
@@ -2303,7 +2298,7 @@
       </div>
 
       <div class="text-center text-[10px] text-[#aba092]/75 pt-1">
-        신 알까기 온라인 v2.5 · 전체이용가
+        신 알까기 온라인 v2.6 · 전체이용가
       </div>
     </div>
   </div>
@@ -8372,7 +8367,7 @@
           settlementBonusText.classList.remove('hidden');
         } else {
           const bonusMsgs = [];
-          if (didWin && !res.isPractice && profile.winStreak >= 3) {
+          if (didIWin && !res.isPractice && profile.winStreak >= 3) {
             bonusMsgs.push(`${profile.winStreak}연승 추가 알 +${profile.winStreak >= 5 ? '20%' : '10%'}`);
           }
           if (res.goldBonus) bonusMsgs.push('황금알 +1');
@@ -11757,35 +11752,6 @@
           sendQuickEmote(btn.dataset.emote);
         });
       });
-
-      const pvpChatInput = document.getElementById('pvpChatInput');
-      const pvpChatSendBtn = document.getElementById('pvpChatSendBtn');
-      const handleSendPvpChat = () => {
-        if (!pvpChatInput) return;
-        const msg = pvpChatInput.value.trim();
-        if (!msg) return;
-        const now = Date.now();
-        state.emoteSendTimes = state.emoteSendTimes.filter(t => now - t < 10000);
-        if (state.emoteSendTimes.length >= 2) {
-          const leftSec = Math.max(1, Math.ceil((10000 - (now - state.emoteSendTimes[0])) / 1000));
-          showToast(`대화 도배 방지: ${leftSec}초 후 다시 보낼 수 있습니다.`, 'error');
-          return;
-        }
-        state.emoteSendTimes.push(now);
-        sound.playTap();
-        sendQuickEmote(msg.slice(0, 24));
-        pvpChatInput.value = '';
-      };
-      if (pvpChatSendBtn) pvpChatSendBtn.addEventListener('click', handleSendPvpChat);
-      if (pvpChatInput) {
-        pvpChatInput.addEventListener('keydown', (e) => {
-          if (e.isComposing || e.keyCode === 229) return;
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleSendPvpChat();
-          }
-        });
-      }
 
       // (11) 게임 종료 모달 (다시 하기 / 대기실로)
       playAgainBtn.addEventListener('click', () => {
