@@ -715,7 +715,7 @@
 
         <div class="pt-1.5 flex items-center justify-between text-[10px] font-medium text-[#aba092]/75 px-1">
           <span>© 2026 GBB studio. All rights reserved.</span>
-          <span class="font-mono font-bold text-[#d4a359]/80">v2.6</span>
+          <span class="font-mono font-bold text-[#d4a359]/80">v2.7</span>
         </div>
       </div>
     </div>
@@ -2298,7 +2298,7 @@
       </div>
 
       <div class="text-center text-[10px] text-[#aba092]/75 pt-1">
-        신 알까기 온라인 v2.6 · 전체이용가
+        신 알까기 온라인 v2.7 · 전체이용가
       </div>
     </div>
   </div>
@@ -4162,6 +4162,7 @@
       turnStrongHit: false,
       awakenedBlack: false,
       awakenedWhite: false,
+      suddenDeathLevel: 0,
 
       onlineCount: 1,
       publicRooms: [],
@@ -7100,6 +7101,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
+      state.suddenDeathLevel = 0;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7142,6 +7144,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
+      state.suddenDeathLevel = 0;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7327,6 +7330,13 @@
       state.stones = hydrateStones(data.stones);
       if (typeof data.obstacleMode === 'boolean') state.obstacleMode = data.obstacleMode;
       if (Array.isArray(data.obstacles)) state.obstacles = data.obstacles.map(o => ({ ...o }));
+      const prevSd = Number(state.suddenDeathLevel) || 0;
+      const nextSd = Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(data.suddenDeathLevel) || 0));
+      state.suddenDeathLevel = nextSd;
+      if (nextSd > prevSd) {
+        showBanner(nextSd === 1 ? '최후의 결전! 전장이 좁아집니다!' : `전장 축소 ${nextSd}단계!`, nextSd === 1 ? 'epic' : 'danger');
+        if (nextSd === 1) sound.playIgnite();
+      }
       updateObstacleButtonUI();
       state.turn = data.turn;
       const syncCounts = getRemainingCounts();
@@ -7403,6 +7413,7 @@
             turnSeq: state.online.lastProcessedShotSeq,
             winner: winner || null,
             winReason: winReason || null,
+            suddenDeathLevel: state.suddenDeathLevel || 0,
             status: winner ? 'finished' : 'playing'
           }
         });
@@ -7419,6 +7430,7 @@
           turnSeq: state.online.lastProcessedShotSeq,
           winner: winner || null,
           winReason: winReason || null,
+          suddenDeathLevel: state.suddenDeathLevel || 0,
           status: winner ? 'finished' : 'playing',
           rematchHost: false,
           rematchGuest: false,
@@ -7774,6 +7786,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
+      state.suddenDeathLevel = 0;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7811,6 +7824,19 @@
         }
       }
       return { black, white };
+    }
+
+    const SUDDEN_DEATH_MAX_LEVEL = 5;
+    const SUDDEN_DEATH_STEP_PX = 38;
+    function getActiveBoardBounds() {
+      const lv = Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(state.suddenDeathLevel) || 0));
+      const inset = lv * SUDDEN_DEATH_STEP_PX;
+      return {
+        level: lv,
+        inset,
+        min: BOARD_MIN + inset,
+        max: BOARD_MAX - inset
+      };
     }
 
     function isAwakenedStone(stone) {
@@ -8718,11 +8744,14 @@
           }
         }
 
+        const activeBounds = getActiveBoardBounds();
+        const bMin = activeBounds.min;
+        const bMax = activeBounds.max;
         const newlyExited = [];
         for (const s of activeStones) {
           if (s.status !== 'active') continue;
-          if (s.x < BOARD_MIN || s.x > BOARD_MAX || s.y < BOARD_MIN || s.y > BOARD_MAX) {
-            const excess = Math.max(BOARD_MIN - s.x, s.x - BOARD_MAX, BOARD_MIN - s.y, s.y - BOARD_MAX, 0);
+          if (s.x < bMin || s.x > bMax || s.y < bMin || s.y > bMax) {
+            const excess = Math.max(bMin - s.x, s.x - bMax, bMin - s.y, s.y - bMax, 0);
             newlyExited.push({ stone: s, excess });
           }
         }
@@ -8734,9 +8763,10 @@
             s.fallProgress = 0;
             s.outOrder = ++state.outSequenceCounter;
             if (Math.hypot(s.vx, s.vy) < 1.6) {
-              if (s.x < BOARD_MIN) s.vx = -2.0; else if (s.x > BOARD_MAX) s.vx = 2.0;
-              if (s.y < BOARD_MIN) s.vy = -2.0; else if (s.y > BOARD_MAX) s.vy = 2.0;
+              if (s.x < bMin) s.vx = -2.0; else if (s.x > bMax) s.vx = 2.0;
+              if (s.y < bMin) s.vy = -2.0; else if (s.y > bMax) s.vy = 2.0;
             }
+            if (activeBounds.level > 0) spawnFlameBurst(s);
             if (s.team === 'black') state.turnOutBlack++; else state.turnOutWhite++;
             sound.playFall();
           }
@@ -8809,12 +8839,35 @@
 
       const nextTurn = state.turn === 'black' ? 'white' : 'black';
 
+      const canAdvanceSd = !winner && black === 1 && white === 1 &&
+        !(state.mode === 'online' && state.online.isWaitingInGame) &&
+        (state.mode !== 'online' || state.turnShotBy === state.online.myTeam);
+      if (canAdvanceSd && (Number(state.suddenDeathLevel) || 0) < SUDDEN_DEATH_MAX_LEVEL) {
+        state.suddenDeathLevel = (Number(state.suddenDeathLevel) || 0) + 1;
+        const nb = getActiveBoardBounds();
+        const pad = STONE_RADIUS + 6;
+        for (const s of state.stones) {
+          if (s.status !== 'active') continue;
+          if (s.x < nb.min + pad) s.x = nb.min + pad;
+          else if (s.x > nb.max - pad) s.x = nb.max - pad;
+          if (s.y < nb.min + pad) s.y = nb.min + pad;
+          else if (s.y > nb.max - pad) s.y = nb.max - pad;
+        }
+        if (state.suddenDeathLevel === 1) {
+          showBanner('최후의 결전! 전장이 좁아집니다!', 'epic');
+          sound.playIgnite();
+        } else {
+          showBanner(`전장 축소 ${state.suddenDeathLevel}단계!`, 'danger');
+        }
+      }
+
       if (state.mode === 'online') {
         if (state.online.isWaitingInGame) {
           if (black === 0 || white === 0) {
             state.stones = hydrateStones(generateInitialStones(state.formation, state.stoneCount));
             state.awakenedBlack = false;
             state.awakenedWhite = false;
+            state.suddenDeathLevel = 0;
             showBanner('연습 판 초기화!', 'gold');
           }
           state.turn = state.online.myTeam || 'black';
@@ -9776,6 +9829,28 @@
         ctx.translate(LOGICAL_SIZE / 2, LOGICAL_SIZE / 2);
         ctx.rotate(Math.PI);
         ctx.translate(-LOGICAL_SIZE / 2, -LOGICAL_SIZE / 2);
+      }
+      if (state.suddenDeathLevel > 0) {
+        const sb = getActiveBoardBounds();
+        const pulse = 0.5 + 0.5 * Math.sin(state.time * 0.12);
+        ctx.save();
+        ctx.fillStyle = `rgba(127, 29, 29, ${0.44 + pulse * 0.12})`;
+        ctx.fillRect(BOARD_MIN, BOARD_MIN, BOARD_SIZE, sb.inset);
+        ctx.fillRect(BOARD_MIN, sb.max, BOARD_SIZE, sb.inset);
+        ctx.fillRect(BOARD_MIN, sb.min, sb.inset, sb.max - sb.min);
+        ctx.fillRect(sb.max, sb.min, sb.inset, sb.max - sb.min);
+        ctx.shadowColor = '#f97316';
+        ctx.shadowBlur = 12 + pulse * 6;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${0.85 + pulse * 0.15})`;
+        ctx.lineWidth = 3.5;
+        ctx.strokeRect(sb.min, sb.min, sb.max - sb.min, sb.max - sb.min);
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.8)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(sb.min + 3, sb.min + 3, (sb.max - sb.min) - 6, (sb.max - sb.min) - 6);
+        ctx.setLineDash([]);
+        ctx.restore();
       }
       if (state.obstacleMode && state.obstacles.length > 0) drawObstacles();
       for (const s of state.stones) if (s.status === 'falling') drawStone(s);
@@ -11721,6 +11796,7 @@
             state.stones = hydrateStones(generateInitialStones(state.formation, state.stoneCount));
             state.awakenedBlack = false;
             state.awakenedWhite = false;
+            state.suddenDeathLevel = 0;
             state.phase = 'aiming';
             updateHUD();
             showToast('연습 돌 배치를 초기화했습니다.', 'info');
