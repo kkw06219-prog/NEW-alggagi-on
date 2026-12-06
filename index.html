@@ -715,7 +715,7 @@
 
         <div class="pt-1.5 flex items-center justify-between text-[10px] font-medium text-[#aba092]/75 px-1">
           <span>© 2026 GBB studio. All rights reserved.</span>
-          <span class="font-mono font-bold text-[#d4a359]/80">v2.7</span>
+          <span class="font-mono font-bold text-[#d4a359]/80">v3.2</span>
         </div>
       </div>
     </div>
@@ -1400,8 +1400,8 @@
           <span class="lacquer-inset rounded-lg px-3 py-1 text-[#f3ca74] inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-amber-700 border border-yellow-100/70 shadow-sm inline-block"></span><span id="shopGoldText">1 황금알</span></span>
         </div>
         <div class="grid grid-cols-4 gap-1 mb-3">
-          <button id="shopTabStone" type="button" class="btn-brass py-1.5 rounded-xl text-[10.5px] font-black cursor-pointer whitespace-nowrap">바둑돌(20)</button>
-          <button id="shopTabBoard" type="button" class="btn-surface py-1.5 rounded-xl text-[10.5px] font-bold cursor-pointer whitespace-nowrap">바둑판(20)</button>
+          <button id="shopTabStone" type="button" class="btn-brass py-1.5 rounded-xl text-[10.5px] font-black cursor-pointer whitespace-nowrap">바둑돌(29)</button>
+          <button id="shopTabBoard" type="button" class="btn-surface py-1.5 rounded-xl text-[10.5px] font-bold cursor-pointer whitespace-nowrap">바둑판(29)</button>
           <button id="shopTabAl" type="button" class="btn-surface py-1.5 rounded-xl text-[10.5px] font-bold cursor-pointer whitespace-nowrap">알 충전</button>
           <button id="shopTabGold" type="button" class="btn-surface py-1.5 rounded-xl text-[10.5px] font-bold cursor-pointer whitespace-nowrap">황금알</button>
         </div>
@@ -1512,14 +1512,40 @@
 
     <!-- (H) Help 가이드 모달 (간결한 핵심 안내) -->
     <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[82dvh]">
+      <div class="w-full max-w-sm lacquer-card rounded-3xl p-5 border-[#d4a359]/40 flex flex-col max-h-[86dvh]">
         <h3 class="text-base font-black text-[#f5efe6] mb-3 text-center">게임 가이드</h3>
-        <div class="space-y-2.5 text-xs leading-relaxed mb-4">
+        <div class="flex-1 overflow-y-auto pr-1 space-y-2.5 text-xs leading-relaxed mb-3.5">
           <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-1.5">
             <div class="font-black text-[#f3ca74]">조작 방법</div>
             <p class="text-[#d6cec2]"><b class="text-[#f5efe6]">PC:</b> 마우스로 내 돌을 뒤로 당겼다 놓으면 발사되며, 우클릭·ESC 또는 제자리로 되돌려 취소합니다.</p>
             <p class="text-[#d6cec2]"><b class="text-[#7fe0c5]">모바일:</b> 손가락으로 돌을 누른 채 뒤로 당겼다 떼면 발사되며, 돌 중앙으로 되돌려 놓으면 취소됩니다.</p>
           </div>
+
+          <!-- 서든데스 (1 vs 1 랜덤 결전) 설명 영상 -->
+          <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-2 border border-[#f3ca74]/30">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-black text-[#f3ca74]">1 vs 1 랜덤 서든데스 (설명 영상)</div>
+              <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[#ef4444]/20 text-[#fca5a5] border border-[#ef4444]/35">4종 랜덤 발동</span>
+            </div>
+            <p class="text-[11px] text-[#aba092]">서로 불꽃돌이 1개씩만 남으면 아래 4가지 특수 규칙 중 1개가 무작위로 발동됩니다.</p>
+            <div class="grid grid-cols-4 gap-1" id="sdGuideTabs">
+              <button type="button" data-sd-demo="shrink" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer">전장 축소</button>
+              <button type="button" data-sd-demo="giant" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">거인 결투</button>
+              <button type="button" data-sd-demo="bomb_drop" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">폭탄 낙하</button>
+              <button type="button" data-sd-demo="king_stone" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">대왕돌</button>
+            </div>
+            <div class="relative rounded-xl overflow-hidden border border-[#d4a359]/40 bg-[#120d09]">
+              <canvas id="sdGuideCanvas" width="360" height="200" class="w-full aspect-[9/5] block"></canvas>
+              <div class="absolute bottom-1.5 left-2 right-2 flex items-center gap-2">
+                <div class="flex-1 h-1 rounded-full bg-white/15 overflow-hidden">
+                  <div id="sdGuideProgress" class="h-full bg-[#f3ca74] w-0"></div>
+                </div>
+                <button id="sdGuideReplayBtn" type="button" class="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[9.5px] font-bold text-[#fde68a] cursor-pointer">다시 보기</button>
+              </div>
+            </div>
+            <p id="sdGuideDesc" class="text-[11px] text-[#f5efe6] leading-snug"></p>
+          </div>
+
           <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-1">
             <div class="font-black text-[#f3ca74]">PVP 대전 규칙</div>
             <p class="text-[#d6cec2]">상대 돌을 모두 밀어내면 승리하며, 동반 아웃 시 늦게 떨어진 팀이 승리합니다. 3연승 시 황금알 +1개, 중도 퇴장 시 기권패 처리됩니다.</p>
@@ -2298,7 +2324,7 @@
       </div>
 
       <div class="text-center text-[10px] text-[#aba092]/75 pt-1">
-        신 알까기 온라인 v2.7 · 전체이용가
+        신 알까기 온라인 v3.2 · 전체이용가
       </div>
     </div>
   </div>
@@ -2353,26 +2379,39 @@
     const NICK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
     const STONE_SKINS = [
-      { id: 'classic',     name: '클래식',        desc: '전통 유광 흑돌과 백돌 (기본)',          priceAl: 0, priceGold: 0,  previewB: '#18181b', previewW: '#f5f2eb', character: null },
-      { id: 'jade',        name: '비취옥',        desc: '고려 청자빛 비취와 백옥 (색상)',        priceAl: 0, priceGold: 2,  previewB: '#0f766e', previewW: '#ccfbf1', character: null },
-      { id: 'cobalt',      name: '코발트블루',    desc: '깊은 사파이어와 하늘빛 (색상)',          priceAl: 0, priceGold: 2,  previewB: '#1d4ed8', previewW: '#dbeafe', character: null },
-      { id: 'amber',       name: '호박석',        desc: '따뜻한 꿀빛 호박과 상아 (색상)',        priceAl: 0, priceGold: 2,  previewB: '#b45309', previewW: '#fef3c7', character: null },
-      { id: 'ruby',        name: '루비레드',      desc: '선명한 루비와 로즈빛 (색상)',            priceAl: 0, priceGold: 3,  previewB: '#be123c', previewW: '#ffe4e6', character: null },
-      { id: 'amethyst',    name: '자수정',        desc: '신비로운 보라빛 자수정과 라일락',       priceAl: 0, priceGold: 3,  previewB: '#6d28d9', previewW: '#ede9fe', character: null },
-      { id: 'obsidian',    name: '흑요석 & 진주', desc: '영롱한 진주 광택 링 에디션',            priceAl: 0, priceGold: 4,  previewB: '#09090b', previewW: '#fdf4ff', character: null, ring: true },
-      { id: 'emerald',     name: '에메랄드 크라운', desc: '황금 테두리가 감싸는 보석돌',         priceAl: 0, priceGold: 5,  previewB: '#065f46', previewW: '#ecfdf5', character: null, ring: true },
-      { id: 'sakura',      name: '벚꽃 에디션',   desc: '봄밤의 흑단과 흩날리는 벚꽃 문양',      priceAl: 0, priceGold: 6,  previewB: '#3b0764', previewW: '#fbcfe8', character: 'sakura' },
-      { id: 'cyber',       name: '사이버 네온',   desc: '미래형 네온 시안 & 마젠타 코어',        priceAl: 0, priceGold: 7,  previewB: '#0f172a', previewW: '#1e1b4b', character: 'cyber' },
-      { id: 'tiger',       name: '호랑이',        desc: '늠름한 흑호 & 백호 캐릭터',              priceAl: 0, priceGold: 9,  previewB: '#292524', previewW: '#f8fafc', character: 'tiger' },
-      { id: 'cat',         name: '고양이',        desc: '귀여운 까만냥 & 하얀냥 캐릭터',          priceAl: 0, priceGold: 10, previewB: '#1e1b4b', previewW: '#fff1f2', character: 'cat' },
-      { id: 'panda',       name: '판다',          desc: '먹물 판다 & 대나무 판다 캐릭터',         priceAl: 0, priceGold: 11, previewB: '#18181b', previewW: '#ffffff', character: 'panda' },
-      { id: 'fox',         name: '구미호',        desc: '도도한 흑여우 & 백여우 캐릭터',          priceAl: 0, priceGold: 13, previewB: '#451a03', previewW: '#fff7ed', character: 'fox' },
-      { id: 'rabbit',      name: '달토끼',        desc: '몽환적인 보름달 옥토끼 캐릭터',          priceAl: 0, priceGold: 15, previewB: '#312e81', previewW: '#fef9c3', character: 'rabbit' },
-      { id: 'bear',        name: '반달곰',        desc: '듬직한 반달곰 & 북극곰 캐릭터',          priceAl: 0, priceGold: 17, previewB: '#27272a', previewW: '#f1f5f9', character: 'bear' },
-      { id: 'owl',         name: '지혜의 부엉이', desc: '황금 눈동자 밤부엉이 & 설부엉이',        priceAl: 0, priceGold: 19, previewB: '#1e293b', previewW: '#f8fafc', character: 'owl' },
-      { id: 'galaxy',      name: '은하수 성운',   desc: '반짝이는 별빛이 담긴 우주 오라',        priceAl: 0, priceGold: 22, previewB: '#090d29', previewW: '#3b0764', character: 'galaxy' },
-      { id: 'phoenix',     name: '주작의 불꽃',   desc: '타오르는 홍염과 백염의 봉황 문양',      priceAl: 0, priceGold: 26, previewB: '#450a0a', previewW: '#fef2f2', character: 'phoenix' },
-      { id: 'gold_dragon', name: '황금용왕',      desc: '최고위 전설의 흑룡 & 순금 용왕',        priceAl: 0, priceGold: 30, previewB: '#1c1917', previewW: '#facc15', character: 'dragon' }
+      { id: 'classic',     name: '클래식',          desc: '전통 유광 흑돌과 백돌 (기본)',          priceAl: 0, priceGold: 0,  previewB: '#18181b', previewW: '#f5f2eb', character: null },
+      { id: 'jade',        name: '비취옥',          desc: '고려 청자빛 비취와 백옥 (색상)',        priceAl: 0, priceGold: 2,  previewB: '#0f766e', previewW: '#ccfbf1', character: null },
+      { id: 'cobalt',      name: '코발트블루',      desc: '깊은 사파이어와 하늘빛 (색상)',          priceAl: 0, priceGold: 2,  previewB: '#1d4ed8', previewW: '#dbeafe', character: null },
+      { id: 'amber',       name: '호박석',          desc: '따뜻한 꿀빛 호박과 상아 (색상)',        priceAl: 0, priceGold: 2,  previewB: '#b45309', previewW: '#fef3c7', character: null },
+      { id: 'ruby',        name: '루비레드',        desc: '선명한 루비와 로즈빛 (색상)',            priceAl: 0, priceGold: 3,  previewB: '#be123c', previewW: '#ffe4e6', character: null },
+      { id: 'amethyst',    name: '자수정',          desc: '신비로운 보라빛 자수정과 라일락',       priceAl: 0, priceGold: 3,  previewB: '#6d28d9', previewW: '#ede9fe', character: null },
+      { id: 'obsidian',    name: '흑요석 & 진주',   desc: '영롱한 진주 광택 링 에디션',            priceAl: 0, priceGold: 4,  previewB: '#09090b', previewW: '#fdf4ff', character: null, ring: true },
+      { id: 'emerald',     name: '에메랄드 크라운', desc: '황금 테두리가 감싸는 보석돌',           priceAl: 0, priceGold: 5,  previewB: '#065f46', previewW: '#ecfdf5', character: null, ring: true },
+      { id: 'sakura',      name: '벚꽃 에디션',     desc: '봄밤의 흑단과 흩날리는 벚꽃 문양',      priceAl: 0, priceGold: 6,  previewB: '#3b0764', previewW: '#fbcfe8', character: 'sakura' },
+      { id: 'cyber',       name: '사이버 네온',     desc: '미래형 네온 시안 & 마젠타 코어',        priceAl: 0, priceGold: 7,  previewB: '#0f172a', previewW: '#1e1b4b', character: 'cyber' },
+
+      // 12간지 컬렉션 — 쥐·소·호랑이·토끼·용·뱀·말·양·원숭이·닭·개·돼지 순서
+      { id: 'rat',         name: '기민한 은빛 생쥐', desc: '재빠른 흑쥐 & 은쥐 · 찍찍 타격음',       priceAl: 0, priceGold: 8,  previewB: '#334155', previewW: '#f1f5f9', character: 'rat' },
+      { id: 'ox',          name: '강철의 황소',      desc: '묵직한 흑우 & 황금 코뚜레 · 황소 울음',  priceAl: 0, priceGold: 10, previewB: '#3b2416', previewW: '#fef3c7', character: 'ox' },
+      { id: 'tiger',       name: '백두의 호랑이',    desc: '늠름한 흑호 & 백호 · 맹수 포효음',       priceAl: 0, priceGold: 12, previewB: '#292524', previewW: '#f8fafc', character: 'tiger' },
+      { id: 'rabbit',      name: '보름달 옥토끼',    desc: '몽환적인 달빛 토끼 · 경쾌한 뜀박질음',   priceAl: 0, priceGold: 14, previewB: '#312e81', previewW: '#fef9c3', character: 'rabbit' },
+      { id: 'gold_dragon', name: '천상의 황금용',    desc: '최고위 전설의 흑룡 & 순금 용왕',         priceAl: 0, priceGold: 30, previewB: '#1c1917', previewW: '#facc15', character: 'dragon' },
+      { id: 'snake',       name: '비취빛 청사',      desc: '영롱한 비취 뱀 & 백사 · 쉬익 마찰음',    priceAl: 0, priceGold: 15, previewB: '#064e3b', previewW: '#ecfdf5', character: 'snake' },
+      { id: 'horse',       name: '질풍의 적토마',    desc: '질주하는 흑마 & 백마 · 말 울음과 발굽음',priceAl: 0, priceGold: 16, previewB: '#451a03', previewW: '#fff7ed', character: 'horse' },
+      { id: 'sheep',       name: '구름의 순백양',    desc: '나선 뿔 흑양 & 순백양 · 양 울음소리',    priceAl: 0, priceGold: 13, previewB: '#3f3f46', previewW: '#fffbeb', character: 'sheep' },
+      { id: 'monkey',      name: '지혜의 원숭이',    desc: '금빛 긴고아 손오공 · 바나나 투척 & 우끼끼',   priceAl: 0, priceGold: 17, previewB: '#431407', previewW: '#fef3c7', character: 'monkey' },
+      { id: 'rooster',     name: '새벽의 붉은 닭',   desc: '붉은 벼슬 봉계 · 달걀 투척 & 꼬끼오',      priceAl: 0, priceGold: 15, previewB: '#450a0a', previewW: '#fffbeb', character: 'rooster' },
+      { id: 'dog',         name: '충직한 진돗개',    desc: '늠름한 흑구 & 백구 · 씩씩한 멍멍 짖음',  priceAl: 0, priceGold: 14, previewB: '#292524', previewW: '#fefce8', character: 'dog' },
+      { id: 'pig',         name: '황금빛 복돼지',    desc: '복을 부르는 흑돈 & 황금돈 · 꿀꿀 울음',  priceAl: 0, priceGold: 12, previewB: '#3f2a2a', previewW: '#ffe4e6', character: 'pig' },
+
+      // 인기 동물 & 신수·우주 컬렉션
+      { id: 'cat',         name: '고양이',          desc: '귀여운 까만냥 & 하얀냥 캐릭터',          priceAl: 0, priceGold: 10, previewB: '#1e1b4b', previewW: '#fff1f2', character: 'cat' },
+      { id: 'panda',       name: '판다',            desc: '먹물 판다 & 대나무 판다 캐릭터',         priceAl: 0, priceGold: 11, previewB: '#18181b', previewW: '#ffffff', character: 'panda' },
+      { id: 'fox',         name: '구미호',          desc: '도도한 흑여우 & 백여우 캐릭터',          priceAl: 0, priceGold: 13, previewB: '#451a03', previewW: '#fff7ed', character: 'fox' },
+      { id: 'bear',        name: '반달곰',          desc: '듬직한 반달곰 & 북극곰 캐릭터',          priceAl: 0, priceGold: 17, previewB: '#27272a', previewW: '#f1f5f9', character: 'bear' },
+      { id: 'owl',         name: '지혜의 부엉이',   desc: '황금 눈동자 밤부엉이 & 설부엉이',        priceAl: 0, priceGold: 19, previewB: '#1e293b', previewW: '#f8fafc', character: 'owl' },
+      { id: 'galaxy',      name: '은하수 성운',     desc: '반짝이는 별빛이 담긴 우주 오라',        priceAl: 0, priceGold: 22, previewB: '#090d29', previewW: '#3b0764', character: 'galaxy' },
+      { id: 'phoenix',     name: '주작의 불꽃',     desc: '타오르는 홍염과 백염의 봉황 문양',      priceAl: 0, priceGold: 26, previewB: '#450a0a', previewW: '#fef2f2', character: 'phoenix' }
     ];
 
     const BOARD_SKINS = [
@@ -2395,6 +2434,15 @@
       { id: 'starlight',       name: '은하수 성좌판',  desc: '반짝이는 별빛과 성운이 수놓인 판',      priceAl: 0, priceGold: 22, c1: '#0f172a', c2: '#020617', grid: 'rgba(196,181,253,0.50)', pattern: 'starlight' },
       { id: 'crimson_royal',   name: '황실 적금판',    desc: '진홍빛 비단 질감과 황금 테두리',        priceAl: 0, priceGold: 25, c1: '#881337', c2: '#4c0519', grid: 'rgba(253,224,71,0.62)',  pattern: 'royal' },
       { id: 'celestial_jade',  name: '천상의 백옥판',  desc: '눈부신 순백 옥판과 황금실 격자',        priceAl: 0, priceGold: 28, c1: '#f8fafc', c2: '#cbd5e1', grid: 'rgba(180,120,25,0.68)',  pattern: 'marble' },
+      { id: 'ink_wash',        name: '수묵 산수판',    desc: '한지 위 은은한 먹빛 산수화와 붉은 낙관', priceAl: 0, priceGold: 6,  c1: '#ece6da', c2: '#cfc5b4', grid: 'rgba(30,27,24,0.62)',    pattern: 'ink_wash' },
+      { id: 'autumn_maple',    name: '단풍 고목판',    desc: '가을빛 적갈 원목 위 흩날리는 단풍잎',   priceAl: 0, priceGold: 9,  c1: '#9a3412', c2: '#431407', grid: 'rgba(254,215,170,0.52)', pattern: 'autumn' },
+      { id: 'snow_frost',      name: '설원 빙정판',    desc: '차가운 빙하빛 판 위 6각 눈결정 문양',   priceAl: 0, priceGold: 12, c1: '#dbeafe', c2: '#93c5fd', grid: 'rgba(30,58,138,0.56)',   pattern: 'frost' },
+      { id: 'volcano_magma',   name: '화산 용암판',    desc: '현무암 틈새로 흐르는 붉은 용암 균열',   priceAl: 0, priceGold: 14, c1: '#27272a', c2: '#09090b', grid: 'rgba(251,146,60,0.58)',  pattern: 'magma' },
+      { id: 'emerald_forest',  name: '신비의 비취숲',  desc: '깊은 숲속 이끼빛과 반짝이는 반딧불이',  priceAl: 0, priceGold: 16, c1: '#14532d', c2: '#052e16', grid: 'rgba(134,239,172,0.52)', pattern: 'forest' },
+      { id: 'desert_dunes',    name: '황금 사막판',    desc: '사암빛 모래 능선과 태양 나침반 문양',   priceAl: 0, priceGold: 18, c1: '#d97706', c2: '#92400e', grid: 'rgba(254,243,199,0.58)', pattern: 'dunes' },
+      { id: 'lotus_pond',      name: '연꽃 연못판',    desc: '청록빛 물결 파문과 네 모서리 연꽃잎',   priceAl: 0, priceGold: 20, c1: '#115e59', c2: '#042f2e', grid: 'rgba(249,168,212,0.52)', pattern: 'lotus' },
+      { id: 'cyber_gold',      name: '누아르 블랙골드',desc: '무광 카본 블랙 위 아르데코 순금 라인',  priceAl: 0, priceGold: 24, c1: '#18181b', c2: '#09090b', grid: 'rgba(250,204,21,0.62)',  pattern: 'artdeco' },
+      { id: 'dragon_palace',   name: '용궁 산호옥판',  desc: '청옥빛 용궁의 청해파 물결과 진주 화점', priceAl: 0, priceGold: 27, c1: '#0369a1', c2: '#0c4a6e', grid: 'rgba(224,242,254,0.56)', pattern: 'palace' },
       { id: 'imperial_gold',   name: '순금 황제판',    desc: '24K 순금 브러시드 메탈 & 다이아 화점',  priceAl: 0, priceGold: 30, c1: '#fde047', c2: '#a16207', grid: 'rgba(69,26,3,0.78)',     pattern: 'royal' }
     ];
 
@@ -2646,6 +2694,7 @@
       el.classList.add('hidden');
       el.classList.remove('flex');
       if (el.id === 'skinPreviewModal' && typeof stopSkinPreview === 'function') stopSkinPreview();
+      if (el.id === 'guideModal' && typeof stopSdGuideDemo === 'function') stopSdGuideDemo();
     }
     function closeAllModals() {
       [
@@ -3016,6 +3065,199 @@
             fOsc.start(now); fOsc.stop(now + 0.30);
             fxOsc('triangle', 2093, 2088, 0.20, 0.22, 0.025);
             fxOsc('sine', 2793, 2786, 0.22, 0.18, 0.06);
+          } else if (skinId === 'rat') {
+            // 기민한 은빛 생쥐: 날렵한 고음 2연음 "찍! 찍!" (포르만트 글라이드)
+            [0, 0.085].forEach((dly, idx) => {
+              const o = ac.createOscillator(), g = ac.createGain();
+              o.type = 'sine';
+              const base = (idx === 0 ? 2150 : 2380) * pitchJitter;
+              o.frequency.setValueAtTime(base, now + dly);
+              o.frequency.exponentialRampToValueAtTime(base * 1.52, now + dly + 0.032);
+              o.frequency.exponentialRampToValueAtTime(base * 1.12, now + dly + 0.068);
+              g.gain.setValueAtTime(0.0001, now + dly);
+              g.gain.linearRampToValueAtTime(0.32 * (0.65 + vol * 0.35), now + dly + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + dly + 0.072);
+              o.connect(g); g.connect(this.output);
+              o.start(now + dly); o.stop(now + dly + 0.08);
+            });
+          } else if (skinId === 'ox') {
+            // 강철의 황소: 발구르기 + 굵은 성대 울림 "음머어—!"
+            fxOsc('sine', 130, 42, 0.26, 0.50);
+            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(108 * pitchJitter, now + 0.01);
+            o.frequency.linearRampToValueAtTime(144 * pitchJitter, now + 0.14);
+            o.frequency.exponentialRampToValueAtTime(92 * pitchJitter, now + 0.42);
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(340, now + 0.01);
+            flt.frequency.linearRampToValueAtTime(520, now + 0.16);
+            flt.frequency.linearRampToValueAtTime(280, now + 0.42);
+            flt.Q.setValueAtTime(2.6, now);
+            g.gain.setValueAtTime(0.0001, now + 0.01);
+            g.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.44);
+            o.connect(flt); flt.connect(g); g.connect(this.output);
+            o.start(now + 0.01); o.stop(now + 0.46);
+          } else if (skinId === 'snake') {
+            // 비취빛 청사: 날카로운 뱀의 "스으으—!" 쉬익 마찰음 + 방울 떨림
+            if (this.noiseBuffer) {
+              const src = ac.createBufferSource(); src.buffer = this.noiseBuffer; src.loop = true;
+              const bp = ac.createBiquadFilter(), g = ac.createGain();
+              const lfo = ac.createOscillator(), lfoG = ac.createGain();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(4600, now);
+              bp.frequency.linearRampToValueAtTime(6600, now + 0.12);
+              bp.frequency.exponentialRampToValueAtTime(3400, now + 0.34);
+              bp.Q.setValueAtTime(2.8, now);
+              lfo.type = 'sine'; lfo.frequency.setValueAtTime(34, now);
+              lfoG.gain.setValueAtTime(0.09, now);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.42 * (0.65 + vol * 0.35), now + 0.025);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+              lfo.connect(lfoG); lfoG.connect(g.gain);
+              src.connect(bp); bp.connect(g); g.connect(this.output);
+              src.start(now); lfo.start(now); src.stop(now + 0.36); lfo.stop(now + 0.36);
+            }
+          } else if (skinId === 'horse') {
+            // 질풍의 적토마: 말발굽 "따그닥!" + 힘찬 말 울음 "히이잉—!" (비브라토 하강)
+            fxOsc('triangle', 640, 260, 0.055, 0.34, 0);
+            fxOsc('triangle', 780, 310, 0.055, 0.32, 0.055);
+            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+            const vib = ac.createOscillator(), vibG = ac.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(1080 * pitchJitter, now + 0.06);
+            o.frequency.linearRampToValueAtTime(920 * pitchJitter, now + 0.18);
+            o.frequency.exponentialRampToValueAtTime(480 * pitchJitter, now + 0.40);
+            vib.type = 'sine'; vib.frequency.setValueAtTime(17, now + 0.06);
+            vibG.gain.setValueAtTime(52, now + 0.06);
+            vib.connect(vibG); vibG.connect(o.frequency);
+            flt.type = 'bandpass'; flt.frequency.setValueAtTime(1250, now + 0.06); flt.Q.setValueAtTime(2.4, now);
+            g.gain.setValueAtTime(0.0001, now + 0.06);
+            g.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.09);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+            o.connect(flt); flt.connect(g); g.connect(this.output);
+            o.start(now + 0.06); vib.start(now + 0.06); o.stop(now + 0.43); vib.stop(now + 0.43);
+          } else if (skinId === 'sheep') {
+            // 구름의 순백양: 떨리는 성대 포르만트 "메에에—!" (18Hz 트레몰로)
+            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+            const trm = ac.createOscillator(), trmG = ac.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(340 * pitchJitter, now);
+            o.frequency.linearRampToValueAtTime(370 * pitchJitter, now + 0.10);
+            o.frequency.exponentialRampToValueAtTime(295 * pitchJitter, now + 0.36);
+            flt.type = 'bandpass'; flt.frequency.setValueAtTime(920, now); flt.Q.setValueAtTime(3.2, now);
+            trm.type = 'sine'; trm.frequency.setValueAtTime(19, now);
+            trmG.gain.setValueAtTime(0.14, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.36 * (0.65 + vol * 0.35), now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.37);
+            trm.connect(trmG); trmG.connect(g.gain);
+            o.connect(flt); flt.connect(g); g.connect(this.output);
+            o.start(now); trm.start(now); o.stop(now + 0.38); trm.stop(now + 0.38);
+          } else if (skinId === 'monkey') {
+            // 지혜의 원숭이: 이중 포르만트 성대 발성 "우-끼-끼!" (낮은 '우' + 경쾌한 '끼! 끼!')
+            const syllables = [
+              { dly: 0,     fStart: 360, fPeak: 540,  fEnd: 410, dur: 0.075, form1: 520, form2: 1050, amp: 0.34 },
+              { dly: 0.082, fStart: 590, fPeak: 1260, fEnd: 790, dur: 0.085, form1: 920, form2: 2150, amp: 0.38 },
+              { dly: 0.172, fStart: 640, fPeak: 1420, fEnd: 860, dur: 0.105, form1: 980, form2: 2300, amp: 0.40 }
+            ];
+            syllables.forEach(s => {
+              const t0 = now + s.dly;
+              const o = ac.createOscillator(), vib = ac.createOscillator(), vibG = ac.createGain();
+              const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
+              const g1 = ac.createGain(), g2 = ac.createGain();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(s.fStart * pitchJitter, t0);
+              o.frequency.exponentialRampToValueAtTime(s.fPeak * pitchJitter, t0 + s.dur * 0.55);
+              o.frequency.exponentialRampToValueAtTime(s.fEnd * pitchJitter, t0 + s.dur);
+              vib.type = 'sine'; vib.frequency.setValueAtTime(24, t0);
+              vibG.gain.setValueAtTime(18, t0);
+              vib.connect(vibG); vibG.connect(o.frequency);
+              f1.type = 'bandpass'; f1.frequency.setValueAtTime(s.form1, t0); f1.Q.setValueAtTime(3.4, t0);
+              f2.type = 'bandpass'; f2.frequency.setValueAtTime(s.form2, t0); f2.Q.setValueAtTime(4.2, t0);
+              const pk = s.amp * (0.65 + vol * 0.35);
+              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.01); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
+              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.65, t0 + 0.01); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
+              o.connect(f1); f1.connect(g1); g1.connect(this.output);
+              o.connect(f2); f2.connect(g2); g2.connect(this.output);
+              o.start(t0); vib.start(t0); o.stop(t0 + s.dur + 0.015); vib.stop(t0 + s.dur + 0.015);
+              fxNoise('bandpass', s.form2, s.form1, 2.5, s.dur * 0.6, 0.14, s.dly);
+            });
+          } else if (skinId === 'rooster') {
+            // 새벽의 붉은 닭: 4음절 "꼬-끼-오-오—!" 새벽 울음
+            [[0, 680, 760, 0.055], [0.06, 1180, 1260, 0.06], [0.125, 1440, 1320, 0.065], [0.195, 1380, 920, 0.20]].forEach(([dly, f1, f2, dur]) => {
+              const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(f1 * pitchJitter, now + dly);
+              o.frequency.exponentialRampToValueAtTime(f2 * pitchJitter, now + dly + dur);
+              flt.type = 'bandpass'; flt.frequency.setValueAtTime(1550, now + dly); flt.Q.setValueAtTime(2.6, now);
+              g.gain.setValueAtTime(0.0001, now + dly);
+              g.gain.linearRampToValueAtTime(0.32 * (0.65 + vol * 0.35), now + dly + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + dly + dur);
+              o.connect(flt); flt.connect(g); g.connect(this.output);
+              o.start(now + dly); o.stop(now + dly + dur + 0.015);
+            });
+          } else if (skinId === 'dog') {
+            // 충직한 진돗개: 흉부 울림 + 이중 성대 포르만트 + 거친 호흡 어택 "멍! 멍!"
+            [0, 0.145].forEach((dly, idx) => {
+              const t0 = now + dly;
+              const dur = idx === 0 ? 0.115 : 0.135;
+              const fBase = (idx === 0 ? 255 : 290) * pitchJitter;
+              // 1) 흉부 펀치 저음
+              fxOsc('sine', fBase * 0.58, fBase * 0.30, dur * 0.85, 0.34, dly);
+              // 2) 거친 성대 기본파 + 이중 구강 포르만트(F1/F2 하강)
+              const o = ac.createOscillator(), rasp = ac.createOscillator(), raspG = ac.createGain();
+              const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
+              const g1 = ac.createGain(), g2 = ac.createGain();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(fBase * 0.85, t0);
+              o.frequency.exponentialRampToValueAtTime(fBase * 1.32, t0 + 0.022);
+              o.frequency.exponentialRampToValueAtTime(fBase * 0.56, t0 + dur);
+              rasp.type = 'sine'; rasp.frequency.setValueAtTime(58, t0);
+              raspG.gain.setValueAtTime(22, t0);
+              rasp.connect(raspG); raspG.connect(o.frequency);
+              f1.type = 'bandpass'; f1.frequency.setValueAtTime(620, t0); f1.frequency.exponentialRampToValueAtTime(340, t0 + dur); f1.Q.setValueAtTime(2.6, t0);
+              f2.type = 'bandpass'; f2.frequency.setValueAtTime(1480, t0); f2.frequency.exponentialRampToValueAtTime(780, t0 + dur); f2.Q.setValueAtTime(3.2, t0);
+              const pk = 0.44 * (0.65 + vol * 0.35);
+              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.01); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.55, t0 + 0.012); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 0.9);
+              o.connect(f1); f1.connect(g1); g1.connect(this.output);
+              o.connect(f2); f2.connect(g2); g2.connect(this.output);
+              o.start(t0); rasp.start(t0); o.stop(t0 + dur + 0.015); rasp.stop(t0 + dur + 0.015);
+              // 3) 짖을 때 터지는 숨소리 파열음
+              fxNoise('bandpass', 1650, 520, 1.6, 0.065, 0.28, dly);
+            });
+          } else if (skinId === 'pig') {
+            // 황금빛 복돼지: 비강 공명 + 코 떨림 그르렁 + 공기 킁킁 "꿀! 꿀!"
+            [0, 0.135].forEach((dly, idx) => {
+              const t0 = now + dly;
+              const dur = idx === 0 ? 0.11 : 0.13;
+              const base = (idx === 0 ? 132 : 154) * pitchJitter;
+              const o = ac.createOscillator(), flt1 = ac.createBiquadFilter(), flt2 = ac.createBiquadFilter();
+              const g1 = ac.createGain(), g2 = ac.createGain();
+              const fm = ac.createOscillator(), fmG = ac.createGain();
+              const am = ac.createOscillator(), amG = ac.createGain();
+              o.type = 'sawtooth';
+              o.frequency.setValueAtTime(base, t0);
+              o.frequency.exponentialRampToValueAtTime(base * 1.62, t0 + dur * 0.48);
+              o.frequency.exponentialRampToValueAtTime(base * 0.82, t0 + dur);
+              fm.type = 'sine'; fm.frequency.setValueAtTime(38, t0); fmG.gain.setValueAtTime(26, t0);
+              fm.connect(fmG); fmG.connect(o.frequency);
+              // 비강 이중 포르만트 (코로 울리는 좁은 공명)
+              flt1.type = 'bandpass'; flt1.frequency.setValueAtTime(380, t0); flt1.frequency.linearRampToValueAtTime(520, t0 + dur * 0.5); flt1.Q.setValueAtTime(3.6, t0);
+              flt2.type = 'bandpass'; flt2.frequency.setValueAtTime(980, t0); flt2.frequency.linearRampToValueAtTime(1280, t0 + dur * 0.5); flt2.Q.setValueAtTime(4.2, t0);
+              const pk = 0.42 * (0.65 + vol * 0.35);
+              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.015); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.55, t0 + 0.015); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+              am.type = 'sine'; am.frequency.setValueAtTime(36, t0); amG.gain.setValueAtTime(0.11, t0);
+              am.connect(amG); amG.connect(g1.gain);
+              o.connect(flt1); flt1.connect(g1); g1.connect(this.output);
+              o.connect(flt2); flt2.connect(g2); g2.connect(this.output);
+              o.start(t0); fm.start(t0); am.start(t0);
+              o.stop(t0 + dur + 0.015); fm.stop(t0 + dur + 0.015); am.stop(t0 + dur + 0.015);
+              // 코로 들이마시는 킁킁 노이즈
+              fxNoise('bandpass', 920, 1480, 2.8, dur * 0.8, 0.24, dly);
+            });
           } else if (skinId === 'rabbit') {
             // 달토끼: 통통 튀는 달빛 탄성 보잉 + 옥토끼 은방울
             fxOsc('sine', 420, 1580, 0.19, 0.42);
@@ -3723,6 +3965,60 @@
             chords:[[349.23, 440.00, 523.25], [392.00, 493.88, 587.33], [293.66, 349.23, 440.00], [349.23, 440.00, 523.25]],
             interval: 340, wave: 'sine', padWave: 'sine', gain: 0.032, pluck: true, perc: 'gong', harmony: 'third'
           },
+          ink_wash: {
+            notes: [293.66, 329.63, 440.00, 392.00, 329.63, 293.66, 220.00, 293.66, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00, 329.63, 293.66],
+            bass:  [146.83, 110.00, 98.00, 146.83],
+            chords:[[293.66, 440.00], [220.00, 329.63], [196.00, 293.66], [293.66, 440.00]],
+            interval: 340, wave: 'triangle', padWave: 'sine', gain: 0.036, pluck: true, perc: 'wood', harmony: 'fifth'
+          },
+          autumn_maple: {
+            notes: [329.63, 392.00, 440.00, 523.25, 493.88, 440.00, 392.00, 329.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 261.63],
+            bass:  [110.00, 130.81, 146.83, 110.00],
+            chords:[[220.00, 261.63, 329.63], [196.00, 246.94, 293.66], [174.61, 220.00, 261.63], [220.00, 261.63, 329.63]],
+            interval: 315, wave: 'sine', padWave: 'triangle', gain: 0.038, pluck: true, perc: 'janggu', harmony: 'third'
+          },
+          snow_frost: {
+            notes: [659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 523.25, 659.25, 783.99, 880.00, 1046.50, 1318.51, 1046.50, 880.00, 783.99, 659.25],
+            bass:  [130.81, 146.83, 164.81, 130.81],
+            chords:[[261.63, 329.63, 392.00], [293.66, 349.23, 440.00], [246.94, 293.66, 392.00], [261.63, 329.63, 392.00]],
+            interval: 330, wave: 'sine', padWave: 'sine', gain: 0.032, pluck: true, perc: 'none', harmony: 'octave'
+          },
+          volcano_magma: {
+            notes: [196.00, 233.08, 261.63, 293.66, 261.63, 233.08, 196.00, 174.61, 196.00, 261.63, 293.66, 349.23, 293.66, 261.63, 233.08, 196.00],
+            bass:  [98.00, 87.31, 116.54, 98.00],
+            chords:[[196.00, 233.08, 293.66], [174.61, 220.00, 261.63], [233.08, 293.66, 349.23], [196.00, 233.08, 293.66]],
+            interval: 255, wave: 'sawtooth', padWave: 'triangle', gain: 0.025, pluck: true, perc: 'taiko', harmony: 'fifth'
+          },
+          emerald_forest: {
+            notes: [392.00, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66],
+            bass:  [130.81, 110.00, 98.00, 130.81],
+            chords:[[261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [196.00, 246.94, 293.66], [261.63, 329.63, 392.00]],
+            interval: 325, wave: 'triangle', padWave: 'sine', gain: 0.036, pluck: true, perc: 'wood', harmony: 'third'
+          },
+          desert_dunes: {
+            notes: [293.66, 311.13, 369.99, 440.00, 466.16, 440.00, 369.99, 311.13, 293.66, 369.99, 440.00, 554.37, 466.16, 440.00, 369.99, 293.66],
+            bass:  [146.83, 116.54, 146.83, 110.00],
+            chords:[[293.66, 369.99, 440.00], [233.08, 293.66, 349.23], [293.66, 369.99, 440.00], [220.00, 277.18, 329.63]],
+            interval: 280, wave: 'triangle', padWave: 'triangle', gain: 0.036, pluck: true, perc: 'janggu', harmony: 'fifth'
+          },
+          lotus_pond: {
+            notes: [329.63, 392.00, 493.88, 587.33, 659.25, 587.33, 493.88, 392.00, 329.63, 440.00, 493.88, 659.25, 587.33, 493.88, 392.00, 329.63],
+            bass:  [164.81, 146.83, 130.81, 164.81],
+            chords:[[329.63, 392.00, 493.88], [293.66, 369.99, 440.00], [261.63, 329.63, 392.00], [329.63, 392.00, 493.88]],
+            interval: 345, wave: 'sine', padWave: 'sine', gain: 0.036, pluck: true, perc: 'wave', harmony: 'fifth'
+          },
+          cyber_gold: {
+            notes: [261.63, 311.13, 392.00, 466.16, 523.25, 466.16, 392.00, 311.13, 293.66, 349.23, 440.00, 523.25, 466.16, 392.00, 349.23, 311.13],
+            bass:  [130.81, 116.54, 146.83, 130.81],
+            chords:[[261.63, 311.13, 392.00, 466.16], [233.08, 293.66, 349.23, 440.00], [293.66, 349.23, 440.00, 523.25], [261.63, 311.13, 392.00, 466.16]],
+            interval: 270, wave: 'triangle', padWave: 'sine', gain: 0.036, pluck: true, perc: 'lofi', harmony: 'third'
+          },
+          dragon_palace: {
+            notes: [293.66, 392.00, 440.00, 587.33, 659.25, 587.33, 440.00, 392.00, 440.00, 587.33, 659.25, 783.99, 659.25, 587.33, 440.00, 392.00],
+            bass:  [146.83, 98.00, 110.00, 146.83],
+            chords:[[293.66, 392.00, 440.00], [196.00, 293.66, 392.00], [220.00, 329.63, 440.00], [293.66, 392.00, 440.00]],
+            interval: 285, wave: 'triangle', padWave: 'sine', gain: 0.038, pluck: true, perc: 'gong', harmony: 'fifth'
+          },
           imperial_gold: {
             notes: [261.63, 392.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00, 523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 523.25],
             bass:  [130.81, 98.00, 110.00, 130.81],
@@ -4163,6 +4459,7 @@
       awakenedBlack: false,
       awakenedWhite: false,
       suddenDeathLevel: 0,
+      suddenDeathType: null,
 
       onlineCount: 1,
       publicRooms: [],
@@ -5484,7 +5781,7 @@
               tCtx.beginPath(); tCtx.arc(cx, cy, r - 1, 0, Math.PI * 2);
               tCtx.strokeStyle = rim; tCtx.lineWidth = 1.4; tCtx.stroke();
             }
-            if (['cat','tiger','panda','fox','rabbit','bear','owl','sakura','cyber','galaxy','phoenix','gold_dragon'].includes(sId)) {
+            if (['rat','ox','tiger','rabbit','gold_dragon','snake','horse','sheep','monkey','rooster','dog','pig','cat','panda','fox','bear','owl','sakura','cyber','galaxy','phoenix'].includes(sId)) {
               const savedCtx = ctx;
               ctx = tCtx;
               try { drawStoneCharacter(cx, cy, r, tm, sId); } finally { ctx = savedCtx; }
@@ -5552,7 +5849,7 @@
       descEl.textContent = item.desc;
 
       if (isStone) {
-        const hasFx = ['phoenix','sakura','cyber','tiger','cat','panda','fox','rabbit','bear','owl','galaxy','gold_dragon'].includes(skinId);
+        const hasFx = ['rat','ox','tiger','rabbit','gold_dragon','snake','horse','sheep','monkey','rooster','dog','pig','phoenix','sakura','cyber','cat','panda','fox','bear','owl','galaxy'].includes(skinId);
         featureListEl.innerHTML = `
           <div>• <b class="text-[#f3ca74]">고유 타격음:</b> '${item.name}' 스킨 전용 충돌 효과음 재생</div>
           <div>• <b class="text-[#7fe0c5]">인게임 연출:</b> ${hasFx ? '고유 파티클·이모지 폭발 이펙트 + 캐릭터 흑·백돌 디자인' : '고대비 외곽 링 + 고급 광택 재질'}</div>
@@ -5611,6 +5908,15 @@
         phoenix:     { colors: ['#ef4444', '#f97316', '#fde047'], ring: '#fb923c', glyph: '🔥', count: 14 },
         sakura:      { colors: ['#f9a8d4', '#fbcfe8', '#f472b6'], ring: '#f9a8d4', glyph: '🌸', count: 12 },
         cyber:       { colors: ['#22d3ee', '#e879f9', '#38bdf8'], ring: '#22d3ee', glyph: '⚡', count: 14 },
+        rat:         { colors: ['#e2e8f0', '#94a3b8', '#f472b6'], ring: '#cbd5e1', glyph: '✨', count: 11 },
+        ox:          { colors: ['#facc15', '#b45309', '#fef3c7'], ring: '#f59e0b', glyph: '💥', count: 13 },
+        snake:       { colors: ['#34d399', '#10b981', '#fef08a'], ring: '#34d399', glyph: '✨', count: 13 },
+        horse:       { colors: ['#fb923c', '#f97316', '#fef3c7'], ring: '#fb923c', glyph: '💨', count: 14 },
+        sheep:       { colors: ['#fef3c7', '#e2e8f0', '#fbcfe8'], ring: '#fde68a', glyph: '☁️', count: 11 },
+        monkey:      { colors: ['#fde047', '#facc15', '#fb923c'], ring: '#fde047', glyph: '🍌', count: 15 },
+        rooster:     { colors: ['#fffbeb', '#fde68a', '#f59e0b'], ring: '#fde68a', glyph: '🥚', count: 14 },
+        dog:         { colors: ['#fde047', '#f59e0b', '#ffffff'], ring: '#fbbf24', glyph: '🐾', count: 12 },
+        pig:         { colors: ['#fb7185', '#facc15', '#ffe4e6'], ring: '#fb7185', glyph: '✨', count: 12 },
         tiger:       { colors: ['#fb923c', '#fef08a', '#ffffff'], ring: '#f97316', glyph: '💥', count: 12 },
         cat:         { colors: ['#f472b6', '#fbcfe8', '#ffffff'], ring: '#f472b6', glyph: '🐾', count: 10 },
         panda:       { colors: ['#4ade80', '#22c55e', '#ffffff'], ring: '#4ade80', glyph: '🎋', count: 10 },
@@ -5662,7 +5968,7 @@
         pCtx.fillStyle = team === 'black' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.72)';
         pCtx.fill();
 
-        if (['cat','tiger','panda','fox','rabbit','bear','owl','sakura','cyber','galaxy','phoenix','gold_dragon'].includes(sId)) {
+        if (['rat','ox','tiger','rabbit','gold_dragon','snake','horse','sheep','monkey','rooster','dog','pig','cat','panda','fox','bear','owl','sakura','cyber','galaxy','phoenix'].includes(sId)) {
           const savedCtx = ctx;
           ctx = pCtx;
           try { drawStoneCharacter(x, y, r, team, sId); } finally { ctx = savedCtx; }
@@ -5747,7 +6053,8 @@
               st.particles.push({ type: 'spark', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: fx.colors[i % fx.colors.length] });
             }
             if (fx.glyph) {
-              for (let g = 0; g < 3; g++) {
+              const prevGCount = (skinId === 'monkey' || skinId === 'rooster') ? 5 : 3;
+              for (let g = 0; g < prevGCount; g++) {
                 const ang = (Math.random() - 0.5) * 2.2;
                 st.particles.push({ type: 'glyph', x: cx, y: cy, vx: Math.cos(ang) * 3.2, vy: Math.sin(ang) * 2.6 - 1.5, life: 1, glyph: fx.glyph });
               }
@@ -5913,6 +6220,15 @@
         starlight:      ['#0c1224', '#070b18', '#03050c'],
         crimson_royal:  ['#4a0b1e', '#330614', '#1f030b'],
         celestial_jade: ['#475569', '#334155', '#1e293b'],
+        ink_wash:       ['#3a352f', '#2a2621', '#1c1915'],
+        autumn_maple:   ['#4a190a', '#331006', '#1f0803'],
+        snow_frost:     ['#1e3a5f', '#152a45', '#0c1b2e'],
+        volcano_magma:  ['#2b0d0a', '#1c0806', '#0f0403'],
+        emerald_forest: ['#0c2e19', '#082011', '#041209'],
+        desert_dunes:   ['#573310', '#3d2209', '#261404'],
+        lotus_pond:     ['#0a3634', '#062624', '#031716'],
+        cyber_gold:     ['#18181b', '#0f0f12', '#060608'],
+        dragon_palace:  ['#092d47', '#061f33', '#03121f'],
         imperial_gold:  ['#4a280a', '#331a05', '#1e0e02']
       };
       const tp = tablePalettes[skin.id] || ['#8f5226', '#78421b', '#613313'];
@@ -6139,6 +6455,144 @@
         }
         drawBoardCorners(neonAccent, 2.0, 26);
         drawCenterRing(neonAccent, 54);
+      } else if (skin.pattern === 'ink_wash') {
+        bCtx.fillStyle = 'rgba(30, 27, 24, 0.08)';
+        bCtx.beginPath();
+        bCtx.moveTo(BOARD_MIN, BOARD_MAX);
+        bCtx.quadraticCurveTo(BOARD_MIN + 150, BOARD_MAX - 170, mid, BOARD_MAX - 95);
+        bCtx.quadraticCurveTo(BOARD_MAX - 130, BOARD_MAX - 190, BOARD_MAX, BOARD_MAX - 110);
+        bCtx.lineTo(BOARD_MAX, BOARD_MAX); bCtx.closePath(); bCtx.fill();
+        bCtx.fillStyle = 'rgba(30, 27, 24, 0.05)';
+        bCtx.beginPath();
+        bCtx.moveTo(BOARD_MIN, BOARD_MAX);
+        bCtx.quadraticCurveTo(BOARD_MIN + 210, BOARD_MAX - 240, BOARD_MAX - 180, BOARD_MAX - 140);
+        bCtx.lineTo(BOARD_MAX, BOARD_MAX); bCtx.closePath(); bCtx.fill();
+        bCtx.fillStyle = 'rgba(185, 28, 28, 0.45)';
+        bCtx.fillRect(BOARD_MAX - 42, BOARD_MAX - 42, 22, 22);
+        bCtx.strokeStyle = 'rgba(254, 242, 242, 0.65)'; bCtx.lineWidth = 1.2;
+        bCtx.strokeRect(BOARD_MAX - 39, BOARD_MAX - 39, 16, 16);
+        drawBoardCorners('rgba(40, 35, 30, 0.28)', 1.8, 24);
+      } else if (skin.pattern === 'autumn') {
+        for (let i = 0; i < 65; i++) {
+          const y = BOARD_MIN + (i / 65) * BOARD_SIZE;
+          bCtx.strokeStyle = i % 2 === 0 ? 'rgba(254,215,170,0.05)' : 'rgba(20,5,0,0.08)';
+          bCtx.lineWidth = 1.2;
+          bCtx.beginPath(); bCtx.moveTo(BOARD_MIN, y); bCtx.lineTo(BOARD_MAX, y); bCtx.stroke();
+        }
+        [[BOARD_MIN + 46, BOARD_MIN + 46, 0.3], [BOARD_MAX - 46, BOARD_MAX - 46, 3.4], [BOARD_MAX - 52, BOARD_MIN + 56, 1.4], [BOARD_MIN + 56, BOARD_MAX - 52, -1.2]].forEach(([lx, ly, rot]) => {
+          bCtx.save(); bCtx.translate(lx, ly); bCtx.rotate(rot);
+          bCtx.fillStyle = 'rgba(251, 146, 60, 0.24)';
+          for (let k = -2; k <= 2; k++) {
+            bCtx.beginPath(); bCtx.ellipse(Math.sin(k * 0.6) * 10, -Math.cos(k * 0.6) * 10, 4.5, 12, k * 0.55, 0, Math.PI * 2); bCtx.fill();
+          }
+          bCtx.restore();
+        });
+        drawBoardCorners('rgba(254, 215, 170, 0.30)', 1.8, 24);
+        drawCenterRing('rgba(254, 215, 170, 0.22)', 48);
+      } else if (skin.pattern === 'frost') {
+        bCtx.save(); bCtx.translate(mid, mid);
+        bCtx.strokeStyle = 'rgba(255, 255, 255, 0.42)'; bCtx.lineWidth = 1.8;
+        for (let i = 0; i < 6; i++) {
+          bCtx.rotate(Math.PI / 3);
+          bCtx.beginPath(); bCtx.moveTo(0, 0); bCtx.lineTo(0, -68);
+          bCtx.moveTo(0, -34); bCtx.lineTo(-14, -48);
+          bCtx.moveTo(0, -34); bCtx.lineTo(14, -48);
+          bCtx.moveTo(0, -52); bCtx.lineTo(-10, -62);
+          bCtx.moveTo(0, -52); bCtx.lineTo(10, -62);
+          bCtx.stroke();
+        }
+        bCtx.restore();
+        drawBoardCorners('rgba(255, 255, 255, 0.55)', 2.0, 26);
+        drawCenterRing('rgba(30, 58, 138, 0.18)', 54);
+      } else if (skin.pattern === 'magma') {
+        for (let i = 0; i < 12; i++) {
+          bCtx.strokeStyle = i % 2 === 0 ? 'rgba(249, 115, 22, 0.24)' : 'rgba(239, 68, 68, 0.20)';
+          bCtx.lineWidth = 1.6 + (i % 3) * 0.7;
+          bCtx.beginPath();
+          let cx = BOARD_MIN + ((i * 59) % BOARD_SIZE);
+          let cy = BOARD_MIN;
+          bCtx.moveTo(cx, cy);
+          for (let s = 0; s < 10; s++) {
+            cx += Math.sin(i * 2.1 + s * 1.4) * 34;
+            cy += BOARD_SIZE / 10;
+            bCtx.lineTo(cx, cy);
+          }
+          bCtx.stroke();
+        }
+        drawBoardCorners('rgba(251, 146, 60, 0.42)', 2.0, 26);
+        drawCenterRing('rgba(239, 68, 68, 0.30)', 50);
+      } else if (skin.pattern === 'forest') {
+        const glow = bCtx.createRadialGradient(mid, mid, 20, mid, mid, BOARD_SIZE * 0.6);
+        glow.addColorStop(0, 'rgba(74, 222, 128, 0.14)');
+        glow.addColorStop(1, 'rgba(5, 46, 22, 0)');
+        bCtx.fillStyle = glow; bCtx.fillRect(BOARD_MIN, BOARD_MIN, BOARD_SIZE, BOARD_SIZE);
+        for (let i = 0; i < 36; i++) {
+          const fx = BOARD_MIN + ((i * 83) % BOARD_SIZE);
+          const fy = BOARD_MIN + ((i * 127) % BOARD_SIZE);
+          bCtx.fillStyle = i % 3 === 0 ? 'rgba(254, 240, 138, 0.35)' : 'rgba(134, 239, 172, 0.25)';
+          bCtx.beginPath(); bCtx.arc(fx, fy, 2 + (i % 3) * 1.2, 0, Math.PI * 2); bCtx.fill();
+        }
+        drawBoardCorners('rgba(134, 239, 172, 0.34)', 1.8, 24);
+        drawCenterRing('rgba(134, 239, 172, 0.24)', 50);
+      } else if (skin.pattern === 'dunes') {
+        for (let i = 0; i < 14; i++) {
+          bCtx.strokeStyle = 'rgba(254, 243, 199, 0.13)'; bCtx.lineWidth = 2.2;
+          bCtx.beginPath();
+          const y = BOARD_MIN + (i / 13) * BOARD_SIZE;
+          for (let x = BOARD_MIN; x <= BOARD_MAX; x += 20) {
+            const dy = y + Math.sin(x * 0.018 + i * 0.7) * 14;
+            if (x === BOARD_MIN) bCtx.moveTo(x, dy); else bCtx.lineTo(x, dy);
+          }
+          bCtx.stroke();
+        }
+        bCtx.save(); bCtx.translate(mid, mid);
+        bCtx.strokeStyle = 'rgba(254, 243, 199, 0.28)'; bCtx.lineWidth = 1.4;
+        for (let i = 0; i < 8; i++) {
+          bCtx.rotate(Math.PI / 4);
+          bCtx.beginPath(); bCtx.moveTo(0, -24); bCtx.lineTo(0, -64); bCtx.stroke();
+        }
+        bCtx.restore();
+        drawBoardCorners('rgba(254, 243, 199, 0.36)', 1.8, 26);
+        drawCenterRing('rgba(254, 243, 199, 0.28)', 52);
+      } else if (skin.pattern === 'lotus') {
+        bCtx.strokeStyle = 'rgba(153, 246, 228, 0.14)'; bCtx.lineWidth = 1.4;
+        for (let rad = 60; rad <= 260; rad += 50) {
+          bCtx.beginPath(); bCtx.arc(mid, mid, rad, 0, Math.PI * 2); bCtx.stroke();
+        }
+        [[BOARD_MIN + 44, BOARD_MIN + 44], [BOARD_MAX - 44, BOARD_MIN + 44], [BOARD_MIN + 44, BOARD_MAX - 44], [BOARD_MAX - 44, BOARD_MAX - 44]].forEach(([lx, ly]) => {
+          bCtx.fillStyle = 'rgba(249, 168, 212, 0.26)';
+          for (let pIdx = 0; pIdx < 6; pIdx++) {
+            const a = (Math.PI * 2 * pIdx) / 6;
+            bCtx.beginPath(); bCtx.ellipse(lx + Math.cos(a) * 11, ly + Math.sin(a) * 11, 10, 4.5, a, 0, Math.PI * 2); bCtx.fill();
+          }
+        });
+        drawBoardCorners('rgba(249, 168, 212, 0.34)', 1.6, 24);
+      } else if (skin.pattern === 'artdeco') {
+        bCtx.strokeStyle = 'rgba(255, 255, 255, 0.035)'; bCtx.lineWidth = 1;
+        for (let pos = BOARD_MIN; pos <= BOARD_MAX; pos += 16) {
+          bCtx.beginPath(); bCtx.moveTo(pos, BOARD_MIN); bCtx.lineTo(BOARD_MIN, pos); bCtx.stroke();
+        }
+        bCtx.strokeStyle = 'rgba(250, 204, 21, 0.38)'; bCtx.lineWidth = 2.2;
+        bCtx.strokeRect(BOARD_MIN + 14, BOARD_MIN + 14, BOARD_SIZE - 28, BOARD_SIZE - 28);
+        bCtx.strokeStyle = 'rgba(250, 204, 21, 0.22)'; bCtx.lineWidth = 1.2;
+        bCtx.beginPath();
+        bCtx.moveTo(mid, BOARD_MIN + 24); bCtx.lineTo(BOARD_MAX - 24, mid);
+        bCtx.lineTo(mid, BOARD_MAX - 24); bCtx.lineTo(BOARD_MIN + 24, mid);
+        bCtx.closePath(); bCtx.stroke();
+        drawBoardCorners('rgba(250, 204, 21, 0.55)', 2.2, 28);
+        drawCenterRing('rgba(250, 204, 21, 0.32)', 52);
+      } else if (skin.pattern === 'palace') {
+        bCtx.strokeStyle = 'rgba(224, 242, 254, 0.13)'; bCtx.lineWidth = 1.3;
+        for (let row = 0; row < 10; row++) {
+          for (let col = 0; col < 10; col++) {
+            const cx = BOARD_MIN + col * 68 + (row % 2 === 0 ? 0 : 34);
+            const cy = BOARD_MIN + row * 64 + 32;
+            bCtx.beginPath(); bCtx.arc(cx, cy, 28, Math.PI, Math.PI * 2); bCtx.stroke();
+            bCtx.beginPath(); bCtx.arc(cx, cy, 18, Math.PI, Math.PI * 2); bCtx.stroke();
+          }
+        }
+        drawBoardCorners('rgba(224, 242, 254, 0.42)', 2.0, 26);
+        drawCenterRing('rgba(254, 240, 138, 0.32)', 56);
       } else if (skin.pattern === 'royal') {
         if (skin.id === 'imperial_gold') {
           const sheen = bCtx.createLinearGradient(BOARD_MIN, BOARD_MIN, BOARD_MAX, BOARD_MAX);
@@ -6527,7 +6981,7 @@
         if (ord > maxOrder) maxOrder = ord;
         return {
           id: s.id, team: s.team, x: s.x, y: s.y, vx: 0, vy: 0,
-          radius: STONE_RADIUS, status: s.status || 'active',
+          radius: typeof s.radius === 'number' ? s.radius : (s.team === 'king' ? 28 : STONE_RADIUS), status: s.status || 'active',
           outOrder: ord,
           fallProgress: s.status === 'out' ? 1 : 0, hitFlash: 0,
           trail: []
@@ -6541,6 +6995,7 @@
       return stones.map(s => ({
         id: s.id, team: s.team,
         x: Math.round(s.x * 100) / 100, y: Math.round(s.y * 100) / 100,
+        radius: Math.round((s.radius || STONE_RADIUS) * 10) / 10,
         status: s.status === 'active' ? 'active' : 'out',
         outOrder: s.outOrder || 0
       }));
@@ -7102,6 +7557,7 @@
       state.awakenedBlack = false;
       state.awakenedWhite = false;
       state.suddenDeathLevel = 0;
+      state.suddenDeathType = null;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7145,6 +7601,7 @@
       state.awakenedBlack = false;
       state.awakenedWhite = false;
       state.suddenDeathLevel = 0;
+      state.suddenDeathType = null;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7332,9 +7789,16 @@
       if (Array.isArray(data.obstacles)) state.obstacles = data.obstacles.map(o => ({ ...o }));
       const prevSd = Number(state.suddenDeathLevel) || 0;
       const nextSd = Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(data.suddenDeathLevel) || 0));
+      state.suddenDeathType = data.suddenDeathType || null;
       state.suddenDeathLevel = nextSd;
-      if (nextSd > prevSd) {
-        showBanner(nextSd === 1 ? '최후의 결전! 전장이 좁아집니다!' : `전장 축소 ${nextSd}단계!`, nextSd === 1 ? 'epic' : 'danger');
+      if (nextSd > prevSd && state.suddenDeathType) {
+        const sdLabels = {
+          shrink:     nextSd === 1 ? '서든데스 [전장 축소] 판이 좁아집니다!' : `전장 축소 ${nextSd}단계!`,
+          giant:      nextSd === 1 ? '서든데스 [거인 결투] 돌 거대화 & 폭풍 넉백!' : `거인 결투 ${nextSd}단계! 파워 증폭!`,
+          bomb_drop:  nextSd === 1 ? '서든데스 [폭탄 낙하] 판 위에 폭탄 투하!' : `폭탄 추가 낙하! (${nextSd}단계)`,
+          king_stone: '서든데스 [대왕돌 쟁탈전] 황금 대왕돌을 먼저 밀어내세요!'
+        };
+        showBanner(sdLabels[state.suddenDeathType] || '최후의 결전!', nextSd === 1 ? 'epic' : 'danger');
         if (nextSd === 1) sound.playIgnite();
       }
       updateObstacleButtonUI();
@@ -7414,6 +7878,7 @@
             winner: winner || null,
             winReason: winReason || null,
             suddenDeathLevel: state.suddenDeathLevel || 0,
+          suddenDeathType: state.suddenDeathType || null,
             status: winner ? 'finished' : 'playing'
           }
         });
@@ -7431,6 +7896,7 @@
           winner: winner || null,
           winReason: winReason || null,
           suddenDeathLevel: state.suddenDeathLevel || 0,
+          suddenDeathType: state.suddenDeathType || null,
           status: winner ? 'finished' : 'playing',
           rematchHost: false,
           rematchGuest: false,
@@ -7787,6 +8253,7 @@
       state.awakenedBlack = false;
       state.awakenedWhite = false;
       state.suddenDeathLevel = 0;
+      state.suddenDeathType = null;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7820,7 +8287,8 @@
       let black = 0, white = 0;
       for (const s of state.stones) {
         if (s.status === 'active') {
-          if (s.team === 'black') black++; else white++;
+          if (s.team === 'black') black++;
+          else if (s.team === 'white') white++;
         }
       }
       return { black, white };
@@ -7828,8 +8296,10 @@
 
     const SUDDEN_DEATH_MAX_LEVEL = 5;
     const SUDDEN_DEATH_STEP_PX = 38;
+    const SUDDEN_DEATH_TYPES = ['shrink', 'giant', 'bomb_drop', 'king_stone'];
     function getActiveBoardBounds() {
-      const lv = Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(state.suddenDeathLevel) || 0));
+      const isShrink = state.suddenDeathType === 'shrink';
+      const lv = isShrink ? Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(state.suddenDeathLevel) || 0)) : 0;
       const inset = lv * SUDDEN_DEATH_STEP_PX;
       return {
         level: lv,
@@ -8273,7 +8743,7 @@
               ? '상대방이 중도 퇴장하여 대전 알을 획득했습니다!'
               : (isMutualOut
                 ? `동반 아웃! (선후 판정) ${loserLabel}이 먼저 나가 ${winnerLabel} 승리!`
-                : '상대의 모든 돌을 밀어내고 승리했습니다!'));
+                : (opts.winReason === 'king_ko' ? '중앙의 황금 대왕돌을 먼저 밀어내 승리했습니다!' : '상대의 모든 돌을 밀어내고 승리했습니다!')));
           winnerIcon.className = 'mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-2.5 bg-gradient-to-br from-[#f3ca74] to-[#b57d1d] border-2 border-[#fef3c7]';
           winnerIcon.innerHTML = `<span class="text-2xl">${isMutualOut ? '⏱️' : '👑'}</span>`;
         } else {
@@ -8431,6 +8901,15 @@
         phoenix:     { colors: ['#ef4444', '#f97316', '#fde047'], ring: '#fb923c', glyph: '🔥', count: 14 },
         sakura:      { colors: ['#f9a8d4', '#fbcfe8', '#f472b6'], ring: '#f9a8d4', glyph: '🌸', count: 12 },
         cyber:       { colors: ['#22d3ee', '#e879f9', '#38bdf8'], ring: '#22d3ee', glyph: '⚡', count: 14 },
+        rat:         { colors: ['#e2e8f0', '#94a3b8', '#f472b6'], ring: '#cbd5e1', glyph: '✨', count: 11 },
+        ox:          { colors: ['#facc15', '#b45309', '#fef3c7'], ring: '#f59e0b', glyph: '💥', count: 13 },
+        snake:       { colors: ['#34d399', '#10b981', '#fef08a'], ring: '#34d399', glyph: '✨', count: 13 },
+        horse:       { colors: ['#fb923c', '#f97316', '#fef3c7'], ring: '#fb923c', glyph: '💨', count: 14 },
+        sheep:       { colors: ['#fef3c7', '#e2e8f0', '#fbcfe8'], ring: '#fde68a', glyph: '☁️', count: 11 },
+        monkey:      { colors: ['#fde047', '#facc15', '#fb923c'], ring: '#fde047', glyph: '🍌', count: 15 },
+        rooster:     { colors: ['#fffbeb', '#fde68a', '#f59e0b'], ring: '#fde68a', glyph: '🥚', count: 14 },
+        dog:         { colors: ['#fde047', '#f59e0b', '#ffffff'], ring: '#fbbf24', glyph: '🐾', count: 12 },
+        pig:         { colors: ['#fb7185', '#facc15', '#ffe4e6'], ring: '#fb7185', glyph: '✨', count: 12 },
         tiger:       { colors: ['#fb923c', '#fef08a', '#ffffff'], ring: '#f97316', glyph: '💥', count: 12 },
         cat:         { colors: ['#f472b6', '#fbcfe8', '#ffffff'], ring: '#f472b6', glyph: '🐾', count: 10 },
         panda:       { colors: ['#4ade80', '#22c55e', '#ffffff'], ring: '#4ade80', glyph: '🎋', count: 10 },
@@ -8457,7 +8936,7 @@
             color: fx.colors[i % fx.colors.length]
           });
         }
-        const gCount = intensity > 0.45 ? 3 : 2;
+        const gCount = (skinId === 'monkey' || skinId === 'rooster') ? (intensity > 0.4 ? 5 : 3) : (intensity > 0.45 ? 3 : 2);
         for (let g = 0; g < gCount; g++) {
           const ang = Math.random() * Math.PI * 2;
           const spd = 1.6 + Math.random() * 3.4;
@@ -8610,9 +9089,14 @@
 
               const velAlongNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
               if (velAlongNormal < 0) {
-                const invA = 1 / (isAwakenedStone(a) ? 1.65 : 1.0);
-                const invB = 1 / (isAwakenedStone(b) ? 1.65 : 1.0);
-                const jImp = -(1 + RESTITUTION) * velAlongNormal / (invA + invB);
+                const massA = a.team === 'king' ? 2.4 : (isAwakenedStone(a) ? 1.65 : 1.0);
+                const massB = b.team === 'king' ? 2.4 : (isAwakenedStone(b) ? 1.65 : 1.0);
+                const invA = 1 / massA;
+                const invB = 1 / massB;
+                const effRest = (state.suddenDeathType === 'giant' && state.suddenDeathLevel > 0)
+                  ? Math.min(1.55, RESTITUTION * (1.35 + state.suddenDeathLevel * 0.12))
+                  : RESTITUTION;
+                const jImp = -(1 + effRest) * velAlongNormal / (invA + invB);
                 a.vx -= jImp * invA * nx; a.vy -= jImp * invA * ny;
                 b.vx += jImp * invB * nx; b.vy += jImp * invB * ny;
 
@@ -8669,7 +9153,7 @@
                   s.status = 'falling';
                   s.fallProgress = 0;
                   s.outOrder = ++state.outSequenceCounter;
-                  if (s.team === 'black') state.turnOutBlack++; else state.turnOutWhite++;
+                  if (s.team === 'black') state.turnOutBlack++; else if (s.team === 'white') state.turnOutWhite++;
                   spawnFlameBurst({ x: obs.x, y: obs.y, radius: obs.radius * 1.4 });
                   state.effects.push({
                     type: 'ring', x: obs.x, y: obs.y, radius: 10,
@@ -8767,7 +9251,7 @@
               if (s.y < bMin) s.vy = -2.0; else if (s.y > bMax) s.vy = 2.0;
             }
             if (activeBounds.level > 0) spawnFlameBurst(s);
-            if (s.team === 'black') state.turnOutBlack++; else state.turnOutWhite++;
+            if (s.team === 'black') state.turnOutBlack++; else if (s.team === 'white') state.turnOutWhite++;
             sound.playFall();
           }
           checkAndTriggerAwakening();
@@ -8839,26 +9323,73 @@
 
       const nextTurn = state.turn === 'black' ? 'white' : 'black';
 
+      const kingStone = state.stones.find(s => s.team === 'king');
+      if (!winner && kingStone && kingStone.status !== 'active') {
+        winner = state.turnShotBy || 'black';
+        winReason = 'king_ko';
+        showBanner('황금 대왕돌 격파! 즉시 승리!', 'epic');
+      }
+
       const canAdvanceSd = !winner && black === 1 && white === 1 &&
         !(state.mode === 'online' && state.online.isWaitingInGame) &&
         (state.mode !== 'online' || state.turnShotBy === state.online.myTeam);
       if (canAdvanceSd && (Number(state.suddenDeathLevel) || 0) < SUDDEN_DEATH_MAX_LEVEL) {
+        if (!state.suddenDeathType) {
+          state.suddenDeathType = SUDDEN_DEATH_TYPES[Math.floor(Math.random() * SUDDEN_DEATH_TYPES.length)];
+        }
         state.suddenDeathLevel = (Number(state.suddenDeathLevel) || 0) + 1;
-        const nb = getActiveBoardBounds();
-        const pad = STONE_RADIUS + 6;
-        for (const s of state.stones) {
-          if (s.status !== 'active') continue;
-          if (s.x < nb.min + pad) s.x = nb.min + pad;
-          else if (s.x > nb.max - pad) s.x = nb.max - pad;
-          if (s.y < nb.min + pad) s.y = nb.min + pad;
-          else if (s.y > nb.max - pad) s.y = nb.max - pad;
+        const lv = state.suddenDeathLevel;
+
+        if (state.suddenDeathType === 'shrink') {
+          const nb = getActiveBoardBounds();
+          const pad = STONE_RADIUS + 6;
+          for (const s of state.stones) {
+            if (s.status !== 'active') continue;
+            if (s.x < nb.min + pad) s.x = nb.min + pad;
+            else if (s.x > nb.max - pad) s.x = nb.max - pad;
+            if (s.y < nb.min + pad) s.y = nb.min + pad;
+            else if (s.y > nb.max - pad) s.y = nb.max - pad;
+          }
+          showBanner(lv === 1 ? '서든데스 [전장 축소] 판이 좁아집니다!' : `전장 축소 ${lv}단계!`, lv === 1 ? 'epic' : 'danger');
+        } else if (state.suddenDeathType === 'giant') {
+          const giantR = Math.round(STONE_RADIUS * (1 + lv * 0.11) * 10) / 10;
+          for (const s of state.stones) {
+            if (s.status === 'active' && s.team !== 'king') s.radius = giantR;
+          }
+          showBanner(lv === 1 ? '서든데스 [거인 결투] 돌 거대화 & 폭풍 넉백!' : `거인 결투 ${lv}단계! 파워 증폭!`, lv === 1 ? 'epic' : 'danger');
+        } else if (state.suddenDeathType === 'bomb_drop') {
+          state.obstacleMode = true;
+          if (!Array.isArray(state.obstacles)) state.obstacles = [];
+          let bx = LOGICAL_SIZE / 2, by = LOGICAL_SIZE / 2;
+          for (let tries = 0; tries < 25; tries++) {
+            const cx = BOARD_MIN + 75 + Math.random() * (BOARD_SIZE - 150);
+            const cy = BOARD_MIN + 75 + Math.random() * (BOARD_SIZE - 150);
+            const tooCloseStone = state.stones.some(s => s.status === 'active' && Math.hypot(s.x - cx, s.y - cy) < s.radius + 54);
+            const tooCloseObs = state.obstacles.some(o => o.active && Math.hypot(o.x - cx, o.y - cy) < 56);
+            if (!tooCloseStone && !tooCloseObs) { bx = cx; by = cy; break; }
+          }
+          state.obstacles.push({ id: Date.now() + Math.floor(Math.random() * 999), type: 'bomb', x: Math.round(bx), y: Math.round(by), radius: 19, active: true });
+          showBanner(lv === 1 ? '서든데스 [폭탄 낙하] 판 위에 폭탄 투하!' : `폭탄 추가 낙하! (${lv}단계)`, lv === 1 ? 'epic' : 'danger');
+        } else if (state.suddenDeathType === 'king_stone' && lv === 1) {
+          let kx = LOGICAL_SIZE / 2, ky = LOGICAL_SIZE / 2;
+          const overlap = state.stones.some(s => s.status === 'active' && Math.hypot(s.x - kx, s.y - ky) < s.radius + 36);
+          if (overlap) {
+            for (let a = 0; a < 8; a++) {
+              const ang = (Math.PI * 2 * a) / 8;
+              const tx = LOGICAL_SIZE / 2 + Math.cos(ang) * 78;
+              const ty = LOGICAL_SIZE / 2 + Math.sin(ang) * 78;
+              if (!state.stones.some(s => s.status === 'active' && Math.hypot(s.x - tx, s.y - ty) < s.radius + 36)) {
+                kx = tx; ky = ty; break;
+              }
+            }
+          }
+          state.stones.push({
+            id: 999, team: 'king', x: Math.round(kx), y: Math.round(ky),
+            vx: 0, vy: 0, radius: 28, status: 'active', outOrder: 0, fallProgress: 0, hitFlash: 0, trail: []
+          });
+          showBanner('서든데스 [대왕돌 쟁탈전] 황금 대왕돌을 먼저 밀어내세요!', 'epic');
         }
-        if (state.suddenDeathLevel === 1) {
-          showBanner('최후의 결전! 전장이 좁아집니다!', 'epic');
-          sound.playIgnite();
-        } else {
-          showBanner(`전장 축소 ${state.suddenDeathLevel}단계!`, 'danger');
-        }
+        if (lv === 1) sound.playIgnite();
       }
 
       if (state.mode === 'online') {
@@ -8868,6 +9399,7 @@
             state.awakenedBlack = false;
             state.awakenedWhite = false;
             state.suddenDeathLevel = 0;
+      state.suddenDeathType = null;
             showBanner('연습 판 초기화!', 'gold');
           }
           state.turn = state.online.myTeam || 'black';
@@ -9219,6 +9751,15 @@
         emerald:     [['#34d399','#065f46','#064e3b','#022c22','rgba(250,204,21,0.72)'],  ['#ffffff','#ecfdf5','#a7f3d0','#10b981','rgba(250,204,21,0.75)']],
         sakura:      [['#6b21a8','#3b0764','#240046','#10002b','rgba(249,168,212,0.65)'], ['#fff1f2','#fce7f3','#fbcfe8','#f472b6','rgba(255,255,255,0.88)']],
         cyber:       [['#1e293b','#0f172a','#020617','#000000','rgba(34,211,238,0.85)'],  ['#4c1d95','#2e1065','#1e1b4b','#0f0d2e','rgba(244,114,182,0.85)']],
+        rat:         [['#64748b','#334155','#1e293b','#0f172a','rgba(226,232,240,0.55)'], ['#ffffff','#f8fafc','#e2e8f0','#94a3b8','rgba(100,116,139,0.42)']],
+        ox:          [['#78350f','#3b2416','#23140b','#0c0704','rgba(250,204,21,0.58)'],  ['#fffbeb','#fef3c7','#fde68a','#b45309','rgba(146,64,14,0.45)']],
+        snake:       [['#10b981','#065f46','#064e3b','#022c22','rgba(110,231,183,0.65)'], ['#ffffff','#ecfdf5','#a7f3d0','#10b981','rgba(6,95,70,0.42)']],
+        horse:       [['#9a3412','#451a03','#2a0f02','#120601','rgba(251,146,60,0.60)'],  ['#ffffff','#fff7ed','#fed7aa','#ea580c','rgba(154,52,18,0.40)']],
+        sheep:       [['#52525b','#3f3f46','#27272a','#18181b','rgba(253,230,138,0.52)'], ['#ffffff','#fffbeb','#fef3c7','#d6d3d1','rgba(120,113,108,0.40)']],
+        monkey:      [['#b45309','#431407','#290c04','#120502','rgba(250,204,21,0.72)'],  ['#fffbeb','#fef3c7','#fdba74','#c2410c','rgba(180,83,9,0.45)']],
+        rooster:     [['#b91c1c','#450a0a','#2b0606','#120202','rgba(253,224,71,0.68)'],  ['#ffffff','#fffbeb','#fde68a','#dc2626','rgba(185,28,28,0.45)']],
+        dog:         [['#57534e','#292524','#1c1917','#0c0a09','rgba(253,224,71,0.52)'],  ['#ffffff','#fefce8','#fef08a','#ca8a04','rgba(113,63,18,0.42)']],
+        pig:         [['#7f1d1d','#3f2a2a','#271717','#120a0a','rgba(251,113,133,0.58)'], ['#ffffff','#ffe4e6','#fecdd3','#f43f5e','rgba(190,18,60,0.40)']],
         tiger:       [['#57534e','#292524','#1c1917','#0c0a09','rgba(251,191,36,0.55)'],  ['#ffffff','#f8fafc','#e2e8f0','#cbd5e1','rgba(71,85,105,0.42)']],
         cat:         [['#4338ca','#1e1b4b','#111827','#030712','rgba(196,181,253,0.48)'], ['#ffffff','#fff1f2','#ffe4e6','#fecdd3','rgba(244,63,94,0.35)']],
         panda:       [['#3f3f46','#18181b','#09090b','#000000','rgba(255,255,255,0.35)'], ['#ffffff','#fafafa','#e4e4e7','#d4d4d8','rgba(39,39,42,0.4)']],
@@ -9266,7 +9807,196 @@
         ctx.beginPath(); ctx.arc(ex - er * 0.32, ey - er * 0.32, er * 0.28, 0, Math.PI * 2); ctx.fill();
       };
 
-      if (skinId === 'cat') {
+      if (skinId === 'rat') {
+        const earOuter = isBlack ? '#475569' : '#cbd5e1';
+        const earInner = isBlack ? '#f472b6' : '#fda4af';
+        [[-0.56, -0.58], [0.56, -0.58]].forEach(([ex, ey]) => {
+          ctx.fillStyle = earOuter;
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.27 * r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = earInner;
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.16 * r, 0, Math.PI * 2); ctx.fill();
+        });
+        drawCatchlightEye(-0.26 * r, -0.06 * r, 0.11 * r, isBlack ? '#fde047' : '#1e293b');
+        drawCatchlightEye(0.26 * r, -0.06 * r, 0.11 * r, isBlack ? '#fde047' : '#1e293b');
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.ellipse(0, 0.16 * r, 0.10 * r, 0.075 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isBlack ? 'rgba(226,232,240,0.65)' : 'rgba(51,65,85,0.5)';
+        ctx.lineWidth = Math.max(0.9, r * 0.04);
+        ctx.beginPath();
+        ctx.moveTo(-0.34 * r, 0.12 * r); ctx.lineTo(-0.74 * r, 0.04 * r);
+        ctx.moveTo(-0.34 * r, 0.22 * r); ctx.lineTo(-0.74 * r, 0.26 * r);
+        ctx.moveTo(0.34 * r, 0.12 * r);  ctx.lineTo(0.74 * r, 0.04 * r);
+        ctx.moveTo(0.34 * r, 0.22 * r);  ctx.lineTo(0.74 * r, 0.26 * r);
+        ctx.stroke();
+      } else if (skinId === 'ox') {
+        const hornCol = isBlack ? '#fde68a' : '#78350f';
+        ctx.strokeStyle = hornCol;
+        ctx.lineWidth = Math.max(2.0, r * 0.12);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-0.34 * r, -0.52 * r); ctx.quadraticCurveTo(-0.76 * r, -0.62 * r, -0.64 * r, -0.96 * r);
+        ctx.moveTo(0.34 * r, -0.52 * r);  ctx.quadraticCurveTo(0.76 * r, -0.62 * r, 0.64 * r, -0.96 * r);
+        ctx.stroke();
+        drawCatchlightEye(-0.28 * r, -0.08 * r, 0.11 * r, isBlack ? '#fbbf24' : '#0f172a');
+        drawCatchlightEye(0.28 * r, -0.08 * r, 0.11 * r, isBlack ? '#fbbf24' : '#0f172a');
+        ctx.fillStyle = isBlack ? '#78350f' : '#fcd34d';
+        ctx.beginPath(); ctx.ellipse(0, 0.22 * r, 0.34 * r, 0.21 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.arc(-0.12 * r, 0.20 * r, 0.055 * r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0.12 * r, 0.20 * r, 0.055 * r, 0, Math.PI * 2); ctx.fill();
+        // Golden nose ring
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = Math.max(1.5, r * 0.08);
+        ctx.beginPath(); ctx.arc(0, 0.36 * r, 0.13 * r, -0.2, Math.PI + 0.2); ctx.stroke();
+      } else if (skinId === 'snake') {
+        // Forehead jade scale jewel
+        drawSparkStar(0, -0.44 * r, 0.16 * r, isBlack ? '#6ee7b7' : '#059669');
+        // Slit-pupil serpent eyes
+        ctx.fillStyle = isBlack ? '#fde047' : '#10b981';
+        ctx.beginPath(); ctx.ellipse(-0.30 * r, -0.06 * r, 0.15 * r, 0.10 * r, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0.30 * r, -0.06 * r, 0.15 * r, 0.10 * r, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath(); ctx.ellipse(-0.30 * r, -0.06 * r, 0.035 * r, 0.085 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0.30 * r, -0.06 * r, 0.035 * r, 0.085 * r, 0, 0, Math.PI * 2); ctx.fill();
+        // Subtle scale chevron & forked tongue
+        ctx.strokeStyle = isBlack ? 'rgba(110,231,183,0.45)' : 'rgba(6,95,70,0.35)';
+        ctx.lineWidth = Math.max(1.1, r * 0.055);
+        ctx.beginPath(); ctx.moveTo(-0.24 * r, 0.20 * r); ctx.lineTo(0, 0.30 * r); ctx.lineTo(0.24 * r, 0.20 * r); ctx.stroke();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = Math.max(1.3, r * 0.065);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0.30 * r); ctx.lineTo(0, 0.54 * r);
+        ctx.lineTo(-0.09 * r, 0.65 * r); ctx.moveTo(0, 0.54 * r); ctx.lineTo(0.09 * r, 0.65 * r);
+        ctx.stroke();
+      } else if (skinId === 'horse') {
+        const maneCol = isBlack ? '#fb923c' : '#9a3412';
+        // Sleek upright ears
+        [[-1], [1]].forEach(([dir]) => {
+          ctx.fillStyle = isBlack ? '#7c2d12' : '#fed7aa';
+          ctx.beginPath();
+          ctx.moveTo(dir * 0.24 * r, -0.72 * r);
+          ctx.lineTo(dir * 0.48 * r, -1.04 * r);
+          ctx.lineTo(dir * 0.56 * r, -0.58 * r);
+          ctx.closePath(); ctx.fill();
+        });
+        // Flowing mane crest
+        ctx.fillStyle = maneCol;
+        ctx.beginPath();
+        ctx.moveTo(-0.18 * r, -0.74 * r);
+        ctx.quadraticCurveTo(0, -0.96 * r, 0.18 * r, -0.74 * r);
+        ctx.quadraticCurveTo(0.06 * r, -0.44 * r, -0.14 * r, -0.34 * r);
+        ctx.closePath(); ctx.fill();
+        // Forehead blaze star
+        drawSparkStar(0, -0.24 * r, 0.10 * r, isBlack ? '#fef3c7' : '#ea580c');
+        drawCatchlightEye(-0.30 * r, -0.04 * r, 0.11 * r, isBlack ? '#fde047' : '#1c1917');
+        drawCatchlightEye(0.30 * r, -0.04 * r, 0.11 * r, isBlack ? '#fde047' : '#1c1917');
+        // Elongated noble muzzle
+        ctx.fillStyle = isBlack ? '#fef3c7' : '#ffffff';
+        ctx.beginPath(); ctx.ellipse(0, 0.28 * r, 0.26 * r, 0.22 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath(); ctx.arc(-0.09 * r, 0.26 * r, 0.045 * r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0.09 * r, 0.26 * r, 0.045 * r, 0, Math.PI * 2); ctx.fill();
+      } else if (skinId === 'sheep') {
+        const hornCol = isBlack ? '#fde68a' : '#d97706';
+        // Curled spiral horns
+        ctx.strokeStyle = hornCol;
+        ctx.lineWidth = Math.max(1.8, r * 0.10);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-0.56 * r, -0.46 * r, 0.22 * r, Math.PI * 0.3, Math.PI * 1.85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0.56 * r, -0.46 * r, 0.22 * r, -Math.PI * 0.85, Math.PI * 0.7); ctx.stroke();
+        // Fluffy cloud wool crown
+        ctx.fillStyle = isBlack ? '#d4d4d8' : '#ffffff';
+        [[-0.24, -0.50, 0.18], [0, -0.56, 0.21], [0.24, -0.50, 0.18]].forEach(([wx, wy, wr]) => {
+          ctx.beginPath(); ctx.arc(wx * r, wy * r, wr * r, 0, Math.PI * 2); ctx.fill();
+        });
+        drawCatchlightEye(-0.26 * r, -0.02 * r, 0.105 * r, isBlack ? '#fde047' : '#18181b');
+        drawCatchlightEye(0.26 * r, -0.02 * r, 0.105 * r, isBlack ? '#fde047' : '#18181b');
+        ctx.strokeStyle = isBlack ? '#e4e4e7' : '#57534e';
+        ctx.lineWidth = Math.max(1.2, r * 0.06);
+        ctx.beginPath(); ctx.moveTo(-0.08 * r, 0.16 * r); ctx.lineTo(0, 0.24 * r); ctx.lineTo(0.08 * r, 0.16 * r); ctx.stroke();
+      } else if (skinId === 'monkey') {
+        // Round ears
+        [[-0.68, -0.10], [0.68, -0.10]].forEach(([ex, ey]) => {
+          ctx.fillStyle = isBlack ? '#7c2d12' : '#f59e0b';
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.20 * r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.11 * r, 0, Math.PI * 2); ctx.fill();
+        });
+        // Sun Wukong golden headband (긴고아)
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = Math.max(2.0, r * 0.10);
+        ctx.beginPath(); ctx.arc(0, -0.10 * r, 0.56 * r, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+        drawSparkStar(0, -0.60 * r, 0.11 * r, '#ef4444');
+        drawCatchlightEye(-0.25 * r, -0.06 * r, 0.11 * r, isBlack ? '#fde047' : '#1c1917');
+        drawCatchlightEye(0.25 * r, -0.06 * r, 0.11 * r, isBlack ? '#fde047' : '#1c1917');
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.ellipse(0, 0.24 * r, 0.30 * r, 0.20 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = Math.max(1.2, r * 0.06);
+        ctx.beginPath(); ctx.arc(0, 0.20 * r, 0.16 * r, 0.2, Math.PI - 0.2); ctx.stroke();
+      } else if (skinId === 'rooster') {
+        // Bold crimson comb crest
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-0.18 * r, -0.74 * r, 0.16 * r, 0, Math.PI * 2);
+        ctx.arc(0, -0.84 * r, 0.20 * r, 0, Math.PI * 2);
+        ctx.arc(0.18 * r, -0.74 * r, 0.16 * r, 0, Math.PI * 2);
+        ctx.fill();
+        drawCatchlightEye(-0.28 * r, -0.08 * r, 0.115 * r, isBlack ? '#fde047' : '#18181b');
+        drawCatchlightEye(0.28 * r, -0.08 * r, 0.115 * r, isBlack ? '#fde047' : '#18181b');
+        // Golden diamond beak + crimson wattle
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.moveTo(0, 0.02 * r); ctx.lineTo(0.14 * r, 0.16 * r); ctx.lineTo(0, 0.30 * r); ctx.lineTo(-0.14 * r, 0.16 * r); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(-0.07 * r, 0.35 * r, 0.08 * r, 0, Math.PI * 2); ctx.arc(0.07 * r, 0.35 * r, 0.08 * r, 0, Math.PI * 2); ctx.fill();
+      } else if (skinId === 'dog') {
+        // Proud Jindo pointed ears
+        [[-1], [1]].forEach(([dir]) => {
+          ctx.fillStyle = isBlack ? '#44403c' : '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(dir * 0.20 * r, -0.70 * r);
+          ctx.quadraticCurveTo(dir * 0.62 * r, -1.04 * r, dir * 0.68 * r, -0.46 * r);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = isBlack ? '#a8a29e' : '#fef9c3';
+          ctx.beginPath();
+          ctx.moveTo(dir * 0.28 * r, -0.68 * r);
+          ctx.quadraticCurveTo(dir * 0.54 * r, -0.90 * r, dir * 0.58 * r, -0.52 * r);
+          ctx.closePath(); ctx.fill();
+        });
+        // Loyal brow dots (네눈박이 포인트)
+        ctx.fillStyle = isBlack ? '#fde047' : '#ca8a04';
+        ctx.beginPath(); ctx.arc(-0.26 * r, -0.28 * r, 0.055 * r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0.26 * r, -0.28 * r, 0.055 * r, 0, Math.PI * 2); ctx.fill();
+        drawCatchlightEye(-0.27 * r, -0.06 * r, 0.115 * r, isBlack ? '#f59e0b' : '#1c1917');
+        drawCatchlightEye(0.27 * r, -0.06 * r, 0.115 * r, isBlack ? '#f59e0b' : '#1c1917');
+        ctx.fillStyle = isBlack ? '#e7e5e4' : '#ffffff';
+        ctx.beginPath(); ctx.ellipse(0, 0.20 * r, 0.26 * r, 0.18 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.ellipse(0, 0.12 * r, 0.10 * r, 0.07 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = Math.max(1.1, r * 0.055);
+        ctx.beginPath(); ctx.arc(0, 0.22 * r, 0.12 * r, 0.2, Math.PI - 0.2); ctx.stroke();
+      } else if (skinId === 'pig') {
+        // Cute folded pig ears
+        [[-1], [1]].forEach(([dir]) => {
+          ctx.fillStyle = isBlack ? '#9f1239' : '#fda4af';
+          ctx.beginPath();
+          ctx.ellipse(dir * 0.54 * r, -0.56 * r, 0.22 * r, 0.15 * r, dir * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawCatchlightEye(-0.28 * r, -0.12 * r, 0.105 * r, isBlack ? '#fde047' : '#18181b');
+        drawCatchlightEye(0.28 * r, -0.12 * r, 0.105 * r, isBlack ? '#fde047' : '#18181b');
+        // Lucky golden-rimmed snout
+        ctx.fillStyle = isBlack ? '#fb7185' : '#f43f5e';
+        ctx.beginPath(); ctx.ellipse(0, 0.18 * r, 0.28 * r, 0.20 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = Math.max(1.1, r * 0.05);
+        ctx.stroke();
+        ctx.fillStyle = '#4c0519';
+        ctx.beginPath(); ctx.ellipse(-0.09 * r, 0.18 * r, 0.045 * r, 0.07 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0.09 * r, 0.18 * r, 0.045 * r, 0.07 * r, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (skinId === 'cat') {
         const earOuter = isBlack ? '#1e1b4b' : '#e2e8f0';
         const earInner = isBlack ? '#a78bfa' : '#fda4af';
         const iris = isBlack ? '#fde047' : '#38bdf8';
@@ -9636,6 +10366,31 @@
       ctx.fillStyle = isFalling ? 'rgba(0,0,0,0.24)' : 'rgba(0,0,0,0.52)';
       ctx.fill();
 
+      if (stone.team === 'king') {
+        const pulseK = 0.5 + 0.5 * Math.sin(state.time * 0.14);
+        const halo = ctx.createRadialGradient(stone.x, stone.y, r * 0.6, stone.x, stone.y, r * 1.55);
+        halo.addColorStop(0, `rgba(254, 240, 138, ${0.52 + pulseK * 0.2})`);
+        halo.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(stone.x, stone.y, r * 1.55, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(stone.x, stone.y, r, 0, Math.PI * 2);
+        const kg = ctx.createRadialGradient(stone.x - r * 0.3, stone.y - r * 0.3, r * 0.08, stone.x, stone.y, r);
+        kg.addColorStop(0, '#fffbeb'); kg.addColorStop(0.35, '#fde047'); kg.addColorStop(0.78, '#ca8a04'); kg.addColorStop(1, '#713f12');
+        ctx.fillStyle = kg; ctx.fill();
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(stone.x, stone.y, r * 0.72, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(120, 53, 15, 0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.save();
+        ctx.translate(stone.x, stone.y);
+        if (isBoardFlipped()) ctx.rotate(Math.PI);
+        ctx.fillStyle = '#7f1d1d';
+        ctx.font = `900 ${Math.round(r * 0.92)}px "Noto Serif KR", serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('王', 0, 1);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
       const [c0, c1, c2, c3, rim] = getStonePalette(stone.team, skinId);
       ctx.beginPath(); ctx.arc(stone.x, stone.y, r, 0, Math.PI * 2);
       const grad = ctx.createRadialGradient(stone.x - r * 0.32, stone.y - r * 0.32, r * 0.08, stone.x, stone.y, r);
@@ -9677,7 +10432,7 @@
       ctx.fillStyle = stone.team === 'black' ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.72)';
       ctx.fill();
 
-      const artSkins = ['cat','tiger','panda','fox','rabbit','bear','owl','sakura','cyber','galaxy','phoenix','gold_dragon'];
+      const artSkins = ['rat','ox','tiger','rabbit','gold_dragon','snake','horse','sheep','monkey','rooster','dog','pig','cat','panda','fox','bear','owl','sakura','cyber','galaxy','phoenix'];
       if (artSkins.includes(skinId)) {
         drawStoneCharacter(stone.x, stone.y, r, stone.team, skinId);
       }
@@ -9830,7 +10585,7 @@
         ctx.rotate(Math.PI);
         ctx.translate(-LOGICAL_SIZE / 2, -LOGICAL_SIZE / 2);
       }
-      if (state.suddenDeathLevel > 0) {
+      if (state.suddenDeathType === 'shrink' && state.suddenDeathLevel > 0) {
         const sb = getActiveBoardBounds();
         const pulse = 0.5 + 0.5 * Math.sin(state.time * 0.12);
         ctx.save();
@@ -11288,7 +12043,148 @@
         }
       });
 
+      let sdGuideRaf = null;
+      let sdGuideMode = 'shrink';
+      let sdGuideFrame = 0;
+      const SD_GUIDE_DESCS = {
+        shrink: '매 턴마다 바둑판 외곽에 붉은 불꽃 자기장이 좁혀집니다. 붉은 경계 밖으로 밀려나면 즉시 아웃!',
+        giant: '턴이 지날수록 두 불꽃돌이 거대해지고 충돌 반발력(넉백)이 폭증해 스치기만 해도 시원하게 날아갑니다!',
+        bomb_drop: '매 턴마다 안전 구역 안에 시한 폭탄이 1개씩 낙하합니다. 상대를 폭탄으로 밀어 넣어 한 방에 끝내세요!',
+        king_stone: '바둑판 중앙에 무거운 황금 대왕돌(王)이 등장합니다. 대왕돌을 먼저 판 밖으로 밀어내는 쪽이 즉시 승리!'
+      };
+      function stopSdGuideDemo() {
+        if (sdGuideRaf) { cancelAnimationFrame(sdGuideRaf); sdGuideRaf = null; }
+      }
+      function startSdGuideDemo(mode = sdGuideMode) {
+        stopSdGuideDemo();
+        sdGuideMode = mode;
+        sdGuideFrame = 0;
+        const cv = document.getElementById('sdGuideCanvas');
+        const descEl = document.getElementById('sdGuideDesc');
+        const progEl = document.getElementById('sdGuideProgress');
+        document.querySelectorAll('.sd-demo-tab').forEach(tb => {
+          const on = tb.dataset.sdDemo === mode;
+          tb.className = on
+            ? 'sd-demo-tab py-1.5 rounded-lg text-[10px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer'
+            : 'sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer';
+        });
+        if (descEl) descEl.textContent = SD_GUIDE_DESCS[mode] || '';
+        if (!cv) return;
+        const gCtx = cv.getContext('2d');
+        const LOOP_LEN = 180;
+
+        const drawMiniStone = (x, y, r, type) => {
+          gCtx.save();
+          gCtx.beginPath(); gCtx.arc(x + 2, y + 3, r, 0, Math.PI * 2);
+          gCtx.fillStyle = 'rgba(0,0,0,0.45)'; gCtx.fill();
+          gCtx.beginPath(); gCtx.arc(x, y, r, 0, Math.PI * 2);
+          if (type === 'king') {
+            gCtx.fillStyle = '#facc15'; gCtx.fill();
+            gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
+            gCtx.fillStyle = '#7f1d1d'; gCtx.font = `900 ${Math.round(r * 0.95)}px serif`;
+            gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle'; gCtx.fillText('王', x, y + 1);
+          } else if (type === 'black') {
+            gCtx.fillStyle = '#18181b'; gCtx.fill();
+            gCtx.strokeStyle = '#f97316'; gCtx.lineWidth = 2; gCtx.stroke();
+          } else {
+            gCtx.fillStyle = '#f8fafc'; gCtx.fill();
+            gCtx.strokeStyle = '#fb923c'; gCtx.lineWidth = 2; gCtx.stroke();
+          }
+          gCtx.restore();
+        };
+
+        const tick = () => {
+          sdGuideFrame = (sdGuideFrame + 1) % LOOP_LEN;
+          const p = sdGuideFrame / LOOP_LEN;
+          if (progEl) progEl.style.width = `${Math.round(p * 100)}%`;
+
+          gCtx.clearRect(0, 0, 360, 200);
+          gCtx.fillStyle = '#3b2416'; gCtx.fillRect(0, 0, 360, 200);
+          // Mini board
+          const bx = 56, by = 14, bw = 248, bh = 162;
+          gCtx.fillStyle = '#d4a359'; gCtx.fillRect(bx, by, bw, bh);
+          gCtx.strokeStyle = 'rgba(42,26,12,0.45)'; gCtx.lineWidth = 1;
+          for (let i = 1; i < 6; i++) {
+            gCtx.beginPath(); gCtx.moveTo(bx + (bw * i) / 6, by); gCtx.lineTo(bx + (bw * i) / 6, by + bh); gCtx.stroke();
+          }
+          for (let j = 1; j < 4; j++) {
+            gCtx.beginPath(); gCtx.moveTo(bx, by + (bh * j) / 4); gCtx.lineTo(bx + bw, by + (bh * j) / 4); gCtx.stroke();
+          }
+
+          if (mode === 'shrink') {
+            const inset = Math.min(44, p < 0.55 ? p * 80 : 44);
+            gCtx.fillStyle = 'rgba(153, 27, 27, 0.52)';
+            gCtx.fillRect(bx, by, bw, inset);
+            gCtx.fillRect(bx, by + bh - inset, bw, inset);
+            gCtx.fillRect(bx, by + inset, inset, bh - inset * 2);
+            gCtx.fillRect(bx + bw - inset, by + inset, inset, bh - inset * 2);
+            gCtx.strokeStyle = '#fb923c'; gCtx.lineWidth = 2.5;
+            gCtx.strokeRect(bx + inset, by + inset, bw - inset * 2, bh - inset * 2);
+            const hitT = Math.max(0, (p - 0.35) / 0.65);
+            const bX = 128 + Math.min(1, hitT * 2.2) * 52;
+            const wX = hitT > 0.42 ? 198 + (hitT - 0.42) * 185 : 198;
+            drawMiniStone(bX, 95, 11, 'black');
+            if (wX < 330) drawMiniStone(wX, 95, 11, 'white');
+          } else if (mode === 'giant') {
+            const grow = Math.min(1, p * 2.4);
+            const r = 10 + grow * 9;
+            const hitT = Math.max(0, (p - 0.35) / 0.65);
+            const bX = 116 + Math.min(1, hitT * 2.5) * 62;
+            const wX = hitT > 0.36 ? 202 + (hitT - 0.36) * 260 : 202;
+            if (hitT > 0.34 && hitT < 0.65) {
+              gCtx.beginPath(); gCtx.arc(198, 95, (hitT - 0.34) * 140, 0, Math.PI * 2);
+              gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 3; gCtx.stroke();
+            }
+            drawMiniStone(bX, 95, r, 'black');
+            if (wX < 350) drawMiniStone(wX, 95, r, 'white');
+          } else if (mode === 'bomb_drop') {
+            const drop = Math.min(1, p * 3.2);
+            const bombY = 20 + drop * 75;
+            const hitT = Math.max(0, (p - 0.38) / 0.62);
+            const bX = 112 + Math.min(1, hitT * 2.2) * 58;
+            const wX = hitT > 0.4 ? 190 + (hitT - 0.4) * 120 : 190;
+            const exploded = wX >= 232;
+            if (!exploded) {
+              gCtx.beginPath(); gCtx.arc(245, bombY, 11, 0, Math.PI * 2);
+              gCtx.fillStyle = '#18181b'; gCtx.fill();
+              gCtx.strokeStyle = '#ef4444'; gCtx.lineWidth = 2; gCtx.stroke();
+            } else {
+              const rad = Math.min(44, (wX - 232) * 1.4);
+              gCtx.beginPath(); gCtx.arc(245, 95, rad, 0, Math.PI * 2);
+              gCtx.fillStyle = 'rgba(239, 68, 68, 0.55)'; gCtx.fill();
+            }
+            drawMiniStone(bX, 95, 11, 'black');
+            if (!exploded) drawMiniStone(wX, 95, 11, 'white');
+          } else if (mode === 'king_stone') {
+            const hitT = Math.max(0, (p - 0.25) / 0.75);
+            const bX = 104 + Math.min(1, hitT * 2.2) * 60;
+            const kX = hitT > 0.38 ? 180 + (hitT - 0.38) * 235 : 180;
+            drawMiniStone(bX, 95, 11, 'black');
+            drawMiniStone(252, 54, 11, 'white');
+            if (kX < 345) drawMiniStone(kX, 95, 16, 'king');
+          }
+
+          sdGuideRaf = requestAnimationFrame(tick);
+        };
+        sdGuideRaf = requestAnimationFrame(tick);
+      }
+
+      document.querySelectorAll('.sd-demo-tab').forEach(tb => {
+        tb.addEventListener('click', () => {
+          sound.playTap();
+          startSdGuideDemo(tb.dataset.sdDemo);
+        });
+      });
+      const sdGuideReplayBtn = document.getElementById('sdGuideReplayBtn');
+      if (sdGuideReplayBtn) {
+        sdGuideReplayBtn.addEventListener('click', () => {
+          sound.playTap();
+          startSdGuideDemo(sdGuideMode);
+        });
+      }
+
       document.getElementById('dockGuideBtn').addEventListener('click', () => {
+        setTimeout(() => startSdGuideDemo('shrink'), 60);
         sound.playTap();
         openModal(guideModal);
       });
@@ -11797,6 +12693,7 @@
             state.awakenedBlack = false;
             state.awakenedWhite = false;
             state.suddenDeathLevel = 0;
+      state.suddenDeathType = null;
             state.phase = 'aiming';
             updateHUD();
             showToast('연습 돌 배치를 초기화했습니다.', 'info');
