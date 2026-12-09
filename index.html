@@ -1521,29 +1521,9 @@
             <p class="text-[#d6cec2]"><b class="text-[#7fe0c5]">모바일:</b> 손가락으로 돌을 누른 채 뒤로 당겼다 떼면 발사되며, 돌 중앙으로 되돌려 놓으면 취소됩니다.</p>
           </div>
 
-          <!-- 서든데스 (1 vs 1 랜덤 결전) 설명 영상 -->
-          <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-2 border border-[#f3ca74]/30">
-            <div class="flex items-center justify-between gap-2">
-              <div class="font-black text-[#f3ca74]">1 vs 1 랜덤 서든데스 (설명 영상)</div>
-              <span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-[#ef4444]/20 text-[#fca5a5] border border-[#ef4444]/35">4종 랜덤 발동</span>
-            </div>
-            <p class="text-[11px] text-[#aba092]">서로 불꽃돌이 1개씩만 남으면 아래 4가지 특수 규칙 중 1개가 무작위로 발동됩니다.</p>
-            <div class="grid grid-cols-4 gap-1" id="sdGuideTabs">
-              <button type="button" data-sd-demo="shrink" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer">전장 축소</button>
-              <button type="button" data-sd-demo="giant" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">거인 결투</button>
-              <button type="button" data-sd-demo="bomb_drop" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">폭탄 낙하</button>
-              <button type="button" data-sd-demo="king_stone" class="sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer">대왕돌</button>
-            </div>
-            <div class="relative rounded-xl overflow-hidden border border-[#d4a359]/40 bg-[#120d09]">
-              <canvas id="sdGuideCanvas" width="360" height="200" class="w-full aspect-[9/5] block"></canvas>
-              <div class="absolute bottom-1.5 left-2 right-2 flex items-center gap-2">
-                <div class="flex-1 h-1 rounded-full bg-white/15 overflow-hidden">
-                  <div id="sdGuideProgress" class="h-full bg-[#f3ca74] w-0"></div>
-                </div>
-                <button id="sdGuideReplayBtn" type="button" class="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[9.5px] font-bold text-[#fde68a] cursor-pointer">다시 보기</button>
-              </div>
-            </div>
-            <p id="sdGuideDesc" class="text-[11px] text-[#f5efe6] leading-snug"></p>
+          <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-1">
+            <div class="font-black text-[#f3ca74]">1 vs 1 랜덤 장애물 등장</div>
+            <p class="text-[#d6cec2]">장애물 없이 대전을 진행하다가 서로 바둑돌이 1개씩만 남으면, 경기가 루즈해지지 않도록 판 위에 랜덤 장애물(타이어·폭탄·화살표·자석·포털)이 자동으로 생성됩니다.</p>
           </div>
 
           <div class="lacquer-inset rounded-2xl px-3.5 py-3 space-y-1">
@@ -2696,7 +2676,6 @@
       el.classList.add('hidden');
       el.classList.remove('flex');
       if (el.id === 'skinPreviewModal' && typeof stopSkinPreview === 'function') stopSkinPreview();
-      if (el.id === 'guideModal' && typeof stopSdGuideDemo === 'function') stopSdGuideDemo();
     }
     function closeAllModals() {
       [
@@ -3331,95 +3310,115 @@
             fxOsc('triangle', 2960, 2950, 0.26, 0.20, 0.09);
             fxOsc('sine', 3951, 3940, 0.28, 0.16, 0.125);
           } else if (skinId === 'phoenix') {
-            // 주작의 불꽃(최고위 신수): 묵직한 화염 점화 폭발 + 활활 타오르는 2단 불길 파동(LFO 일렁임) + 타닥타닥 불티 파열 + 우아한 주작 울림
-            const vScale = 0.65 + vol * 0.35;
-            // 1) 화염 점화 묵직한 저음 폭발 ("펑—!")
-            fxOsc('sine', 165, 40, 0.34, 0.54);
-            fxOsc('triangle', 112, 36, 0.26, 0.36);
+            // 주작의 불꽃(최고위 신수): 1.38초간 길고 웅장하게 활활 타오르는 2파동 대화염 + 11연타 불티 파열 + 비상하는 주작의 울림
+            const vScale = 0.68 + vol * 0.32;
+            // 1) 묵직한 화염 점화 폭발 ("펑——!")
+            fxOsc('sine', 158, 36, 0.44, 0.58);
+            fxOsc('triangle', 108, 34, 0.34, 0.38);
 
-            // 2) 활활 타오르는 불길 본체 (브라운/핑크 노이즈 + 14.5Hz 불길 일렁임 LFO + 듀얼 밴드 화염 스윕)
-            const fireDur = 0.68;
+            // 2) 길게 활활 타오르는 대화염 본체 (1.38초 브라운/핑크 화염 노이즈 + 2단 불길 파동 + 듀얼 LFO 일렁임)
+            const fireDur = 1.38;
             const fireLen = Math.floor(ac.sampleRate * fireDur);
             const fireBuf = ac.createBuffer(1, fireLen, ac.sampleRate);
             const fData = fireBuf.getChannelData(0);
             let lastOut = 0;
             for (let i = 0; i < fireLen; i++) {
               const white = Math.random() * 2 - 1;
-              lastOut = (lastOut + 0.09 * white) / 1.09;
-              fData[i] = Math.max(-1, Math.min(1, lastOut * 2.9 + white * 0.32));
+              lastOut = (lastOut + 0.085 * white) / 1.085;
+              fData[i] = Math.max(-1, Math.min(1, lastOut * 3.1 + white * 0.30));
             }
             const fireSrc = ac.createBufferSource();
             fireSrc.buffer = fireBuf;
 
-            // 저중음 웅웅거리는 불기둥 로어 ("화르르르—")
+            // 저중음 웅웅거리며 길게 타오르는 불기둥 로어 ("화아아아르르르르—")
             const roarFlt = ac.createBiquadFilter();
             roarFlt.type = 'bandpass';
-            roarFlt.frequency.setValueAtTime(220, now);
-            roarFlt.frequency.exponentialRampToValueAtTime(640, now + 0.14);
-            roarFlt.frequency.exponentialRampToValueAtTime(250, now + 0.62);
-            roarFlt.Q.setValueAtTime(0.85, now);
+            roarFlt.frequency.setValueAtTime(200, now);
+            roarFlt.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+            roarFlt.frequency.exponentialRampToValueAtTime(420, now + 0.34);
+            roarFlt.frequency.exponentialRampToValueAtTime(740, now + 0.56);
+            roarFlt.frequency.exponentialRampToValueAtTime(210, now + 1.32);
+            roarFlt.Q.setValueAtTime(0.82, now);
 
             const roarGain = ac.createGain();
             roarGain.gain.setValueAtTime(0.001, now);
-            roarGain.gain.linearRampToValueAtTime(0.72 * vScale, now + 0.035);
-            roarGain.gain.linearRampToValueAtTime(0.56 * vScale, now + 0.24);
-            roarGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+            roarGain.gain.linearRampToValueAtTime(0.76 * vScale, now + 0.04);
+            roarGain.gain.linearRampToValueAtTime(0.58 * vScale, now + 0.28);
+            roarGain.gain.linearRampToValueAtTime(0.66 * vScale, now + 0.48);
+            roarGain.gain.linearRampToValueAtTime(0.36 * vScale, now + 0.88);
+            roarGain.gain.exponentialRampToValueAtTime(0.001, now + 1.36);
 
-            // 중고음 활활 치솟는 화염 바람 ("화아아악—!")
+            // 중고음 활활 치솟는 불바람 & 날갯짓 화염 ("화아아악— 화르륵—")
             const blazeFlt = ac.createBiquadFilter();
             blazeFlt.type = 'bandpass';
-            blazeFlt.frequency.setValueAtTime(680, now);
-            blazeFlt.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
-            blazeFlt.frequency.exponentialRampToValueAtTime(860, now + 0.56);
-            blazeFlt.Q.setValueAtTime(1.15, now);
+            blazeFlt.frequency.setValueAtTime(640, now);
+            blazeFlt.frequency.exponentialRampToValueAtTime(2480, now + 0.18);
+            blazeFlt.frequency.exponentialRampToValueAtTime(1350, now + 0.42);
+            blazeFlt.frequency.exponentialRampToValueAtTime(2650, now + 0.62);
+            blazeFlt.frequency.exponentialRampToValueAtTime(760, now + 1.28);
+            blazeFlt.Q.setValueAtTime(1.1, now);
 
             const blazeGain = ac.createGain();
             blazeGain.gain.setValueAtTime(0.001, now);
-            blazeGain.gain.linearRampToValueAtTime(0.52 * vScale, now + 0.025);
-            blazeGain.gain.linearRampToValueAtTime(0.34 * vScale, now + 0.26);
-            blazeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+            blazeGain.gain.linearRampToValueAtTime(0.54 * vScale, now + 0.03);
+            blazeGain.gain.linearRampToValueAtTime(0.42 * vScale, now + 0.32);
+            blazeGain.gain.linearRampToValueAtTime(0.48 * vScale, now + 0.54);
+            blazeGain.gain.linearRampToValueAtTime(0.22 * vScale, now + 0.92);
+            blazeGain.gain.exponentialRampToValueAtTime(0.001, now + 1.32);
 
-            // 불길 일렁임 LFO (활활 흔들리는 화염 질감)
-            const fLfo = ac.createOscillator();
-            const fLfoG = ac.createGain();
-            fLfo.type = 'sine';
-            fLfo.frequency.setValueAtTime(14.5, now);
-            fLfoG.gain.setValueAtTime(160, now);
-            fLfo.connect(fLfoG);
-            fLfoG.connect(roarFlt.frequency);
-            fLfoG.connect(blazeFlt.frequency);
+            // 듀얼 LFO 불길 일렁임 (유기적으로 활활 타는 불꽃 파동)
+            const fLfo1 = ac.createOscillator(), fLfoG1 = ac.createGain();
+            fLfo1.type = 'sine'; fLfo1.frequency.setValueAtTime(11.5, now); fLfoG1.gain.setValueAtTime(175, now);
+            fLfo1.connect(fLfoG1); fLfoG1.connect(roarFlt.frequency); fLfoG1.connect(blazeFlt.frequency);
+
+            const fLfo2 = ac.createOscillator(), fLfoG2 = ac.createGain();
+            fLfo2.type = 'triangle'; fLfo2.frequency.setValueAtTime(18.5, now); fLfoG2.gain.setValueAtTime(95, now);
+            fLfo2.connect(fLfoG2); fLfoG2.connect(blazeFlt.frequency);
 
             fireSrc.connect(roarFlt); roarFlt.connect(roarGain); roarGain.connect(this.output);
             fireSrc.connect(blazeFlt); blazeFlt.connect(blazeGain); blazeGain.connect(this.output);
             fireSrc.start(now); fireSrc.stop(now + fireDur);
-            fLfo.start(now); fLfo.stop(now + fireDur);
+            fLfo1.start(now); fLfo1.stop(now + fireDur);
+            fLfo2.start(now); fLfo2.stop(now + fireDur);
 
-            // 3) 타닥타닥·파직! 불티/장작 파열음 (6연타 미세 크래클)
+            // 3) 길게 이어지는 타닥타닥·파직! 불티/불씨 파열음 (11연타)
             const crackles = [
-              { d: 0.02, f: 3400, dur: 0.024, a: 0.42 },
-              { d: 0.075, f: 4600, dur: 0.018, a: 0.34 },
-              { d: 0.135, f: 2900, dur: 0.026, a: 0.38 },
-              { d: 0.21, f: 5100, dur: 0.016, a: 0.30 },
-              { d: 0.295, f: 3800, dur: 0.022, a: 0.26 },
-              { d: 0.39, f: 4400, dur: 0.018, a: 0.20 }
+              { d: 0.03, f: 3400, dur: 0.025, a: 0.44 },
+              { d: 0.09, f: 4700, dur: 0.018, a: 0.36 },
+              { d: 0.16, f: 2800, dur: 0.026, a: 0.40 },
+              { d: 0.25, f: 5200, dur: 0.017, a: 0.34 },
+              { d: 0.35, f: 3700, dur: 0.024, a: 0.36 },
+              { d: 0.46, f: 4500, dur: 0.020, a: 0.32 },
+              { d: 0.58, f: 3100, dur: 0.025, a: 0.30 },
+              { d: 0.71, f: 4900, dur: 0.018, a: 0.24 },
+              { d: 0.84, f: 3600, dur: 0.022, a: 0.20 },
+              { d: 0.96, f: 4300, dur: 0.018, a: 0.16 },
+              { d: 1.08, f: 3300, dur: 0.020, a: 0.12 }
             ];
             crackles.forEach(c => {
               fxNoise('bandpass', c.f, c.f * 0.55, 3.2, c.dur, c.a, c.d);
             });
 
-            // 4) 고귀한 주작 신수의 황금빛 공명 울림 (불꽃 뒤에 은은하게 얹힘)
+            // 4) 불길 속으로 비상하는 주작 신수의 고귀한 상승 울림 (0.88초)
             const phOsc = ac.createOscillator();
+            const phVib = ac.createOscillator();
+            const phVibG = ac.createGain();
             const phGain = ac.createGain();
             phOsc.type = 'triangle';
-            phOsc.frequency.setValueAtTime(880 * pitchJitter, now + 0.02);
-            phOsc.frequency.exponentialRampToValueAtTime(1318 * pitchJitter, now + 0.12);
-            phOsc.frequency.exponentialRampToValueAtTime(1046 * pitchJitter, now + 0.38);
-            phGain.gain.setValueAtTime(0.0001, now + 0.02);
-            phGain.gain.linearRampToValueAtTime(0.20 * vScale, now + 0.06);
-            phGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+            phOsc.frequency.setValueAtTime(660 * pitchJitter, now + 0.04);
+            phOsc.frequency.exponentialRampToValueAtTime(1175 * pitchJitter, now + 0.22);
+            phOsc.frequency.exponentialRampToValueAtTime(1568 * pitchJitter, now + 0.46);
+            phOsc.frequency.exponentialRampToValueAtTime(1318 * pitchJitter, now + 0.86);
+            phVib.type = 'sine'; phVib.frequency.setValueAtTime(6.5, now + 0.04); phVibG.gain.setValueAtTime(16, now + 0.04);
+            phVib.connect(phVibG); phVibG.connect(phOsc.frequency);
+            phGain.gain.setValueAtTime(0.0001, now + 0.04);
+            phGain.gain.linearRampToValueAtTime(0.22 * vScale, now + 0.14);
+            phGain.gain.linearRampToValueAtTime(0.18 * vScale, now + 0.48);
+            phGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.90);
             phOsc.connect(phGain); phGain.connect(this.output);
-            phOsc.start(now + 0.02); phOsc.stop(now + 0.44);
-            fxOsc('sine', 1760, 1318, 0.28, 0.14, 0.045);
+            phOsc.start(now + 0.04); phOsc.stop(now + 0.92);
+            phVib.start(now + 0.04); phVib.stop(now + 0.92);
+            fxOsc('sine', 1568, 2093, 0.55, 0.13, 0.16);
           } else if (skinId === 'gold_dragon') {
             // 황금용왕(최고위 전설): 천둥 대지진 임팩트 + 용의 웅장한 포효 + 황금 대종/징 여운!
             fxOsc('sine', 155, 36, 0.48, 0.62);
@@ -4554,8 +4553,7 @@
       turnStrongHit: false,
       awakenedBlack: false,
       awakenedWhite: false,
-      suddenDeathLevel: 0,
-      suddenDeathType: null,
+      oneVsOneObstacleSpawned: false,
 
       onlineCount: 1,
       publicRooms: [],
@@ -5945,10 +5943,10 @@
       descEl.textContent = item.desc;
 
       if (isStone) {
-        const hasFx = ['rat','ox','tiger','rabbit','gold_dragon','snake','horse','sheep','monkey','rooster','dog','pig','phoenix','sakura','cyber','cat','panda','fox','bear','owl','galaxy'].includes(skinId);
+        const hasFx = skinId !== 'classic';
         featureListEl.innerHTML = `
           <div>• <b class="text-[#f3ca74]">고유 타격음:</b> '${item.name}' 스킨 전용 충돌 효과음 재생</div>
-          <div>• <b class="text-[#7fe0c5]">인게임 연출:</b> ${hasFx ? '고유 파티클·이모지 폭발 이펙트 + 캐릭터 흑·백돌 디자인' : '고대비 외곽 링 + 고급 광택 재질'}</div>
+          <div>• <b class="text-[#7fe0c5]">인게임 연출:</b> ${hasFx ? '전용 입체 충돌 이펙트 + 고급 테마 흑·백돌 디자인' : '고대비 외곽 링 + 클래식 바둑돌 질감'}</div>
         `;
         replayBtn.innerHTML = `<svg class="w-3.5 h-3.5 text-[#f3ca74] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg><span>다시 맞히기</span>`;
         replayBtn.classList.remove('hidden');
@@ -6161,41 +6159,7 @@
 
             const cx = (st.bx + st.wx) / 2;
             const cy = (st.by + st.wy) / 2;
-            const fx = SKIN_FX_PREVIEW[skinId] || { colors: ['#fde047', '#fffbeb', '#fb923c'], ring: '#fde047', glyph: null, count: 10 };
-            st.particles.push({ type: 'ring', x: cx, y: cy, r: 10, maxR: skinId === 'phoenix' ? 92 : 72, alpha: 0.95, color: fx.ring });
-            if (skinId === 'phoenix') {
-              st.particles.push({ type: 'ring', x: cx, y: cy, r: 6, maxR: 58, alpha: 0.95, color: '#fef08a' });
-              for (let f = 0; f < 10; f++) {
-                const ang = (Math.PI * 2 * f) / 10 + (Math.random() - 0.5) * 0.4;
-                const spd = 1.4 + Math.random() * 3.8;
-                st.particles.push({ type: 'flame', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.9, size: 10 + Math.random() * 8, life: 1 });
-              }
-            } else if (skinId === 'pig') {
-              for (let c = 0; c < 12; c++) {
-                const ang = (Math.PI * 2 * c) / 12 + (Math.random() - 0.5) * 0.38;
-                const spd = 2.0 + Math.random() * 4.4;
-                st.particles.push({
-                  type: 'coin', x: cx, y: cy,
-                  vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
-                  r: 5.5 + Math.random() * 2.5,
-                  spin: Math.random() * Math.PI * 2,
-                  spinSpeed: 0.24 + Math.random() * 0.22,
-                  life: 1
-                });
-              }
-            }
-            for (let i = 0; i < fx.count; i++) {
-              const ang = Math.random() * Math.PI * 2;
-              const spd = 2.5 + Math.random() * 6;
-              st.particles.push({ type: 'spark', x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: fx.colors[i % fx.colors.length] });
-            }
-            if (fx.glyph) {
-              const prevGCount = (skinId === 'monkey' || skinId === 'rooster') ? 5 : 3;
-              for (let g = 0; g < prevGCount; g++) {
-                const ang = (Math.random() - 0.5) * 2.2;
-                st.particles.push({ type: 'glyph', x: cx, y: cy, vx: Math.cos(ang) * 3.2, vy: Math.sin(ang) * 2.6 - 1.5, life: 1, glyph: fx.glyph });
-              }
-            }
+            spawnSkinPropBurst(st.particles, skinId, cx, cy, 0.92, true);
           }
 
           // 조준 화살표 (발사 전)
@@ -6233,55 +6197,49 @@
           st.bHit *= 0.85; st.wHit *= 0.85;
           st.particles = st.particles.filter(p => {
             if (p.type === 'ring') {
-              p.r += (p.maxR - p.r) * 0.22;
-              p.alpha *= 0.86;
+              p.radius += (p.maxRadius - p.radius) * 0.22;
+              p.alpha *= 0.87;
               pCtx.save();
-              pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-              pCtx.strokeStyle = p.color; pCtx.globalAlpha = p.alpha; pCtx.lineWidth = 3; pCtx.stroke();
+              pCtx.beginPath(); pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              pCtx.strokeStyle = p.color; pCtx.globalAlpha = Math.max(0, p.alpha); pCtx.lineWidth = p.lineWidth || 3.4; pCtx.stroke();
               pCtx.restore();
-              return p.alpha > 0.06;
+              return p.alpha > 0.05;
             }
-            if (p.type === 'coin') {
-              p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy += 0.14;
-              p.spin += p.spinSpeed; p.life -= 0.022;
-              drawGoldCoin(pCtx, p.x, p.y, p.r, p.spin, Math.max(0, p.life));
-              return p.life > 0.04;
+            if (p.type === 'prop') {
+              const alive = updateSkinPropParticle(p);
+              if (alive) drawSkinPropParticle(pCtx, p);
+              return alive;
             }
             if (p.type === 'flame') {
               p.x += p.vx; p.y += p.vy; p.vx *= 0.93; p.vy = p.vy * 0.93 - 0.08;
-              p.size *= 0.965; p.life -= 0.028;
+              p.size *= 0.965; p.life -= (p.decay || 0.026);
               const a = Math.max(0, p.life);
               pCtx.save();
               const fg = pCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(1, p.size));
-              fg.addColorStop(0, `rgba(255, 251, 235, ${a * 0.95})`);
-              fg.addColorStop(0.4, `rgba(251, 146, 60, ${a * 0.85})`);
+              fg.addColorStop(0, `rgba(255, 251, 235, ${a * 0.96})`);
+              fg.addColorStop(0.4, `rgba(251, 146, 60, ${a * 0.86})`);
               fg.addColorStop(0.75, `rgba(220, 38, 38, ${a * 0.55})`);
               fg.addColorStop(1, 'rgba(185, 28, 28, 0)');
               pCtx.fillStyle = fg;
               pCtx.beginPath(); pCtx.arc(p.x, p.y, Math.max(1, p.size), 0, Math.PI * 2); pCtx.fill();
               pCtx.restore();
-              return p.life > 0.05 && p.size > 1;
+              return p.life > 0.04 && p.size > 1;
             }
-            if (p.type === 'glyph') {
-              p.x += p.vx; p.y += p.vy; p.life -= 0.025;
-              pCtx.save();
-              pCtx.globalAlpha = Math.max(0, p.life);
-              pCtx.font = '18px sans-serif';
-              pCtx.textAlign = 'center';
-              pCtx.fillText(p.glyph, p.x, p.y);
-              pCtx.restore();
-              return p.life > 0.05;
-            }
-            p.x += p.vx; p.y += p.vy; p.life -= 0.04;
+            p.x += p.vx; p.y += p.vy; p.vx *= 0.91; p.vy *= 0.91; p.life -= (p.decay || 0.032);
+            const a = Math.max(0, p.life);
+            const spd = Math.hypot(p.vx, p.vy) || 1;
+            const tLen = Math.min(p.length || 12, spd * 2.5) * a;
             pCtx.save();
-            pCtx.globalAlpha = Math.max(0, p.life);
-            pCtx.fillStyle = p.color;
-            pCtx.beginPath(); pCtx.arc(p.x, p.y, 3, 0, Math.PI * 2); pCtx.fill();
+            pCtx.globalAlpha = a;
+            pCtx.strokeStyle = p.color;
+            pCtx.lineWidth = Math.max(1.5, (p.size || 3) * a);
+            pCtx.lineCap = 'round';
+            pCtx.beginPath(); pCtx.moveTo(p.x, p.y); pCtx.lineTo(p.x - (p.vx / spd) * tLen, p.y - (p.vy / spd) * tLen); pCtx.stroke();
             pCtx.restore();
-            return p.life > 0.05;
+            return p.life > 0.04;
           });
 
-          if (st.t > 125) resetStoneSim();
+          if (st.t > (skinId === 'phoenix' ? 152 : 125)) resetStoneSim();
         } else {
           // 바둑판 스킨 미리보기: 실제 보드판 + 위를 구르는 흑·백돌 시인성 확인
           pCtx.drawImage(boardCanvas, 60, 140, 680, 520, 0, 0, 480, 300);
@@ -7107,6 +7065,55 @@
       return list;
     }
 
+    function spawnOneVsOneRandomObstacles() {
+      const pool = ['tire', 'bomb', 'boost', 'magnet', 'portal'];
+      const boostAngles = [-Math.PI / 2, Math.PI / 2, -Math.PI / 4, Math.PI / 4, -3 * Math.PI / 4, 3 * Math.PI / 4, 0, Math.PI];
+      const radii = { tire: 24, bomb: 19, boost: 26, magnet: 22, portal: 22 };
+      const labels = { tire: '타이어', bomb: '폭탄', boost: '화살표', magnet: '자석', portal: '포털' };
+
+      // 3개의 랜덤 장애물 구성 (포털이 뽑히면 반드시 2개 쌍 + 다른 장애물 1개)
+      const chosenTypes = [];
+      const first = pool[Math.floor(Math.random() * pool.length)];
+      if (first === 'portal') {
+        const nonPortal = pool.filter(t => t !== 'portal');
+        chosenTypes.push('portal', 'portal', nonPortal[Math.floor(Math.random() * nonPortal.length)]);
+      } else {
+        chosenTypes.push(first);
+        const nonPortal = pool.filter(t => t !== 'portal');
+        chosenTypes.push(nonPortal[Math.floor(Math.random() * nonPortal.length)]);
+        chosenTypes.push(nonPortal[Math.floor(Math.random() * nonPortal.length)]);
+      }
+
+      const list = [];
+      let nextId = Date.now() % 100000;
+      const usedNames = new Set();
+      for (const type of chosenTypes) {
+        const r = radii[type] || 22;
+        let placed = false;
+        for (let tries = 0; tries < 80; tries++) {
+          const ox = Math.round(BOARD_MIN + 72 + Math.random() * (BOARD_SIZE - 144));
+          const oy = Math.round(BOARD_MIN + 72 + Math.random() * (BOARD_SIZE - 144));
+          const nearStone = state.stones.some(s => s.status === 'active' && Math.hypot(s.x - ox, s.y - oy) < s.radius + r + 44);
+          const nearObs = list.some(o => Math.hypot(o.x - ox, o.y - oy) < o.radius + r + 52);
+          if (!nearStone && !nearObs) {
+            const obs = { id: nextId++, type, x: ox, y: oy, radius: r, active: true };
+            if (type === 'boost') obs.angle = boostAngles[Math.floor(Math.random() * boostAngles.length)];
+            list.push(obs);
+            usedNames.add(labels[type] || type);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed && type === 'portal') {
+          // 포털 쌍이 깨지지 않도록 기존 포털 제거
+          for (let i = list.length - 1; i >= 0; i--) {
+            if (list[i].type === 'portal') list.splice(i, 1);
+          }
+        }
+      }
+      return { list, summary: Array.from(usedNames).join('·') };
+    }
+
     function formatObstacleSummary(types) {
       const names = [];
       if (types && types.tire) names.push('타이어 5개');
@@ -7715,8 +7722,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
-      state.suddenDeathLevel = 0;
-      state.suddenDeathType = null;
+      state.oneVsOneObstacleSpawned = false;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7759,8 +7765,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
-      state.suddenDeathLevel = 0;
-      state.suddenDeathType = null;
+      state.oneVsOneObstacleSpawned = false;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -7944,21 +7949,14 @@
         }
       }
       state.stones = hydrateStones(data.stones);
+      const prevObsMode = Boolean(state.obstacleMode);
+      const prev1v1Obs = Boolean(state.oneVsOneObstacleSpawned);
       if (typeof data.obstacleMode === 'boolean') state.obstacleMode = data.obstacleMode;
       if (Array.isArray(data.obstacles)) state.obstacles = data.obstacles.map(o => ({ ...o }));
-      const prevSd = Number(state.suddenDeathLevel) || 0;
-      const nextSd = Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(data.suddenDeathLevel) || 0));
-      state.suddenDeathType = data.suddenDeathType || null;
-      state.suddenDeathLevel = nextSd;
-      if (nextSd > prevSd && state.suddenDeathType) {
-        const sdLabels = {
-          shrink:     nextSd === 1 ? '서든데스 [전장 축소] 판이 좁아집니다!' : `전장 축소 ${nextSd}단계!`,
-          giant:      nextSd === 1 ? '서든데스 [거인 결투] 돌 거대화 & 폭풍 넉백!' : `거인 결투 ${nextSd}단계! 파워 증폭!`,
-          bomb_drop:  nextSd === 1 ? '서든데스 [폭탄 낙하] 판 위에 폭탄 투하!' : `폭탄 추가 낙하! (${nextSd}단계)`,
-          king_stone: '서든데스 [대왕돌 쟁탈전] 황금 대왕돌을 먼저 밀어내세요!'
-        };
-        showBanner(sdLabels[state.suddenDeathType] || '최후의 결전!', nextSd === 1 ? 'epic' : 'danger');
-        if (nextSd === 1) sound.playIgnite();
+      if (typeof data.oneVsOneObstacleSpawned === 'boolean') state.oneVsOneObstacleSpawned = data.oneVsOneObstacleSpawned;
+      if (!prevObsMode && !prev1v1Obs && state.oneVsOneObstacleSpawned && state.obstacleMode && state.obstacles.length > 0) {
+        showBanner('1 vs 1 돌입! 랜덤 장애물 등장!', 'gold');
+        sound.playIgnite();
       }
       updateObstacleButtonUI();
       state.turn = data.turn;
@@ -8036,8 +8034,7 @@
             turnSeq: state.online.lastProcessedShotSeq,
             winner: winner || null,
             winReason: winReason || null,
-            suddenDeathLevel: state.suddenDeathLevel || 0,
-          suddenDeathType: state.suddenDeathType || null,
+            oneVsOneObstacleSpawned: Boolean(state.oneVsOneObstacleSpawned),
             status: winner ? 'finished' : 'playing'
           }
         });
@@ -8054,8 +8051,7 @@
           turnSeq: state.online.lastProcessedShotSeq,
           winner: winner || null,
           winReason: winReason || null,
-          suddenDeathLevel: state.suddenDeathLevel || 0,
-          suddenDeathType: state.suddenDeathType || null,
+          oneVsOneObstacleSpawned: Boolean(state.oneVsOneObstacleSpawned),
           status: winner ? 'finished' : 'playing',
           rematchHost: false,
           rematchGuest: false,
@@ -8411,8 +8407,7 @@
       state.outSequenceCounter = 0;
       state.awakenedBlack = false;
       state.awakenedWhite = false;
-      state.suddenDeathLevel = 0;
-      state.suddenDeathType = null;
+      state.oneVsOneObstacleSpawned = false;
       state.draggingStone = null;
       state.dragPointerId = null;
       state.aiPreview = null;
@@ -8453,18 +8448,12 @@
       return { black, white };
     }
 
-    const SUDDEN_DEATH_MAX_LEVEL = 5;
-    const SUDDEN_DEATH_STEP_PX = 38;
-    const SUDDEN_DEATH_TYPES = ['shrink', 'giant', 'bomb_drop', 'king_stone'];
     function getActiveBoardBounds() {
-      const isShrink = state.suddenDeathType === 'shrink';
-      const lv = isShrink ? Math.max(0, Math.min(SUDDEN_DEATH_MAX_LEVEL, Number(state.suddenDeathLevel) || 0)) : 0;
-      const inset = lv * SUDDEN_DEATH_STEP_PX;
       return {
-        level: lv,
-        inset,
-        min: BOARD_MIN + inset,
-        max: BOARD_MAX - inset
+        level: 0,
+        inset: 0,
+        min: BOARD_MIN,
+        max: BOARD_MAX
       };
     }
 
@@ -9056,85 +9045,8 @@
       const intensity = Math.min(1, impactSpeed / 9.0);
       if (intensity < 0.14) return;
 
-      const SKIN_FX = {
-        phoenix:     { colors: ['#fef08a', '#fb923c', '#ef4444', '#ffffff'], ring: '#fb923c', glyph: '🔥', count: 22 },
-        sakura:      { colors: ['#f9a8d4', '#fbcfe8', '#f472b6'], ring: '#f9a8d4', glyph: '🌸', count: 12 },
-        cyber:       { colors: ['#22d3ee', '#e879f9', '#38bdf8'], ring: '#22d3ee', glyph: '⚡', count: 14 },
-        rat:         { colors: ['#e2e8f0', '#94a3b8', '#f472b6'], ring: '#cbd5e1', glyph: '✨', count: 11 },
-        ox:          { colors: ['#facc15', '#b45309', '#fef3c7'], ring: '#f59e0b', glyph: '💥', count: 13 },
-        snake:       { colors: ['#34d399', '#10b981', '#fef08a'], ring: '#34d399', glyph: '✨', count: 13 },
-        horse:       { colors: ['#fb923c', '#f97316', '#fef3c7'], ring: '#fb923c', glyph: '💨', count: 14 },
-        sheep:       { colors: ['#fef3c7', '#e2e8f0', '#fbcfe8'], ring: '#fde68a', glyph: '☁️', count: 11 },
-        monkey:      { colors: ['#fde047', '#facc15', '#fb923c'], ring: '#fde047', glyph: '🍌', count: 15 },
-        rooster:     { colors: ['#fffbeb', '#fde68a', '#f59e0b'], ring: '#fde68a', glyph: '🥚', count: 14 },
-        dog:         { colors: ['#fde047', '#f59e0b', '#ffffff'], ring: '#fbbf24', glyph: '🐾', count: 12 },
-        pig:         { colors: ['#fef08a', '#facc15', '#fbbf24', '#fb7185'], ring: '#facc15', glyph: null, count: 14 },
-        tiger:       { colors: ['#fb923c', '#fef08a', '#ffffff'], ring: '#f97316', glyph: '💥', count: 12 },
-        cat:         { colors: ['#f472b6', '#fbcfe8', '#ffffff'], ring: '#f472b6', glyph: '🐾', count: 10 },
-        panda:       { colors: ['#4ade80', '#22c55e', '#ffffff'], ring: '#4ade80', glyph: '🎋', count: 10 },
-        fox:         { colors: ['#c084fc', '#fb923c', '#f472b6'], ring: '#c084fc', glyph: '✨', count: 13 },
-        rabbit:      { colors: ['#fef08a', '#fde047', '#e0e7ff'], ring: '#fef08a', glyph: '🌙', count: 11 },
-        bear:        { colors: ['#93c5fd', '#fbbf24', '#ffffff'], ring: '#60a5fa', glyph: '💫', count: 12 },
-        owl:         { colors: ['#fbbf24', '#a5b4fc', '#fef3c7'], ring: '#fbbf24', glyph: '🪶', count: 11 },
-        galaxy:      { colors: ['#818cf8', '#c084fc', '#38bdf8'], ring: '#a855f7', glyph: '⭐', count: 14 },
-        gold_dragon: { colors: ['#facc15', '#fef08a', '#f59e0b'], ring: '#facc15', glyph: '🐉', count: 16 }
-      };
-      const fx = SKIN_FX[skinId] || null;
-      if (fx) {
-        state.effects.push({
-          type: 'ring', x, y, radius: 8, maxRadius: (skinId === 'phoenix' ? 48 : 34) + intensity * 58,
-          alpha: 0.92, lineWidth: skinId === 'phoenix' ? 4.2 : 3.4, color: fx.ring
-        });
-        if (skinId === 'phoenix') {
-          state.effects.push({
-            type: 'ring', x, y, radius: 5, maxRadius: 28 + intensity * 38,
-            alpha: 0.95, lineWidth: 2.8, color: '#fef08a'
-          });
-          const fCount = intensity > 0.45 ? 12 : 7;
-          for (let f = 0; f < fCount; f++) {
-            const ang = (Math.PI * 2 * f) / fCount + (Math.random() - 0.5) * 0.45;
-            const spd = (1.4 + Math.random() * 4.2) * (0.55 + intensity * 0.7);
-            state.effects.push({
-              type: 'flame', x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
-              size: 10 + Math.random() * 9 * (0.6 + intensity * 0.6),
-              life: 1, decay: 0.026 + Math.random() * 0.016
-            });
-          }
-        } else if (skinId === 'pig') {
-          const cCount = intensity > 0.45 ? 14 : 9;
-          for (let c = 0; c < cCount; c++) {
-            const ang = (Math.PI * 2 * c) / cCount + (Math.random() - 0.5) * 0.42;
-            const spd = (2.0 + Math.random() * 4.8) * (0.55 + intensity * 0.65);
-            state.effects.push({
-              type: 'coin', x, y,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.0,
-              r: 5.5 + Math.random() * 2.8,
-              spin: Math.random() * Math.PI * 2,
-              spinSpeed: 0.24 + Math.random() * 0.22,
-              life: 1, decay: 0.020 + Math.random() * 0.010
-            });
-          }
-        }
-        for (let i = 0; i < fx.count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = (2.0 + Math.random() * 6.5) * (0.5 + intensity);
-          state.effects.push({
-            type: 'spark', x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-            life: 1, decay: 0.036 + Math.random() * 0.03, size: 2.5 + Math.random() * 2.8,
-            length: 9 + intensity * 14,
-            color: fx.colors[i % fx.colors.length]
-          });
-        }
-        const gCount = (skinId === 'monkey' || skinId === 'rooster') ? (intensity > 0.4 ? 5 : 3) : (intensity > 0.45 ? 3 : 2);
-        for (let g = 0; g < gCount; g++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 1.6 + Math.random() * 3.4;
-          state.effects.push({
-            type: 'glyph', x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
-            life: 1, decay: 0.028 + Math.random() * 0.015,
-            size: 13 + Math.random() * 6, glyph: fx.glyph
-          });
-        }
+      if (skinId && skinId !== 'classic') {
+        spawnSkinPropBurst(state.effects, skinId, x, y, intensity, false);
       }
 
       state.effects.push({ type: 'flash', x, y, radius: 10 + intensity * 24, life: 1, decay: 0.18 });
@@ -9191,6 +9103,8 @@
         } else if (ef.type === 'spark' || ef.type === 'glyph') {
           ef.x += ef.vx; ef.y += ef.vy; ef.vx *= 0.89; ef.vy *= 0.89; ef.life -= ef.decay;
           if (ef.life <= 0) state.effects.splice(i, 1);
+        } else if (ef.type === 'prop') {
+          if (!updateSkinPropParticle(ef)) state.effects.splice(i, 1);
         } else if (ef.type === 'coin') {
           ef.x += ef.vx; ef.y += ef.vy;
           ef.vx *= 0.96; ef.vy += 0.14;
@@ -9270,14 +9184,11 @@
 
               const velAlongNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
               if (velAlongNormal < 0) {
-                const massA = a.team === 'king' ? 2.4 : (isAwakenedStone(a) ? 1.65 : 1.0);
-                const massB = b.team === 'king' ? 2.4 : (isAwakenedStone(b) ? 1.65 : 1.0);
+                const massA = isAwakenedStone(a) ? 1.65 : 1.0;
+                const massB = isAwakenedStone(b) ? 1.65 : 1.0;
                 const invA = 1 / massA;
                 const invB = 1 / massB;
-                const effRest = (state.suddenDeathType === 'giant' && state.suddenDeathLevel > 0)
-                  ? Math.min(1.55, RESTITUTION * (1.35 + state.suddenDeathLevel * 0.12))
-                  : RESTITUTION;
-                const jImp = -(1 + effRest) * velAlongNormal / (invA + invB);
+                const jImp = -(1 + RESTITUTION) * velAlongNormal / (invA + invB);
                 a.vx -= jImp * invA * nx; a.vy -= jImp * invA * ny;
                 b.vx += jImp * invB * nx; b.vy += jImp * invB * ny;
 
@@ -9504,73 +9415,22 @@
 
       const nextTurn = state.turn === 'black' ? 'white' : 'black';
 
-      const kingStone = state.stones.find(s => s.team === 'king');
-      if (!winner && kingStone && kingStone.status !== 'active') {
-        winner = state.turnShotBy || 'black';
-        winReason = 'king_ko';
-        showBanner('황금 대왕돌 격파! 즉시 승리!', 'epic');
-      }
-
-      const canAdvanceSd = !winner && black === 1 && white === 1 &&
+      // 장애물 없이 플레이 중 서로 돌이 1개씩만 남으면 랜덤 장애물 자동 생성 (1회)
+      const canSpawn1v1Obstacles = !winner && black === 1 && white === 1 &&
+        !state.obstacleMode && !state.oneVsOneObstacleSpawned &&
         !(state.mode === 'online' && state.online.isWaitingInGame) &&
         (state.mode !== 'online' || state.turnShotBy === state.online.myTeam);
-      if (canAdvanceSd && (Number(state.suddenDeathLevel) || 0) < SUDDEN_DEATH_MAX_LEVEL) {
-        if (!state.suddenDeathType) {
-          state.suddenDeathType = SUDDEN_DEATH_TYPES[Math.floor(Math.random() * SUDDEN_DEATH_TYPES.length)];
-        }
-        state.suddenDeathLevel = (Number(state.suddenDeathLevel) || 0) + 1;
-        const lv = state.suddenDeathLevel;
-
-        if (state.suddenDeathType === 'shrink') {
-          const nb = getActiveBoardBounds();
-          const pad = STONE_RADIUS + 6;
-          for (const s of state.stones) {
-            if (s.status !== 'active') continue;
-            if (s.x < nb.min + pad) s.x = nb.min + pad;
-            else if (s.x > nb.max - pad) s.x = nb.max - pad;
-            if (s.y < nb.min + pad) s.y = nb.min + pad;
-            else if (s.y > nb.max - pad) s.y = nb.max - pad;
-          }
-          showBanner(lv === 1 ? '서든데스 [전장 축소] 판이 좁아집니다!' : `전장 축소 ${lv}단계!`, lv === 1 ? 'epic' : 'danger');
-        } else if (state.suddenDeathType === 'giant') {
-          const giantR = Math.round(STONE_RADIUS * (1 + lv * 0.11) * 10) / 10;
-          for (const s of state.stones) {
-            if (s.status === 'active' && s.team !== 'king') s.radius = giantR;
-          }
-          showBanner(lv === 1 ? '서든데스 [거인 결투] 돌 거대화 & 폭풍 넉백!' : `거인 결투 ${lv}단계! 파워 증폭!`, lv === 1 ? 'epic' : 'danger');
-        } else if (state.suddenDeathType === 'bomb_drop') {
+      if (canSpawn1v1Obstacles) {
+        const spawned = spawnOneVsOneRandomObstacles();
+        if (spawned.list.length > 0) {
           state.obstacleMode = true;
-          if (!Array.isArray(state.obstacles)) state.obstacles = [];
-          let bx = LOGICAL_SIZE / 2, by = LOGICAL_SIZE / 2;
-          for (let tries = 0; tries < 25; tries++) {
-            const cx = BOARD_MIN + 75 + Math.random() * (BOARD_SIZE - 150);
-            const cy = BOARD_MIN + 75 + Math.random() * (BOARD_SIZE - 150);
-            const tooCloseStone = state.stones.some(s => s.status === 'active' && Math.hypot(s.x - cx, s.y - cy) < s.radius + 54);
-            const tooCloseObs = state.obstacles.some(o => o.active && Math.hypot(o.x - cx, o.y - cy) < 56);
-            if (!tooCloseStone && !tooCloseObs) { bx = cx; by = cy; break; }
-          }
-          state.obstacles.push({ id: Date.now() + Math.floor(Math.random() * 999), type: 'bomb', x: Math.round(bx), y: Math.round(by), radius: 19, active: true });
-          showBanner(lv === 1 ? '서든데스 [폭탄 낙하] 판 위에 폭탄 투하!' : `폭탄 추가 낙하! (${lv}단계)`, lv === 1 ? 'epic' : 'danger');
-        } else if (state.suddenDeathType === 'king_stone' && lv === 1) {
-          let kx = LOGICAL_SIZE / 2, ky = LOGICAL_SIZE / 2;
-          const overlap = state.stones.some(s => s.status === 'active' && Math.hypot(s.x - kx, s.y - ky) < s.radius + 36);
-          if (overlap) {
-            for (let a = 0; a < 8; a++) {
-              const ang = (Math.PI * 2 * a) / 8;
-              const tx = LOGICAL_SIZE / 2 + Math.cos(ang) * 78;
-              const ty = LOGICAL_SIZE / 2 + Math.sin(ang) * 78;
-              if (!state.stones.some(s => s.status === 'active' && Math.hypot(s.x - tx, s.y - ty) < s.radius + 36)) {
-                kx = tx; ky = ty; break;
-              }
-            }
-          }
-          state.stones.push({
-            id: 999, team: 'king', x: Math.round(kx), y: Math.round(ky),
-            vx: 0, vy: 0, radius: 28, status: 'active', outOrder: 0, fallProgress: 0, hitFlash: 0, trail: []
-          });
-          showBanner('서든데스 [대왕돌 쟁탈전] 황금 대왕돌을 먼저 밀어내세요!', 'epic');
+          state.oneVsOneObstacleSpawned = true;
+          state.obstacles = spawned.list;
+          updateObstacleButtonUI();
+          showBanner('1 vs 1 돌입! 랜덤 장애물 등장!', 'gold');
+          if (spawned.summary) showToast(`판 위에 ${spawned.summary} 장애물이 생성되었습니다!`, 'info');
+          sound.playIgnite();
         }
-        if (lv === 1) sound.playIgnite();
       }
 
       if (state.mode === 'online') {
@@ -9579,8 +9439,7 @@
             state.stones = hydrateStones(generateInitialStones(state.formation, state.stoneCount));
             state.awakenedBlack = false;
             state.awakenedWhite = false;
-            state.suddenDeathLevel = 0;
-      state.suddenDeathType = null;
+            state.oneVsOneObstacleSpawned = false;
             showBanner('연습 판 초기화!', 'gold');
           }
           state.turn = state.online.myTeam || 'black';
@@ -10433,121 +10292,149 @@
         drawSparkStar(0.38 * r, 0.30 * r, 0.14 * r, '#fde047');
         drawSparkStar(0.36 * r, -0.34 * r, 0.09 * r, '#f9a8d4');
       } else if (skinId === 'phoenix') {
-        // 최고위 신수 '주작의 불꽃': 황금 태양륜 + 3단 비천(飛天) 불사조 날개 + 우아한 3갈래 꼬리깃 + 봉황 관모 & 태양핵
-        const goldHi = isBlack ? '#fef9c3' : '#fffbeb';
-        const goldMid = isBlack ? '#fde047' : '#f59e0b';
+        // 최고위 신수 '주작의 불꽃': 비상하는 주작(飛翔 朱雀) — 8각 태양륜 + 4단 화염 날갯깃(미세 날갯짓) + S자 고고한 목·부리·3관모 + 3갈래 봉황 미우(눈무늬)
+        const liveT = (typeof state !== 'undefined' && state.time) ? state.time : 0;
+        const wingBreath = Math.sin(liveT * 0.11) * 0.045;
+        const goldHi = isBlack ? '#ffffff' : '#fffbeb';
+        const goldBright = isBlack ? '#fef08a' : '#f59e0b';
         const blazeA = isBlack ? '#fb923c' : '#ea580c';
         const blazeB = isBlack ? '#dc2626' : '#991b1b';
 
-        // 1) 은은한 내부 태양 광배 + 황금 세공 링
-        const innerHalo = ctx.createRadialGradient(0, -0.05 * r, 0.05 * r, 0, 0, 0.82 * r);
-        innerHalo.addColorStop(0, isBlack ? 'rgba(254, 240, 138, 0.34)' : 'rgba(251, 146, 60, 0.28)');
-        innerHalo.addColorStop(0.65, isBlack ? 'rgba(239, 68, 68, 0.14)' : 'rgba(220, 38, 38, 0.12)');
+        // 1) 찬란한 내부 태양 광배 + 8방위 황금 태양륜
+        const innerHalo = ctx.createRadialGradient(0, -0.06 * r, 0.04 * r, 0, 0, 0.88 * r);
+        innerHalo.addColorStop(0, isBlack ? 'rgba(255, 251, 235, 0.44)' : 'rgba(251, 146, 60, 0.34)');
+        innerHalo.addColorStop(0.55, isBlack ? 'rgba(249, 115, 22, 0.20)' : 'rgba(220, 38, 38, 0.16)');
         innerHalo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = innerHalo;
-        ctx.beginPath(); ctx.arc(0, 0, 0.82 * r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 0.88 * r, 0, Math.PI * 2); ctx.fill();
 
-        ctx.strokeStyle = isBlack ? 'rgba(253, 224, 71, 0.55)' : 'rgba(220, 38, 38, 0.45)';
-        ctx.lineWidth = Math.max(1.0, r * 0.042);
-        ctx.beginPath(); ctx.arc(0, 0, 0.80 * r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = isBlack ? 'rgba(254, 240, 138, 0.65)' : 'rgba(220, 38, 38, 0.50)';
+        ctx.lineWidth = Math.max(0.95, r * 0.038);
+        ctx.beginPath(); ctx.arc(0, 0, 0.82 * r, 0, Math.PI * 2); ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const a = (Math.PI * 2 * k) / 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 0.77 * r, Math.sin(a) * 0.77 * r);
+          ctx.lineTo(Math.cos(a) * 0.86 * r, Math.sin(a) * 0.86 * r);
+          ctx.stroke();
+        }
 
-        // 2) 좌우 대칭 3단 비천 불꽃 날개 (그라데이션 면 채우기 + 금빛 깃털 하이라이트)
-        const drawWingSide = (dir) => {
+        // 2) 좌우 비천 4단 불꽃 날개 (각 깃털이 날렵하게 뻗어 올라가는 입체 작화)
+        const drawPlumeWing = (dir) => {
           ctx.save();
           ctx.scale(dir, 1);
-          const wg = ctx.createLinearGradient(0, 0.35 * r, 0.72 * r, -0.58 * r);
+          ctx.rotate(-wingBreath);
+          const wg = ctx.createLinearGradient(0, 0.25 * r, 0.78 * r, -0.62 * r);
           wg.addColorStop(0, blazeB);
-          wg.addColorStop(0.5, blazeA);
-          wg.addColorStop(1, goldMid);
+          wg.addColorStop(0.45, blazeA);
+          wg.addColorStop(0.82, goldBright);
+          wg.addColorStop(1, goldHi);
 
-          // 외측 주익 (가장 크고 유려하게 치솟는 불꽃 날개)
+          // 제1 주익 (가장 높이 치솟는 상단 불꽃 날개)
           ctx.fillStyle = wg;
           ctx.beginPath();
-          ctx.moveTo(0.04 * r, 0.28 * r);
-          ctx.bezierCurveTo(0.56 * r, 0.34 * r, 0.80 * r, -0.10 * r, 0.62 * r, -0.50 * r);
-          ctx.bezierCurveTo(0.52 * r, -0.26 * r, 0.34 * r, -0.02 * r, 0.08 * r, 0.08 * r);
+          ctx.moveTo(0.05 * r, 0.16 * r);
+          ctx.bezierCurveTo(0.42 * r, 0.04 * r, 0.62 * r, -0.34 * r, 0.56 * r, -0.64 * r);
+          ctx.bezierCurveTo(0.44 * r, -0.40 * r, 0.28 * r, -0.18 * r, 0.06 * r, -0.04 * r);
           ctx.closePath();
           ctx.fill();
 
-          // 중측 깃털 (날렵한 이중 화염 깃)
+          // 제2 주익 (넓고 힘차게 펼쳐진 외측 화염 날개)
           ctx.fillStyle = isBlack ? '#f97316' : '#dc2626';
           ctx.beginPath();
-          ctx.moveTo(0.06 * r, 0.18 * r);
-          ctx.bezierCurveTo(0.46 * r, 0.10 * r, 0.58 * r, -0.28 * r, 0.38 * r, -0.58 * r);
-          ctx.bezierCurveTo(0.32 * r, -0.30 * r, 0.20 * r, -0.08 * r, 0.04 * r, 0.02 * r);
+          ctx.moveTo(0.06 * r, 0.22 * r);
+          ctx.bezierCurveTo(0.56 * r, 0.16 * r, 0.84 * r, -0.14 * r, 0.74 * r, -0.44 * r);
+          ctx.bezierCurveTo(0.60 * r, -0.18 * r, 0.38 * r, 0.00 * r, 0.08 * r, 0.06 * r);
           ctx.closePath();
           ctx.fill();
 
-          // 내측 하부 보조깃
-          ctx.fillStyle = goldMid;
+          // 제3 중익 (중간 금빛 화염 깃)
+          ctx.fillStyle = goldBright;
           ctx.beginPath();
-          ctx.moveTo(0.05 * r, 0.32 * r);
-          ctx.bezierCurveTo(0.36 * r, 0.44 * r, 0.64 * r, 0.24 * r, 0.72 * r, -0.02 * r);
-          ctx.bezierCurveTo(0.54 * r, 0.16 * r, 0.32 * r, 0.24 * r, 0.06 * r, 0.22 * r);
+          ctx.moveTo(0.06 * r, 0.26 * r);
+          ctx.bezierCurveTo(0.46 * r, 0.30 * r, 0.76 * r, 0.12 * r, 0.78 * r, -0.12 * r);
+          ctx.bezierCurveTo(0.58 * r, 0.06 * r, 0.36 * r, 0.14 * r, 0.08 * r, 0.15 * r);
           ctx.closePath();
           ctx.fill();
 
-          // 금빛 날개선 세공 하이라이트
+          // 제4 하부 보조깃
+          ctx.fillStyle = blazeB;
+          ctx.beginPath();
+          ctx.moveTo(0.05 * r, 0.30 * r);
+          ctx.bezierCurveTo(0.34 * r, 0.42 * r, 0.58 * r, 0.34 * r, 0.64 * r, 0.16 * r);
+          ctx.bezierCurveTo(0.46 * r, 0.24 * r, 0.26 * r, 0.26 * r, 0.06 * r, 0.22 * r);
+          ctx.closePath();
+          ctx.fill();
+
+          // 날개 깃대 백금빛 하이라이트
           ctx.strokeStyle = goldHi;
-          ctx.lineWidth = Math.max(0.85, r * 0.036);
+          ctx.lineWidth = Math.max(0.8, r * 0.032);
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(0.10 * r, 0.20 * r);
-          ctx.bezierCurveTo(0.46 * r, 0.16 * r, 0.66 * r, -0.14 * r, 0.60 * r, -0.46 * r);
-          ctx.moveTo(0.08 * r, 0.10 * r);
-          ctx.bezierCurveTo(0.34 * r, -0.02 * r, 0.46 * r, -0.26 * r, 0.37 * r, -0.54 * r);
+          ctx.moveTo(0.10 * r, 0.14 * r); ctx.bezierCurveTo(0.42 * r, 0.00 * r, 0.58 * r, -0.32 * r, 0.54 * r, -0.58 * r);
+          ctx.moveTo(0.10 * r, 0.20 * r); ctx.bezierCurveTo(0.50 * r, 0.12 * r, 0.74 * r, -0.14 * r, 0.70 * r, -0.38 * r);
           ctx.stroke();
           ctx.restore();
         };
-        drawWingSide(-1);
-        drawWingSide(1);
+        drawPlumeWing(-1);
+        drawPlumeWing(1);
 
-        // 3) 하단 우아한 주작 3갈래 꼬리깃 (봉황 미우)
-        ctx.fillStyle = blazeA;
-        ctx.beginPath();
-        ctx.moveTo(0, 0.22 * r);
-        ctx.quadraticCurveTo(0.11 * r, 0.50 * r, 0, 0.72 * r);
-        ctx.quadraticCurveTo(-0.11 * r, 0.50 * r, 0, 0.22 * r);
-        ctx.fill();
-        ctx.strokeStyle = goldMid;
-        ctx.lineWidth = Math.max(1.1, r * 0.052);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-0.04 * r, 0.30 * r); ctx.quadraticCurveTo(-0.24 * r, 0.54 * r, -0.34 * r, 0.62 * r);
-        ctx.moveTo(0.04 * r, 0.30 * r);  ctx.quadraticCurveTo(0.24 * r, 0.54 * r, 0.34 * r, 0.62 * r);
-        ctx.stroke();
+        // 3) 하단 우아하게 물결치는 3갈래 봉황 꼬리깃 + 황금 눈무늬(미우)
+        const drawTailRibbon = (cx1, cy1, ex, ey, w) => {
+          ctx.strokeStyle = blazeA;
+          ctx.lineWidth = Math.max(1.2, r * w);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0.26 * r);
+          ctx.quadraticCurveTo(cx1 * r, cy1 * r, ex * r, ey * r);
+          ctx.stroke();
+          ctx.fillStyle = goldBright;
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, Math.max(1.3, r * 0.068), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = blazeB;
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, Math.max(0.7, r * 0.032), 0, Math.PI * 2); ctx.fill();
+        };
+        drawTailRibbon(-0.26, 0.52, -0.38, 0.66, 0.055);
+        drawTailRibbon(0.26, 0.52, 0.38, 0.66, 0.055);
+        drawTailRibbon(0.05, 0.56, 0, 0.74, 0.065);
 
-        // 4) 중앙 주작 몸통 & 고고한 목·부리 실루엣 + 3관모(왕관 깃)
-        const bodyG = ctx.createLinearGradient(0, -0.68 * r, 0, 0.34 * r);
+        // 4) 고고한 S자 목선 & 날카로운 주작 머리·부리 + 3갈래 황금 관모
+        const bodyG = ctx.createLinearGradient(0, -0.68 * r, 0, 0.36 * r);
         bodyG.addColorStop(0, goldHi);
-        bodyG.addColorStop(0.38, goldMid);
+        bodyG.addColorStop(0.32, goldBright);
+        bodyG.addColorStop(0.72, blazeA);
         bodyG.addColorStop(1, blazeB);
         ctx.fillStyle = bodyG;
         ctx.beginPath();
-        ctx.moveTo(0, -0.64 * r);
-        ctx.bezierCurveTo(0.14 * r, -0.44 * r, 0.16 * r, -0.08 * r, 0.10 * r, 0.28 * r);
-        ctx.lineTo(0, 0.38 * r);
-        ctx.lineTo(-0.10 * r, 0.28 * r);
-        ctx.bezierCurveTo(-0.16 * r, -0.08 * r, -0.14 * r, -0.44 * r, 0, -0.64 * r);
+        ctx.moveTo(0.02 * r, -0.62 * r);
+        ctx.quadraticCurveTo(0.16 * r, -0.56 * r, 0.22 * r, -0.50 * r); // 날카로운 부리 끝
+        ctx.quadraticCurveTo(0.12 * r, -0.44 * r, 0.11 * r, -0.32 * r);
+        ctx.bezierCurveTo(0.17 * r, -0.10 * r, 0.15 * r, 0.16 * r, 0, 0.38 * r);
+        ctx.bezierCurveTo(-0.15 * r, 0.16 * r, -0.16 * r, -0.12 * r, -0.09 * r, -0.36 * r);
+        ctx.quadraticCurveTo(-0.12 * r, -0.56 * r, 0.02 * r, -0.62 * r);
         ctx.closePath();
         ctx.fill();
 
-        // 주작 3갈래 황금 관모 (Crest)
+        // 주작 황금 눈동자
+        ctx.fillStyle = isBlack ? '#dc2626' : '#fef08a';
+        ctx.beginPath(); ctx.arc(0.06 * r, -0.50 * r, Math.max(1.0, r * 0.042), 0, Math.PI * 2); ctx.fill();
+
+        // 뒤로 우아하게 흐르는 3갈래 관모 (황금 벼슬깃)
         ctx.strokeStyle = goldHi;
-        ctx.lineWidth = Math.max(1.0, r * 0.045);
+        ctx.lineWidth = Math.max(0.95, r * 0.042);
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(0, -0.58 * r); ctx.lineTo(0, -0.76 * r);
-        ctx.moveTo(-0.04 * r, -0.54 * r); ctx.quadraticCurveTo(-0.16 * r, -0.66 * r, -0.22 * r, -0.72 * r);
-        ctx.moveTo(0.04 * r, -0.54 * r);  ctx.quadraticCurveTo(0.16 * r, -0.66 * r, 0.22 * r, -0.72 * r);
+        ctx.moveTo(-0.02 * r, -0.58 * r); ctx.quadraticCurveTo(-0.16 * r, -0.76 * r, -0.32 * r, -0.72 * r);
+        ctx.moveTo(-0.04 * r, -0.53 * r); ctx.quadraticCurveTo(-0.18 * r, -0.66 * r, -0.28 * r, -0.60 * r);
+        ctx.moveTo(0.01 * r, -0.60 * r);  ctx.quadraticCurveTo(-0.04 * r, -0.78 * r, -0.16 * r, -0.80 * r);
         ctx.stroke();
 
         // 5) 가슴 중앙의 빛나는 태양 보옥 (Solar Core Gem)
-        const coreG = ctx.createRadialGradient(-0.02 * r, -0.10 * r, 0.01 * r, 0, -0.08 * r, 0.14 * r);
+        const coreG = ctx.createRadialGradient(-0.02 * r, -0.06 * r, 0.01 * r, 0, -0.04 * r, 0.15 * r);
         coreG.addColorStop(0, '#ffffff');
-        coreG.addColorStop(0.45, '#fef08a');
+        coreG.addColorStop(0.42, '#fef08a');
         coreG.addColorStop(1, '#ef4444');
         ctx.fillStyle = coreG;
-        ctx.beginPath(); ctx.arc(0, -0.08 * r, 0.11 * r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -0.04 * r, 0.12 * r, 0, Math.PI * 2); ctx.fill();
       } else if (skinId === 'gold_dragon') {
         const hornCol = isBlack ? '#facc15' : '#92400e';
         const eyeCol = isBlack ? '#fef08a' : '#dc2626';
@@ -10897,6 +10784,513 @@
       tCtx.restore();
     }
 
+    const STONE_FX_CONFIG = {
+      jade:        { kind: 'crystal',    ring: '#34d399', inner: '#a7f3d0', colors: ['#6ee7b7','#10b981','#d1fae5','#ffffff'], propCount: 11, sparkCount: 14 },
+      cobalt:      { kind: 'crystal',    ring: '#38bdf8', inner: '#bae6fd', colors: ['#7dd3fc','#2563eb','#e0f2fe','#ffffff'], propCount: 11, sparkCount: 14 },
+      amber:       { kind: 'crystal',    ring: '#f59e0b', inner: '#fef08a', colors: ['#fcd34d','#d97706','#fef3c7','#ffffff'], propCount: 11, sparkCount: 14 },
+      ruby:        { kind: 'crystal',    ring: '#f43f5e', inner: '#fecdd3', colors: ['#fb7185','#dc2626','#ffe4e6','#ffffff'], propCount: 12, sparkCount: 16 },
+      amethyst:    { kind: 'crystal',    ring: '#a855f7', inner: '#e9d5ff', colors: ['#c084fc','#7e22ce','#f3e8ff','#ffffff'], propCount: 12, sparkCount: 16 },
+      obsidian:    { kind: 'obsidian',   ring: '#e2e8f0', inner: '#ffffff', colors: ['#ffffff','#cbd5e1','#475569','#f8fafc'], propCount: 12, sparkCount: 16 },
+      emerald:     { kind: 'emerald',    ring: '#10b981', inner: '#fde047', colors: ['#34d399','#facc15','#fef08a','#ffffff'], propCount: 12, sparkCount: 16 },
+      sakura:      { kind: 'petal',      ring: '#f472b6', inner: '#fbcfe8', colors: ['#f9a8d4','#fbcfe8','#f472b6','#fff1f2'], propCount: 14, sparkCount: 14 },
+      cyber:       { kind: 'bolt',       ring: '#22d3ee', inner: '#e879f9', colors: ['#22d3ee','#e879f9','#38bdf8','#ffffff'], propCount: 11, sparkCount: 18 },
+      cat:         { kind: 'paw',        ring: '#f472b6', inner: '#fce7f3', colors: ['#f472b6','#fbcfe8','#ffffff','#fda4af'], propCount: 9,  sparkCount: 14 },
+      panda:       { kind: 'leaf',       ring: '#22c55e', inner: '#bbf7d0', colors: ['#4ade80','#16a34a','#bbf7d0','#ffffff'], propCount: 13, sparkCount: 14 },
+      fox:         { kind: 'foxfire',    ring: '#c084fc', inner: '#fb923c', colors: ['#c084fc','#f472b6','#fb923c','#fef08a'], propCount: 12, sparkCount: 16 },
+      rat:         { kind: 'cheese',     ring: '#fde047', inner: '#e2e8f0', colors: ['#fde047','#facc15','#e2e8f0','#ffffff'], propCount: 10, sparkCount: 14 },
+      ox:          { kind: 'rock',       ring: '#f59e0b', inner: '#fef3c7', colors: ['#facc15','#d97706','#b45309','#fef3c7'], propCount: 12, sparkCount: 18 },
+      tiger:       { kind: 'claw',       ring: '#f97316', inner: '#fef08a', colors: ['#fb923c','#facc15','#fef08a','#ffffff'], propCount: 4,  sparkCount: 18 },
+      rabbit:      { kind: 'moon',       ring: '#fde047', inner: '#e0e7ff', colors: ['#fef08a','#fde047','#c7d2fe','#ffffff'], propCount: 10, sparkCount: 15 },
+      gold_dragon: { kind: 'dragon_orb', ring: '#facc15', inner: '#fef9c3', colors: ['#facc15','#fef08a','#f97316','#ffffff'], propCount: 12, sparkCount: 20 },
+      snake:       { kind: 'drop',       ring: '#10b981', inner: '#a7f3d0', colors: ['#34d399','#10b981','#fef08a','#ffffff'], propCount: 12, sparkCount: 15 },
+      horse:       { kind: 'wind',       ring: '#fb923c', inner: '#fef3c7', colors: ['#fb923c','#f97316','#fde047','#ffffff'], propCount: 11, sparkCount: 18 },
+      sheep:       { kind: 'cloud',      ring: '#fde68a', inner: '#ffffff', colors: ['#ffffff','#fef3c7','#e2e8f0','#fbcfe8'], propCount: 11, sparkCount: 14 },
+      monkey:      { kind: 'banana',     ring: '#facc15', inner: '#fef9c3', colors: ['#fde047','#facc15','#fb923c','#ffffff'], propCount: 11, sparkCount: 16 },
+      rooster:     { kind: 'egg',        ring: '#fbbf24', inner: '#fffbeb', colors: ['#fffbeb','#fde68a','#f97316','#ef4444'], propCount: 10, sparkCount: 15 },
+      dog:         { kind: 'paw',        ring: '#f59e0b', inner: '#fef08a', colors: ['#facc15','#f59e0b','#fef3c7','#ffffff'], propCount: 10, sparkCount: 15 },
+      pig:         { kind: 'coin',       ring: '#facc15', inner: '#fef9c3', colors: ['#fef08a','#facc15','#fbbf24','#fb7185'], propCount: 13, sparkCount: 16 },
+      bear:        { kind: 'claw',       ring: '#60a5fa', inner: '#fef08a', colors: ['#93c5fd','#60a5fa','#fde047','#ffffff'], propCount: 4,  sparkCount: 18 },
+      owl:         { kind: 'feather',    ring: '#fbbf24', inner: '#c7d2fe', colors: ['#fde68a','#a5b4fc','#fbbf24','#ffffff'], propCount: 12, sparkCount: 15 },
+      galaxy:      { kind: 'star4',      ring: '#a855f7', inner: '#38bdf8', colors: ['#c084fc','#818cf8','#38bdf8','#ffffff'], propCount: 14, sparkCount: 18 },
+      phoenix:     { kind: 'phoenix',    ring: '#fb923c', inner: '#fef08a', colors: ['#fef08a','#fb923c','#ef4444','#ffffff'], propCount: 12, sparkCount: 24 }
+    };
+
+    function spawnSkinPropBurst(targetArr, skinId, x, y, intensity = 0.85, isPreview = false) {
+      const cfg = STONE_FX_CONFIG[skinId];
+      if (!cfg) return;
+      const mult = isPreview ? 1.0 : (0.65 + intensity * 0.55);
+
+      // 1) 선명한 2중 충격파 링 (외곽 컬러 링 + 내부 하이라이트 링)
+      targetArr.push({
+        type: 'ring', x, y, radius: 10,
+        maxRadius: (skinId === 'phoenix' || skinId === 'gold_dragon' ? 54 : 42) + intensity * 56,
+        alpha: 0.96, lineWidth: 4.2, color: cfg.ring
+      });
+      targetArr.push({
+        type: 'ring', x, y, radius: 5,
+        maxRadius: 26 + intensity * 38,
+        alpha: 0.92, lineWidth: 2.5, color: cfg.inner
+      });
+
+      // 2) 스킨별 굵고 선명한 스파크 광선
+      const sCount = Math.round(cfg.sparkCount * (0.7 + intensity * 0.45));
+      for (let i = 0; i < sCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (2.4 + Math.random() * 6.8) * (0.6 + intensity * 0.65);
+        targetArr.push({
+          type: 'spark', x, y,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+          life: 1, decay: 0.025 + Math.random() * 0.02,
+          size: 3.0 + Math.random() * 2.6,
+          length: 12 + intensity * 16,
+          color: cfg.colors[i % cfg.colors.length]
+        });
+      }
+
+      // 3) 주작의 불꽃 전용: 활활 타오르는 입체 화염구 + 금홍빛 불사조 깃털 + 하늘로 날아오르는 주작 비상(飛翔) 모션!
+      if (cfg.kind === 'phoenix') {
+        const fCount = Math.round((isPreview ? 15 : (intensity > 0.45 ? 16 : 10)));
+        for (let f = 0; f < fCount; f++) {
+          const ang = (Math.PI * 2 * f) / fCount + (Math.random() - 0.5) * 0.45;
+          const spd = (1.6 + Math.random() * 4.6) * mult;
+          targetArr.push({
+            type: 'flame', x, y,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.1,
+            size: 12 + Math.random() * 10 * mult,
+            life: 1, decay: 0.020 + Math.random() * 0.012
+          });
+        }
+        // 불꽃 깃털 살포
+        const featherN = isPreview ? 10 : (intensity > 0.45 ? 10 : 6);
+        for (let k = 0; k < featherN; k++) {
+          const ang = (Math.PI * 2 * k) / featherN + (Math.random() - 0.5) * 0.4;
+          const spd = (2.2 + Math.random() * 4.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'feather', skinId,
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+            r: 7.5 + Math.random() * 3.0,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.10 + Math.random() * 0.12),
+            spin: 0, spinSpeed: 0.15, swayPhase: Math.random() * Math.PI * 2,
+            gravity: -0.02, drag: 0.945,
+            color: k % 2 === 0 ? '#fde047' : '#fb923c',
+            accent: '#ffffff', life: 1, decay: 0.015 + Math.random() * 0.008
+          });
+        }
+        // 충돌 지점에서 날개를 펼치며 하늘로 날아오르는 황금 주작 영혼 모션!
+        targetArr.push({
+          type: 'prop', kind: 'phoenix_rise', skinId,
+          x, y: y + 6,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: isPreview ? -2.05 : -(1.95 + intensity * 0.75),
+          r: isPreview ? 34 : (30 + intensity * 14),
+          rot: 0, rotSpeed: 0,
+          spin: 0, spinSpeed: 0.28,
+          swayPhase: Math.random() * Math.PI * 2,
+          gravity: -0.018, drag: 0.988,
+          color: '#fb923c', accent: '#fef08a',
+          life: 1, decay: 0.0135
+        });
+        return;
+      }
+
+      // 4) 스킨별 고유 입체 오브젝트(Prop) 대량 살포
+      const pCount = Math.max(3, Math.round(cfg.propCount * (isPreview ? 1.0 : (intensity > 0.42 ? 1.05 : 0.72))));
+      for (let i = 0; i < pCount; i++) {
+        const ang = (Math.PI * 2 * i) / pCount + (Math.random() - 0.5) * 0.42;
+        const baseSpd = cfg.kind === 'claw' ? (1.2 + Math.random() * 1.4) : (2.1 + Math.random() * 4.7);
+        const spd = baseSpd * mult;
+        const gravKinds = ['coin', 'banana', 'egg', 'cheese', 'rock', 'crystal', 'obsidian', 'emerald', 'drop'];
+        const floatKinds = ['petal', 'leaf', 'feather', 'cloud', 'foxfire', 'moon'];
+        const hasGrav = gravKinds.includes(cfg.kind);
+        const isFloat = floatKinds.includes(cfg.kind);
+
+        targetArr.push({
+          type: 'prop',
+          kind: cfg.kind,
+          skinId,
+          x: cfg.kind === 'claw' ? x + (Math.random() - 0.5) * 14 : x,
+          y: cfg.kind === 'claw' ? y + (Math.random() - 0.5) * 14 : y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (hasGrav ? 2.1 : (isFloat ? 0.9 : 0)),
+          r: (cfg.kind === 'claw' ? 22 + Math.random() * 10 : (cfg.kind === 'banana' || cfg.kind === 'feather' ? 7.5 + Math.random() * 3.0 : 5.8 + Math.random() * 3.2)),
+          rot: cfg.kind === 'wind' || cfg.kind === 'bolt' ? ang : Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.10 + Math.random() * 0.16),
+          spin: Math.random() * Math.PI * 2,
+          spinSpeed: 0.22 + Math.random() * 0.22,
+          swayPhase: Math.random() * Math.PI * 2,
+          gravity: hasGrav ? 0.14 : (isFloat ? -0.025 : 0),
+          drag: isFloat ? 0.94 : (hasGrav ? 0.965 : 0.93),
+          color: cfg.colors[i % cfg.colors.length],
+          accent: cfg.inner,
+          life: 1,
+          decay: cfg.kind === 'claw' ? 0.036 : (0.017 + Math.random() * 0.009)
+        });
+      }
+    }
+
+    function updateSkinPropParticle(p) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= p.drag;
+      p.vy = p.vy * p.drag + p.gravity;
+      if (p.kind === 'petal' || p.kind === 'leaf' || p.kind === 'feather') {
+        p.swayPhase += 0.16;
+        p.x += Math.cos(p.swayPhase) * 0.55;
+      } else if (p.kind === 'phoenix_rise') {
+        p.swayPhase += 0.12;
+        p.x += Math.sin(p.swayPhase) * 0.65;
+      }
+      p.rot += p.rotSpeed;
+      p.spin += p.spinSpeed;
+      p.life -= p.decay;
+      return p.life > 0.04;
+    }
+
+    function drawSkinPropParticle(tCtx, p) {
+      const a = Math.max(0, Math.min(1, p.life * 1.25));
+      if (a <= 0.01) return;
+      if (p.kind === 'coin') {
+        drawGoldCoin(tCtx, p.x, p.y, p.r, p.spin, a);
+        return;
+      }
+      tCtx.save();
+      tCtx.globalAlpha = a;
+      tCtx.translate(p.x, p.y);
+      const r = p.r;
+
+      if (p.kind === 'banana') {
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = '#fde047';
+        tCtx.strokeStyle = '#ca8a04';
+        tCtx.lineWidth = 1.1;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 1.15, -r * 0.25);
+        tCtx.quadraticCurveTo(0, r * 1.05, r * 1.15, -r * 0.25);
+        tCtx.quadraticCurveTo(0, r * 0.32, -r * 1.15, -r * 0.25);
+        tCtx.closePath();
+        tCtx.fill(); tCtx.stroke();
+        // 바나나 양끝 꼭지
+        tCtx.fillStyle = '#713f12';
+        tCtx.beginPath(); tCtx.arc(-r * 1.12, -r * 0.24, 1.5, 0, Math.PI * 2); tCtx.fill();
+        tCtx.beginPath(); tCtx.arc(r * 1.12, -r * 0.24, 1.3, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'egg') {
+        tCtx.rotate(p.rot);
+        const eg = tCtx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.15);
+        eg.addColorStop(0, '#ffffff');
+        eg.addColorStop(0.55, '#fef3c7');
+        eg.addColorStop(1, '#d97706');
+        tCtx.fillStyle = eg;
+        tCtx.strokeStyle = 'rgba(180, 83, 9, 0.55)';
+        tCtx.lineWidth = 1.0;
+        tCtx.beginPath();
+        tCtx.ellipse(0, 0, r * 0.76, r * 1.05, 0, 0, Math.PI * 2);
+        tCtx.fill(); tCtx.stroke();
+        tCtx.fillStyle = 'rgba(255,255,255,0.85)';
+        tCtx.beginPath(); tCtx.ellipse(-r * 0.22, -r * 0.32, r * 0.18, r * 0.3, -0.35, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'crystal' || p.kind === 'obsidian' || p.kind === 'emerald') {
+        const sx = Math.max(0.28, Math.abs(Math.cos(p.spin)));
+        tCtx.rotate(p.rot);
+        tCtx.scale(sx, 1);
+        tCtx.fillStyle = p.color;
+        tCtx.strokeStyle = '#ffffff';
+        tCtx.lineWidth = 1.0;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 1.25);
+        tCtx.lineTo(r * 0.78, 0);
+        tCtx.lineTo(0, r * 1.25);
+        tCtx.lineTo(-r * 0.78, 0);
+        tCtx.closePath();
+        tCtx.fill(); tCtx.stroke();
+        // 내부 보석 패싯 광택
+        tCtx.fillStyle = 'rgba(255,255,255,0.55)';
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 1.25); tCtx.lineTo(r * 0.35, 0); tCtx.lineTo(0, 0); tCtx.closePath();
+        tCtx.fill();
+      } else if (p.kind === 'petal') {
+        tCtx.rotate(p.rot);
+        const pg = tCtx.createLinearGradient(0, -r, 0, r);
+        pg.addColorStop(0, '#fff1f2');
+        pg.addColorStop(0.55, '#f9a8d4');
+        pg.addColorStop(1, '#ec4899');
+        tCtx.fillStyle = pg;
+        tCtx.beginPath();
+        tCtx.moveTo(0, r * 0.95);
+        tCtx.bezierCurveTo(r * 0.95, r * 0.25, r * 0.85, -r * 0.85, r * 0.18, -r * 0.95);
+        tCtx.lineTo(0, -r * 0.55);
+        tCtx.lineTo(-r * 0.18, -r * 0.95);
+        tCtx.bezierCurveTo(-r * 0.85, -r * 0.85, -r * 0.95, r * 0.25, 0, r * 0.95);
+        tCtx.closePath();
+        tCtx.fill();
+      } else if (p.kind === 'bolt') {
+        tCtx.rotate(p.rot);
+        tCtx.shadowColor = p.color; tCtx.shadowBlur = 8;
+        tCtx.strokeStyle = p.color;
+        tCtx.lineWidth = 2.6;
+        tCtx.lineCap = 'round'; tCtx.lineJoin = 'round';
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 1.3, 0);
+        tCtx.lineTo(-r * 0.35, -r * 0.55);
+        tCtx.lineTo(r * 0.35, r * 0.55);
+        tCtx.lineTo(r * 1.35, -r * 0.1);
+        tCtx.stroke();
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.1; tCtx.stroke();
+      } else if (p.kind === 'paw') {
+        tCtx.rotate(p.rot * 0.45);
+        tCtx.fillStyle = p.color;
+        tCtx.strokeStyle = 'rgba(0,0,0,0.35)';
+        tCtx.lineWidth = 0.9;
+        // 큰 발바닥 패드
+        tCtx.beginPath(); tCtx.ellipse(0, r * 0.25, r * 0.62, r * 0.48, 0, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        // 발가락 3~4개
+        [[-0.58, -0.32], [-0.20, -0.58], [0.22, -0.58], [0.58, -0.32]].forEach(([dx, dy]) => {
+          tCtx.beginPath(); tCtx.arc(dx * r, dy * r, r * 0.24, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        });
+      } else if (p.kind === 'leaf') {
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = p.color;
+        tCtx.strokeStyle = '#14532d';
+        tCtx.lineWidth = 0.9;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 1.3, 0);
+        tCtx.quadraticCurveTo(0, -r * 0.65, r * 1.3, 0);
+        tCtx.quadraticCurveTo(0, r * 0.65, -r * 1.3, 0);
+        tCtx.closePath();
+        tCtx.fill(); tCtx.stroke();
+        tCtx.strokeStyle = 'rgba(255,255,255,0.6)'; tCtx.lineWidth = 0.8;
+        tCtx.beginPath(); tCtx.moveTo(-r * 0.9, 0); tCtx.lineTo(r * 0.9, 0); tCtx.stroke();
+      } else if (p.kind === 'foxfire') {
+        const fg = tCtx.createRadialGradient(0, r * 0.15, r * 0.1, 0, 0, r * 1.25);
+        fg.addColorStop(0, '#ffffff');
+        fg.addColorStop(0.42, p.color);
+        fg.addColorStop(1, 'rgba(168,85,247,0)');
+        tCtx.fillStyle = fg;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 1.35);
+        tCtx.quadraticCurveTo(r * 0.95, 0, 0, r * 0.95);
+        tCtx.quadraticCurveTo(-r * 0.95, 0, 0, -r * 1.35);
+        tCtx.fill();
+      } else if (p.kind === 'cheese') {
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = '#fde047';
+        tCtx.strokeStyle = '#ca8a04';
+        tCtx.lineWidth = 1.1;
+        tCtx.beginPath();
+        tCtx.moveTo(-r, r * 0.75);
+        tCtx.lineTo(r * 1.05, r * 0.45);
+        tCtx.lineTo(-r * 0.25, -r * 0.95);
+        tCtx.closePath();
+        tCtx.fill(); tCtx.stroke();
+        tCtx.fillStyle = '#d97706';
+        tCtx.beginPath(); tCtx.arc(-r * 0.15, r * 0.18, r * 0.22, 0, Math.PI * 2); tCtx.fill();
+        tCtx.beginPath(); tCtx.arc(r * 0.35, r * 0.32, r * 0.14, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'rock') {
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = p.color;
+        tCtx.strokeStyle = '#fef3c7';
+        tCtx.lineWidth = 1.0;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 0.85, -r * 0.4);
+        tCtx.lineTo(0, -r * 0.95);
+        tCtx.lineTo(r * 0.9, -r * 0.2);
+        tCtx.lineTo(r * 0.55, r * 0.85);
+        tCtx.lineTo(-r * 0.7, r * 0.65);
+        tCtx.closePath();
+        tCtx.fill(); tCtx.stroke();
+      } else if (p.kind === 'claw') {
+        tCtx.rotate(p.rot);
+        tCtx.shadowColor = p.color; tCtx.shadowBlur = 10;
+        tCtx.strokeStyle = p.color;
+        tCtx.lineCap = 'round';
+        [-0.36, 0, 0.36].forEach((off, idx) => {
+          tCtx.lineWidth = (idx === 1 ? 3.8 : 2.6) * a;
+          tCtx.beginPath();
+          tCtx.moveTo(-r, off * r);
+          tCtx.quadraticCurveTo(0, (off - 0.22) * r, r, off * r);
+          tCtx.stroke();
+        });
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.2 * a;
+        tCtx.beginPath(); tCtx.moveTo(-r * 0.75, 0); tCtx.quadraticCurveTo(0, -0.22 * r, r * 0.75, 0); tCtx.stroke();
+      } else if (p.kind === 'moon') {
+        tCtx.rotate(p.rot);
+        tCtx.shadowColor = '#fde047'; tCtx.shadowBlur = 7;
+        tCtx.fillStyle = p.color;
+        tCtx.beginPath();
+        tCtx.arc(0, 0, r * 0.95, 0.35, Math.PI * 2 - 0.35);
+        tCtx.quadraticCurveTo(r * 0.15, 0, Math.cos(0.35) * r * 0.95, Math.sin(0.35) * r * 0.95);
+        tCtx.closePath();
+        tCtx.fill();
+      } else if (p.kind === 'dragon_orb') {
+        const og = tCtx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r * 1.15);
+        og.addColorStop(0, '#ffffff');
+        og.addColorStop(0.35, '#fef08a');
+        og.addColorStop(0.75, '#f59e0b');
+        og.addColorStop(1, 'rgba(220,38,38,0.2)');
+        tCtx.fillStyle = og;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 1.05, 0, Math.PI * 2); tCtx.fill();
+        tCtx.strokeStyle = '#fef9c3'; tCtx.lineWidth = 1.2; tCtx.stroke();
+      } else if (p.kind === 'drop') {
+        tCtx.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
+        const dg = tCtx.createRadialGradient(-r * 0.2, 0, r * 0.1, 0, 0, r * 1.1);
+        dg.addColorStop(0, '#d1fae5');
+        dg.addColorStop(0.55, '#10b981');
+        dg.addColorStop(1, '#065f46');
+        tCtx.fillStyle = dg;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 1.25);
+        tCtx.quadraticCurveTo(r * 0.85, r * 0.2, 0, r * 0.95);
+        tCtx.quadraticCurveTo(-r * 0.85, r * 0.2, 0, -r * 1.25);
+        tCtx.fill();
+      } else if (p.kind === 'wind') {
+        tCtx.rotate(p.rot);
+        tCtx.strokeStyle = p.color;
+        tCtx.lineWidth = 2.8 * a;
+        tCtx.lineCap = 'round';
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 1.4, -r * 0.25);
+        tCtx.quadraticCurveTo(0, -r * 0.7, r * 1.4, 0);
+        tCtx.stroke();
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.2 * a;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 0.9, r * 0.25);
+        tCtx.quadraticCurveTo(r * 0.1, -r * 0.05, r * 1.1, r * 0.35);
+        tCtx.stroke();
+      } else if (p.kind === 'cloud') {
+        const sc = 0.85 + (1 - p.life) * 0.55;
+        tCtx.scale(sc, sc);
+        tCtx.fillStyle = p.color;
+        tCtx.beginPath();
+        tCtx.arc(-r * 0.45, 0, r * 0.55, 0, Math.PI * 2);
+        tCtx.arc(r * 0.45, 0, r * 0.52, 0, Math.PI * 2);
+        tCtx.arc(0, -r * 0.35, r * 0.62, 0, Math.PI * 2);
+        tCtx.fill();
+      } else if (p.kind === 'feather') {
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = p.color;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 1.35, 0);
+        tCtx.quadraticCurveTo(0, -r * 0.55, r * 1.35, -r * 0.1);
+        tCtx.quadraticCurveTo(0, r * 0.55, -r * 1.35, 0);
+        tCtx.fill();
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.0;
+        tCtx.beginPath(); tCtx.moveTo(-r * 1.3, 0); tCtx.lineTo(r * 1.15, -r * 0.06); tCtx.stroke();
+      } else if (p.kind === 'star4') {
+        tCtx.rotate(p.rot);
+        tCtx.shadowColor = p.color; tCtx.shadowBlur = 9;
+        tCtx.fillStyle = p.color;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 1.3); tCtx.lineTo(r * 0.32, -r * 0.32);
+        tCtx.lineTo(r * 1.3, 0);  tCtx.lineTo(r * 0.32, r * 0.32);
+        tCtx.lineTo(0, r * 1.3);  tCtx.lineTo(-r * 0.32, r * 0.32);
+        tCtx.lineTo(-r * 1.3, 0); tCtx.lineTo(-r * 0.32, -r * 0.32);
+        tCtx.closePath();
+        tCtx.fill();
+        tCtx.fillStyle = '#ffffff';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.28, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'phoenix_rise') {
+        // 하늘로 날개를 펼치며 비상하는 황금·홍염 주작 실루엣 모션
+        const prog = 1 - p.life; // 0 -> 1
+        const scale = 0.58 + Math.min(1, prog * 1.45) * 0.68;
+        const fade = prog < 0.14 ? (prog / 0.14) : Math.max(0, Math.min(1, p.life * 1.35));
+        const flap = Math.sin(p.spin * 1.15); // 날갯짓 파동
+        tCtx.globalAlpha = fade;
+        tCtx.scale(scale, scale);
+
+        // 주작 비상 후광 (활활 타오르는 화염 오라)
+        const aura = tCtx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.35);
+        aura.addColorStop(0, 'rgba(255, 251, 235, 0.72)');
+        aura.addColorStop(0.42, 'rgba(251, 146, 60, 0.46)');
+        aura.addColorStop(0.78, 'rgba(220, 38, 38, 0.20)');
+        aura.addColorStop(1, 'rgba(185, 28, 28, 0)');
+        tCtx.fillStyle = aura;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 1.35, 0, Math.PI * 2); tCtx.fill();
+
+        tCtx.shadowColor = '#f97316';
+        tCtx.shadowBlur = 16;
+
+        // 좌우 거대 화염 날개 (날갯짓에 맞춰 힘차게 퍼덕임)
+        const drawSoarWing = (dir) => {
+          tCtx.save();
+          tCtx.scale(dir, 1);
+          tCtx.rotate(-0.22 + flap * 0.26);
+          const wg = tCtx.createLinearGradient(0, 0, r * 1.45, -r * 0.75);
+          wg.addColorStop(0, '#fef08a');
+          wg.addColorStop(0.45, '#f97316');
+          wg.addColorStop(1, '#dc2626');
+          tCtx.fillStyle = wg;
+          // 상단 주익
+          tCtx.beginPath();
+          tCtx.moveTo(0, -r * 0.04);
+          tCtx.bezierCurveTo(r * 0.55, -r * 0.62, r * 1.18, -r * 0.68, r * 1.48, -r * 0.22);
+          tCtx.bezierCurveTo(r * 1.02, -r * 0.16, r * 0.62, 0.04 * r, 0, r * 0.18);
+          tCtx.closePath();
+          tCtx.fill();
+          // 하단 2단 깃털
+          tCtx.fillStyle = '#fde047';
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.10, r * 0.08);
+          tCtx.bezierCurveTo(r * 0.55, r * 0.06, r * 0.96, r * 0.02, r * 1.16, r * 0.26);
+          tCtx.bezierCurveTo(r * 0.74, r * 0.28, r * 0.36, r * 0.24, r * 0.04, r * 0.22);
+          tCtx.closePath();
+          tCtx.fill();
+          // 백금빛 날개 깃대 광택
+          tCtx.strokeStyle = '#ffffff';
+          tCtx.lineWidth = 1.6;
+          tCtx.lineCap = 'round';
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.08, 0);
+          tCtx.quadraticCurveTo(r * 0.75, -r * 0.42, r * 1.36, -r * 0.20);
+          tCtx.stroke();
+          tCtx.restore();
+        };
+        drawSoarWing(-1);
+        drawSoarWing(1);
+
+        // 아래로 길게 나부끼는 3갈래 화염 꼬리 리본
+        const wave = Math.sin(p.spin * 1.5) * r * 0.16;
+        tCtx.strokeStyle = '#fb923c';
+        tCtx.lineWidth = 3.2;
+        tCtx.lineCap = 'round';
+        tCtx.beginPath();
+        tCtx.moveTo(0, r * 0.18);
+        tCtx.bezierCurveTo(wave, r * 0.58, -wave, r * 0.92, wave * 0.7, r * 1.28);
+        tCtx.stroke();
+        tCtx.strokeStyle = '#fef08a';
+        tCtx.lineWidth = 2.0;
+        tCtx.beginPath();
+        tCtx.moveTo(-r * 0.08, r * 0.22);
+        tCtx.quadraticCurveTo(-r * 0.36 + wave * 0.5, r * 0.68, -r * 0.26 - wave * 0.4, r * 1.06);
+        tCtx.moveTo(r * 0.08, r * 0.22);
+        tCtx.quadraticCurveTo(r * 0.36 + wave * 0.5, r * 0.68, r * 0.26 - wave * 0.4, r * 1.06);
+        tCtx.stroke();
+
+        // 비상하는 주작 몸통 & 머리·관모
+        const bg = tCtx.createLinearGradient(0, -r * 0.72, 0, r * 0.35);
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.45, '#fef08a');
+        bg.addColorStop(1, '#ef4444');
+        tCtx.fillStyle = bg;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 0.76);
+        tCtx.quadraticCurveTo(r * 0.16, -r * 0.34, r * 0.12, r * 0.22);
+        tCtx.lineTo(0, r * 0.36);
+        tCtx.lineTo(-r * 0.12, r * 0.22);
+        tCtx.quadraticCurveTo(-r * 0.16, -r * 0.34, 0, -r * 0.76);
+        tCtx.closePath();
+        tCtx.fill();
+
+        // 빛나는 황금 관모
+        tCtx.strokeStyle = '#ffffff';
+        tCtx.lineWidth = 1.5;
+        tCtx.beginPath();
+        tCtx.moveTo(0, -r * 0.72); tCtx.lineTo(0, -r * 0.96);
+        tCtx.moveTo(-r * 0.05, -r * 0.64); tCtx.quadraticCurveTo(-r * 0.22, -r * 0.80, -r * 0.30, -r * 0.86);
+        tCtx.moveTo(r * 0.05, -r * 0.64);  tCtx.quadraticCurveTo(r * 0.22, -r * 0.80, r * 0.30, -r * 0.86);
+        tCtx.stroke();
+      }
+      tCtx.restore();
+    }
+
     function drawEffects() {
       for (const ef of state.effects) {
         ctx.save();
@@ -10915,6 +11309,8 @@
           const tLen = Math.min(ef.length || 10, spd * 2.2) * a;
           ctx.strokeStyle = ef.color; ctx.lineWidth = Math.max(1.2, ef.size * a); ctx.lineCap = 'round';
           ctx.beginPath(); ctx.moveTo(ef.x, ef.y); ctx.lineTo(ef.x - (ef.vx / spd) * tLen, ef.y - (ef.vy / spd) * tLen); ctx.stroke();
+        } else if (ef.type === 'prop') {
+          drawSkinPropParticle(ctx, ef);
         } else if (ef.type === 'coin') {
           drawGoldCoin(ctx, ef.x, ef.y, ef.r, ef.spin, Math.max(0, ef.life));
         } else if (ef.type === 'flame') {
@@ -11134,28 +11530,6 @@
         ctx.translate(LOGICAL_SIZE / 2, LOGICAL_SIZE / 2);
         ctx.rotate(Math.PI);
         ctx.translate(-LOGICAL_SIZE / 2, -LOGICAL_SIZE / 2);
-      }
-      if (state.suddenDeathType === 'shrink' && state.suddenDeathLevel > 0) {
-        const sb = getActiveBoardBounds();
-        const pulse = 0.5 + 0.5 * Math.sin(state.time * 0.12);
-        ctx.save();
-        ctx.fillStyle = `rgba(127, 29, 29, ${0.44 + pulse * 0.12})`;
-        ctx.fillRect(BOARD_MIN, BOARD_MIN, BOARD_SIZE, sb.inset);
-        ctx.fillRect(BOARD_MIN, sb.max, BOARD_SIZE, sb.inset);
-        ctx.fillRect(BOARD_MIN, sb.min, sb.inset, sb.max - sb.min);
-        ctx.fillRect(sb.max, sb.min, sb.inset, sb.max - sb.min);
-        ctx.shadowColor = '#f97316';
-        ctx.shadowBlur = 12 + pulse * 6;
-        ctx.strokeStyle = `rgba(251, 146, 60, ${0.85 + pulse * 0.15})`;
-        ctx.lineWidth = 3.5;
-        ctx.strokeRect(sb.min, sb.min, sb.max - sb.min, sb.max - sb.min);
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(254, 240, 138, 0.8)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([8, 6]);
-        ctx.strokeRect(sb.min + 3, sb.min + 3, (sb.max - sb.min) - 6, (sb.max - sb.min) - 6);
-        ctx.setLineDash([]);
-        ctx.restore();
       }
       if (state.obstacleMode && state.obstacles.length > 0) drawObstacles();
       for (const s of state.stones) if (s.status === 'falling') drawStone(s);
@@ -12593,148 +12967,7 @@
         }
       });
 
-      let sdGuideRaf = null;
-      let sdGuideMode = 'shrink';
-      let sdGuideFrame = 0;
-      const SD_GUIDE_DESCS = {
-        shrink: '매 턴마다 바둑판 외곽에 붉은 불꽃 자기장이 좁혀집니다. 붉은 경계 밖으로 밀려나면 즉시 아웃!',
-        giant: '턴이 지날수록 두 불꽃돌이 거대해지고 충돌 반발력(넉백)이 폭증해 스치기만 해도 시원하게 날아갑니다!',
-        bomb_drop: '매 턴마다 안전 구역 안에 시한 폭탄이 1개씩 낙하합니다. 상대를 폭탄으로 밀어 넣어 한 방에 끝내세요!',
-        king_stone: '바둑판 중앙에 무거운 황금 대왕돌(王)이 등장합니다. 대왕돌을 먼저 판 밖으로 밀어내는 쪽이 즉시 승리!'
-      };
-      function stopSdGuideDemo() {
-        if (sdGuideRaf) { cancelAnimationFrame(sdGuideRaf); sdGuideRaf = null; }
-      }
-      function startSdGuideDemo(mode = sdGuideMode) {
-        stopSdGuideDemo();
-        sdGuideMode = mode;
-        sdGuideFrame = 0;
-        const cv = document.getElementById('sdGuideCanvas');
-        const descEl = document.getElementById('sdGuideDesc');
-        const progEl = document.getElementById('sdGuideProgress');
-        document.querySelectorAll('.sd-demo-tab').forEach(tb => {
-          const on = tb.dataset.sdDemo === mode;
-          tb.className = on
-            ? 'sd-demo-tab py-1.5 rounded-lg text-[10px] font-black bg-[#d4a359] text-[#16110b] cursor-pointer'
-            : 'sd-demo-tab py-1.5 rounded-lg text-[10px] font-bold bg-white/5 text-[#aba092] border border-white/10 cursor-pointer';
-        });
-        if (descEl) descEl.textContent = SD_GUIDE_DESCS[mode] || '';
-        if (!cv) return;
-        const gCtx = cv.getContext('2d');
-        const LOOP_LEN = 180;
-
-        const drawMiniStone = (x, y, r, type) => {
-          gCtx.save();
-          gCtx.beginPath(); gCtx.arc(x + 2, y + 3, r, 0, Math.PI * 2);
-          gCtx.fillStyle = 'rgba(0,0,0,0.45)'; gCtx.fill();
-          gCtx.beginPath(); gCtx.arc(x, y, r, 0, Math.PI * 2);
-          if (type === 'king') {
-            gCtx.fillStyle = '#facc15'; gCtx.fill();
-            gCtx.strokeStyle = '#fef08a'; gCtx.lineWidth = 2; gCtx.stroke();
-            gCtx.fillStyle = '#7f1d1d'; gCtx.font = `900 ${Math.round(r * 0.95)}px serif`;
-            gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle'; gCtx.fillText('王', x, y + 1);
-          } else if (type === 'black') {
-            gCtx.fillStyle = '#18181b'; gCtx.fill();
-            gCtx.strokeStyle = '#f97316'; gCtx.lineWidth = 2; gCtx.stroke();
-          } else {
-            gCtx.fillStyle = '#f8fafc'; gCtx.fill();
-            gCtx.strokeStyle = '#fb923c'; gCtx.lineWidth = 2; gCtx.stroke();
-          }
-          gCtx.restore();
-        };
-
-        const tick = () => {
-          sdGuideFrame = (sdGuideFrame + 1) % LOOP_LEN;
-          const p = sdGuideFrame / LOOP_LEN;
-          if (progEl) progEl.style.width = `${Math.round(p * 100)}%`;
-
-          gCtx.clearRect(0, 0, 360, 200);
-          gCtx.fillStyle = '#3b2416'; gCtx.fillRect(0, 0, 360, 200);
-          // Mini board
-          const bx = 56, by = 14, bw = 248, bh = 162;
-          gCtx.fillStyle = '#d4a359'; gCtx.fillRect(bx, by, bw, bh);
-          gCtx.strokeStyle = 'rgba(42,26,12,0.45)'; gCtx.lineWidth = 1;
-          for (let i = 1; i < 6; i++) {
-            gCtx.beginPath(); gCtx.moveTo(bx + (bw * i) / 6, by); gCtx.lineTo(bx + (bw * i) / 6, by + bh); gCtx.stroke();
-          }
-          for (let j = 1; j < 4; j++) {
-            gCtx.beginPath(); gCtx.moveTo(bx, by + (bh * j) / 4); gCtx.lineTo(bx + bw, by + (bh * j) / 4); gCtx.stroke();
-          }
-
-          if (mode === 'shrink') {
-            const inset = Math.min(44, p < 0.55 ? p * 80 : 44);
-            gCtx.fillStyle = 'rgba(153, 27, 27, 0.52)';
-            gCtx.fillRect(bx, by, bw, inset);
-            gCtx.fillRect(bx, by + bh - inset, bw, inset);
-            gCtx.fillRect(bx, by + inset, inset, bh - inset * 2);
-            gCtx.fillRect(bx + bw - inset, by + inset, inset, bh - inset * 2);
-            gCtx.strokeStyle = '#fb923c'; gCtx.lineWidth = 2.5;
-            gCtx.strokeRect(bx + inset, by + inset, bw - inset * 2, bh - inset * 2);
-            const hitT = Math.max(0, (p - 0.35) / 0.65);
-            const bX = 128 + Math.min(1, hitT * 2.2) * 52;
-            const wX = hitT > 0.42 ? 198 + (hitT - 0.42) * 185 : 198;
-            drawMiniStone(bX, 95, 11, 'black');
-            if (wX < 330) drawMiniStone(wX, 95, 11, 'white');
-          } else if (mode === 'giant') {
-            const grow = Math.min(1, p * 2.4);
-            const r = 10 + grow * 9;
-            const hitT = Math.max(0, (p - 0.35) / 0.65);
-            const bX = 116 + Math.min(1, hitT * 2.5) * 62;
-            const wX = hitT > 0.36 ? 202 + (hitT - 0.36) * 260 : 202;
-            if (hitT > 0.34 && hitT < 0.65) {
-              gCtx.beginPath(); gCtx.arc(198, 95, (hitT - 0.34) * 140, 0, Math.PI * 2);
-              gCtx.strokeStyle = '#fde047'; gCtx.lineWidth = 3; gCtx.stroke();
-            }
-            drawMiniStone(bX, 95, r, 'black');
-            if (wX < 350) drawMiniStone(wX, 95, r, 'white');
-          } else if (mode === 'bomb_drop') {
-            const drop = Math.min(1, p * 3.2);
-            const bombY = 20 + drop * 75;
-            const hitT = Math.max(0, (p - 0.38) / 0.62);
-            const bX = 112 + Math.min(1, hitT * 2.2) * 58;
-            const wX = hitT > 0.4 ? 190 + (hitT - 0.4) * 120 : 190;
-            const exploded = wX >= 232;
-            if (!exploded) {
-              gCtx.beginPath(); gCtx.arc(245, bombY, 11, 0, Math.PI * 2);
-              gCtx.fillStyle = '#18181b'; gCtx.fill();
-              gCtx.strokeStyle = '#ef4444'; gCtx.lineWidth = 2; gCtx.stroke();
-            } else {
-              const rad = Math.min(44, (wX - 232) * 1.4);
-              gCtx.beginPath(); gCtx.arc(245, 95, rad, 0, Math.PI * 2);
-              gCtx.fillStyle = 'rgba(239, 68, 68, 0.55)'; gCtx.fill();
-            }
-            drawMiniStone(bX, 95, 11, 'black');
-            if (!exploded) drawMiniStone(wX, 95, 11, 'white');
-          } else if (mode === 'king_stone') {
-            const hitT = Math.max(0, (p - 0.25) / 0.75);
-            const bX = 104 + Math.min(1, hitT * 2.2) * 60;
-            const kX = hitT > 0.38 ? 180 + (hitT - 0.38) * 235 : 180;
-            drawMiniStone(bX, 95, 11, 'black');
-            drawMiniStone(252, 54, 11, 'white');
-            if (kX < 345) drawMiniStone(kX, 95, 16, 'king');
-          }
-
-          sdGuideRaf = requestAnimationFrame(tick);
-        };
-        sdGuideRaf = requestAnimationFrame(tick);
-      }
-
-      document.querySelectorAll('.sd-demo-tab').forEach(tb => {
-        tb.addEventListener('click', () => {
-          sound.playTap();
-          startSdGuideDemo(tb.dataset.sdDemo);
-        });
-      });
-      const sdGuideReplayBtn = document.getElementById('sdGuideReplayBtn');
-      if (sdGuideReplayBtn) {
-        sdGuideReplayBtn.addEventListener('click', () => {
-          sound.playTap();
-          startSdGuideDemo(sdGuideMode);
-        });
-      }
-
       document.getElementById('dockGuideBtn').addEventListener('click', () => {
-        setTimeout(() => startSdGuideDemo('shrink'), 60);
         sound.playTap();
         openModal(guideModal);
       });
@@ -13242,8 +13475,7 @@
             state.stones = hydrateStones(generateInitialStones(state.formation, state.stoneCount));
             state.awakenedBlack = false;
             state.awakenedWhite = false;
-            state.suddenDeathLevel = 0;
-      state.suddenDeathType = null;
+            state.oneVsOneObstacleSpawned = false;
             state.phase = 'aiming';
             updateHUD();
             showToast('연습 돌 배치를 초기화했습니다.', 'info');
