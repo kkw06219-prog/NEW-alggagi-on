@@ -2945,276 +2945,488 @@
             fxOsc('sine', 1661, 1656, 0.28, 0.26, 0.035);
             fxOsc('sine', 2637, 2628, 0.30, 0.22, 0.055);
           } else if (skinId === 'sakura') {
-            // 벚꽃 에디션: 봄바람 스윕 + 맑은 유리 풍령 4연음 아르페지오 + 가야금 꽃잎 여운
-            fxOsc('triangle', 392, 523, 0.22, 0.30);
-            fxNoise('bandpass', 950, 3200, 1.8, 0.34, 0.36);
-            fxNoise('bandpass', 3200, 1200, 1.2, 0.28, 0.24, 0.10);
+            // 벚꽃 에디션(고급): 산들봄바람 스윕 + 맑은 유리 풍령 5연음 오음계 아르페지오 + 가야금 여운
+            fxOsc('triangle', 392, 523, 0.26, 0.28);
+            fxNoise('bandpass', 900, 3000, 1.6, 0.42, 0.32);
+            fxNoise('bandpass', 3000, 1100, 1.2, 0.36, 0.22, 0.12);
             [
-              { f1: 1318.5, f2: 1315, dur: 0.34, amp: 0.30, delay: 0.00 },
-              { f1: 1661.2, f2: 1656, dur: 0.32, amp: 0.26, delay: 0.032 },
-              { f1: 1975.5, f2: 1970, dur: 0.34, amp: 0.24, delay: 0.064 },
-              { f1: 2637.0, f2: 2628, dur: 0.38, amp: 0.22, delay: 0.096 }
+              { f1: 1318.5, f2: 1315, dur: 0.40, amp: 0.28, delay: 0.00 },
+              { f1: 1661.2, f2: 1656, dur: 0.40, amp: 0.25, delay: 0.045 },
+              { f1: 1975.5, f2: 1970, dur: 0.42, amp: 0.23, delay: 0.095 },
+              { f1: 2217.5, f2: 2210, dur: 0.44, amp: 0.20, delay: 0.15 },
+              { f1: 2637.0, f2: 2628, dur: 0.48, amp: 0.18, delay: 0.21 }
             ].forEach(ch => {
               fxOsc('sine', ch.f1, ch.f2, ch.dur, ch.amp, ch.delay);
-              fxOsc('triangle', ch.f1 * 2, ch.f2 * 2, ch.dur * 0.65, ch.amp * 0.35, ch.delay);
+              fxOsc('triangle', ch.f1 * 2, ch.f2 * 2, ch.dur * 0.55, ch.amp * 0.28, ch.delay);
             });
           } else if (skinId === 'cyber') {
-            // 사이버 네온: 묵직한 서브 베이스 드롭 + 공명 필터 레이저 잽 + 3단 네온 펄스 + 스파크
-            fxOsc('sine', 280, 42, 0.24, 0.54);
-            fxNoise('highpass', 4200, 1900, 2.2, 0.12, 0.42);
-
-            const cFlt = ac.createBiquadFilter();
-            cFlt.type = 'bandpass';
-            cFlt.frequency.setValueAtTime(3400, now);
-            cFlt.frequency.exponentialRampToValueAtTime(240, now + 0.22);
-            cFlt.Q.setValueAtTime(4.5, now);
-            const cGain = ac.createGain();
+            // 사이버 네온(고급): 묵직한 서브 베이스 드롭 + 부드러운 신스 레이저 잽 + 4단 네온 홀로그램 펄스
+            const vScale = 0.66 + vol * 0.32;
+            fxOsc('sine', 260, 40, 0.30, 0.52);
+            fxNoise('bandpass', 3800, 1400, 1.8, 0.16, 0.32);
+            const harmN = 14, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.40);
+            const synthWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const cBus = ac.createBiquadFilter(), cGain = ac.createGain();
+            cBus.type = 'lowpass'; cBus.frequency.setValueAtTime(3800, now);
+            cBus.frequency.exponentialRampToValueAtTime(320, now + 0.32); cBus.Q.setValueAtTime(2.6, now);
             cGain.gain.setValueAtTime(0.0001, now);
-            cGain.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.005);
-            cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
-            [2600, 2640].forEach(sf => {
+            cGain.gain.linearRampToValueAtTime(0.40 * vScale, now + 0.01);
+            cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+            [2100, 2130].forEach(sf => {
               const co = ac.createOscillator();
-              co.type = 'sawtooth';
+              co.setPeriodicWave(synthWave);
               co.frequency.setValueAtTime(sf * pitchJitter, now);
-              co.frequency.exponentialRampToValueAtTime(175 * pitchJitter, now + 0.22);
-              co.connect(cFlt);
-              co.start(now); co.stop(now + 0.25);
+              co.frequency.exponentialRampToValueAtTime(160 * pitchJitter, now + 0.32);
+              co.connect(cBus); co.start(now); co.stop(now + 0.36);
             });
-            cFlt.connect(cGain);
-            cGain.connect(this.output);
-
-            // 미래형 3단 디지털 네온 아르페지오
-            fxOsc('square', 980, 1180, 0.06, 0.22, 0.02);
-            fxOsc('square', 1760, 2100, 0.06, 0.20, 0.055);
-            fxOsc('sawtooth', 2640, 3520, 0.11, 0.22, 0.09);
+            cBus.connect(cGain); cGain.connect(this.output);
+            [[0.02, 880, 1046, 0.08, 0.18], [0.075, 1318, 1568, 0.08, 0.17], [0.13, 1760, 2093, 0.09, 0.16], [0.19, 2637, 3136, 0.16, 0.15]].forEach(([d, f1, f2, dur, a]) => {
+              fxOsc('triangle', f1, f2, dur, a, d);
+              fxOsc('sine', f1 * 1.5, f2 * 1.5, dur, a * 0.45, d);
+            });
           } else if (skinId === 'tiger') {
-            // 호랑이: 발톱 찢는 타격 + 맹수의 2중 포효 ("어흥!")
-            fxOsc('sine', 175, 48, 0.24, 0.48);
-            const tFlt = ac.createBiquadFilter();
-            tFlt.type = 'bandpass'; tFlt.frequency.setValueAtTime(720, now); tFlt.Q.setValueAtTime(1.9, now);
-            const tGain = ac.createGain();
-            tGain.gain.setValueAtTime(0.0001, now);
-            tGain.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.01);
-            tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+            // 백두의 호랑이(고급): 대지를 가르는 발톱 참격 + 0.78초 깨짐 없는 웅장한 맹수 포효("어흐으응—!")
+            const vScale = 0.68 + vol * 0.32;
+            fxOsc('sine', 165, 38, 0.38, 0.54);
+            fxNoise('bandpass', 2400, 520, 1.4, 0.22, 0.36);
+            const harmN = 18, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.42);
+            const tigerWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const tBus = ac.createBiquadFilter(), tGain = ac.createGain();
+            tBus.type = 'lowpass'; tBus.frequency.setValueAtTime(1900, now);
+            tBus.frequency.exponentialRampToValueAtTime(520, now + 0.76); tBus.Q.setValueAtTime(0.85, now);
+            tGain.gain.setValueAtTime(0.0001, now + 0.01);
+            tGain.gain.linearRampToValueAtTime(0.54 * vScale, now + 0.065);
+            tGain.gain.linearRampToValueAtTime(0.44 * vScale, now + 0.34);
+            tGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.78);
+            tBus.connect(tGain); tGain.connect(this.output);
             const tLfo = ac.createOscillator(), tLfoG = ac.createGain();
-            tLfo.type = 'sine'; tLfo.frequency.setValueAtTime(38, now); tLfoG.gain.setValueAtTime(24, now);
-            [240, 252].forEach(tf => {
-              const tOsc = ac.createOscillator();
-              tOsc.type = 'sawtooth';
-              tOsc.frequency.setValueAtTime(tf * pitchJitter, now);
-              tOsc.frequency.exponentialRampToValueAtTime(tf * 0.34 * pitchJitter, now + 0.32);
-              tLfo.connect(tLfoG); tLfoG.connect(tOsc.frequency);
-              tOsc.connect(tFlt);
-              tOsc.start(now); tOsc.stop(now + 0.35);
+            tLfo.type = 'sine'; tLfo.frequency.setValueAtTime(29, now); tLfo.frequency.linearRampToValueAtTime(19, now + 0.75);
+            tLfoG.gain.setValueAtTime(18, now);
+            const srcMix = ac.createGain();
+            [185, 194].forEach((tf, idx) => {
+              const o = ac.createOscillator(), og = ac.createGain();
+              o.setPeriodicWave(tigerWave);
+              o.frequency.setValueAtTime(tf * pitchJitter, now + 0.01);
+              o.frequency.linearRampToValueAtTime(tf * 1.18 * pitchJitter, now + 0.11);
+              o.frequency.exponentialRampToValueAtTime(tf * 0.52 * pitchJitter, now + 0.45);
+              o.frequency.exponentialRampToValueAtTime(tf * 0.38 * pitchJitter, now + 0.76);
+              tLfo.connect(tLfoG); tLfoG.connect(o.frequency);
+              og.gain.setValueAtTime(idx === 0 ? 0.56 : 0.44, now);
+              o.connect(og); og.connect(srcMix);
+              o.start(now + 0.01); o.stop(now + 0.80);
             });
-            tFlt.connect(tGain); tGain.connect(this.output);
-            tLfo.start(now); tLfo.stop(now + 0.35);
-            fxNoise('bandpass', 2400, 420, 1.4, 0.24, 0.48);
+            tLfo.start(now); tLfo.stop(now + 0.80);
+            [{ f1: 390, f2: 240, q: 2.1, w: 0.90 }, { f1: 920, f2: 480, q: 2.4, w: 0.65 }].forEach(fm => {
+              const flt = ac.createBiquadFilter(), fg = ac.createGain();
+              flt.type = 'bandpass'; flt.frequency.setValueAtTime(fm.f1, now);
+              flt.frequency.exponentialRampToValueAtTime(fm.f2, now + 0.76); flt.Q.setValueAtTime(fm.q, now);
+              fg.gain.setValueAtTime(fm.w, now);
+              srcMix.connect(flt); flt.connect(fg); fg.connect(tBus);
+            });
           } else if (skinId === 'cat') {
-            // 고양이: 앙증맞은 2음절 "야옹~!" + 목걸이 방울 딸랑
-            const meow = (mult, amp) => {
-              const o = ac.createOscillator(), g = ac.createGain();
-              o.type = 'triangle';
-              o.frequency.setValueAtTime(660 * mult * pitchJitter, now);
-              o.frequency.linearRampToValueAtTime(1380 * mult * pitchJitter, now + 0.075);
-              o.frequency.linearRampToValueAtTime(820 * mult * pitchJitter, now + 0.24);
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(amp * (0.65 + vol * 0.35), now + 0.012);
-              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
-              o.connect(g); g.connect(this.output);
-              o.start(now); o.stop(now + 0.28);
-            };
-            meow(1, 0.36); meow(2, 0.20);
-            fxOsc('sine', 2637, 2630, 0.16, 0.18, 0.05);
+            // 고양이(고급): 깨짐 없이 부드럽고 사랑스러운 0.52초 "야~옹!" + 금방울 2연음 딸랑딸랑
+            const vScale = 0.65 + vol * 0.30;
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.65);
+            const catWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const cBus = ac.createBiquadFilter(), cGain = ac.createGain();
+            cBus.type = 'lowpass'; cBus.frequency.setValueAtTime(2800, now); cBus.Q.setValueAtTime(0.65, now);
+            cGain.gain.setValueAtTime(0.0001, now);
+            cGain.gain.linearRampToValueAtTime(0.44 * vScale, now + 0.035);
+            cGain.gain.linearRampToValueAtTime(0.36 * vScale, now + 0.24);
+            cGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+            cBus.connect(cGain); cGain.connect(this.output);
+            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), vib = ac.createOscillator(), vibG = ac.createGain();
+            o.setPeriodicWave(catWave);
+            o.frequency.setValueAtTime(590 * pitchJitter, now);
+            o.frequency.exponentialRampToValueAtTime(1080 * pitchJitter, now + 0.14);
+            o.frequency.exponentialRampToValueAtTime(640 * pitchJitter, now + 0.46);
+            vib.type = 'sine'; vib.frequency.setValueAtTime(7.5, now); vibG.gain.setValueAtTime(14, now);
+            vib.connect(vibG); vibG.connect(o.frequency);
+            flt.type = 'bandpass'; flt.frequency.setValueAtTime(1050, now);
+            flt.frequency.linearRampToValueAtTime(1540, now + 0.15);
+            flt.frequency.exponentialRampToValueAtTime(880, now + 0.46); flt.Q.setValueAtTime(2.3, now);
+            o.connect(flt); flt.connect(cBus);
+            o.start(now); vib.start(now); o.stop(now + 0.50); vib.stop(now + 0.50);
+            fxOsc('sine', 2637, 2630, 0.24, 0.16, 0.08);
+            fxOsc('sine', 3520, 3510, 0.26, 0.13, 0.17);
           } else if (skinId === 'panda') {
-            // 판다: 경쾌한 대나무통 목탁 3연타 ("통! 딱! 통!")
-            fxOsc('sine', 490, 275, 0.13, 0.44);
-            fxOsc('triangle', 740, 420, 0.10, 0.28);
-            fxOsc('sine', 660, 380, 0.12, 0.38, 0.055);
-            fxOsc('sine', 880, 510, 0.14, 0.30, 0.11);
+            // 판다(고급): 청량한 대나무숲 바람 + 공명감 넘치는 대나무통 목탁 4연타("통-딱-통-통!")
+            fxNoise('bandpass', 1200, 2600, 1.5, 0.34, 0.22, 0);
+            [[0, 480, 270, 0.14, 0.42], [0.065, 720, 410, 0.11, 0.32], [0.135, 620, 350, 0.13, 0.36], [0.21, 860, 490, 0.16, 0.28]].forEach(([d, f1, f2, dur, a]) => {
+              fxOsc('sine', f1, f2, dur, a, d);
+              fxOsc('triangle', f1 * 1.5, f2 * 1.5, dur * 0.75, a * 0.42, d);
+            });
           } else if (skinId === 'fox') {
-            // 구미호: 매혹적인 여우 요괴 울음 + 요술 은방울 3연음
-            const fOsc = ac.createOscillator(), fG = ac.createGain();
-            fOsc.type = 'sine';
-            fOsc.frequency.setValueAtTime(880 * pitchJitter, now);
-            fOsc.frequency.linearRampToValueAtTime(1820 * pitchJitter, now + 0.065);
-            fOsc.frequency.exponentialRampToValueAtTime(1020 * pitchJitter, now + 0.26);
+            // 구미호(고급): 매혹적인 0.64초 여우 신수 울음("끼잉—!") + 신비로운 은방울 4연음
+            const vScale = 0.65 + vol * 0.30;
+            const harmN = 14, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.72);
+            const foxWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const fOsc = ac.createOscillator(), vib = ac.createOscillator(), vibG = ac.createGain(), fLp = ac.createBiquadFilter(), fG = ac.createGain();
+            fOsc.setPeriodicWave(foxWave);
+            fOsc.frequency.setValueAtTime(780 * pitchJitter, now);
+            fOsc.frequency.exponentialRampToValueAtTime(1680 * pitchJitter, now + 0.11);
+            fOsc.frequency.exponentialRampToValueAtTime(920 * pitchJitter, now + 0.44);
+            vib.type = 'sine'; vib.frequency.setValueAtTime(9.5, now); vibG.gain.setValueAtTime(22, now);
+            vib.connect(vibG); vibG.connect(fOsc.frequency);
+            fLp.type = 'lowpass'; fLp.frequency.setValueAtTime(2900, now);
             fG.gain.setValueAtTime(0.0001, now);
-            fG.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.01);
-            fG.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
-            fOsc.connect(fG); fG.connect(this.output);
-            fOsc.start(now); fOsc.stop(now + 0.30);
-            fxOsc('triangle', 2093, 2088, 0.20, 0.22, 0.025);
-            fxOsc('sine', 2793, 2786, 0.22, 0.18, 0.06);
+            fG.gain.linearRampToValueAtTime(0.38 * vScale, now + 0.022);
+            fG.gain.linearRampToValueAtTime(0.30 * vScale, now + 0.22);
+            fG.gain.exponentialRampToValueAtTime(0.0008, now + 0.46);
+            fOsc.connect(fLp); fLp.connect(fG); fG.connect(this.output);
+            fOsc.start(now); vib.start(now); fOsc.stop(now + 0.48); vib.stop(now + 0.48);
+            [[0.04, 1174.7, 0.20], [0.11, 1480.0, 0.18], [0.19, 1760.0, 0.17], [0.28, 2349.3, 0.15]].forEach(([d, f, a]) => {
+              fxOsc('sine', f, f * 0.996, 0.34, a, d);
+              fxOsc('triangle', f * 2, f * 1.99, 0.20, a * 0.30, d);
+            });
           } else if (skinId === 'rat') {
-            // 기민한 은빛 생쥐: 날렵한 고음 2연음 "찍! 찍!" (포르만트 글라이드)
-            [0, 0.085].forEach((dly, idx) => {
+            // 기민한 은빛 생쥐(고급): 재빠른 발걸음 + 경쾌한 3연음 "찍! 찍! 찍!"
+            fxNoise('bandpass', 2800, 1400, 2.0, 0.04, 0.16, 0);
+            [
+              { dly: 0.00,  base: 1980, dur: 0.075, amp: 0.28 },
+              { dly: 0.088, base: 2240, dur: 0.078, amp: 0.30 },
+              { dly: 0.182, base: 2480, dur: 0.095, amp: 0.32 }
+            ].forEach(s => {
+              const t0 = now + s.dly;
               const o = ac.createOscillator(), g = ac.createGain();
               o.type = 'sine';
-              const base = (idx === 0 ? 2150 : 2380) * pitchJitter;
-              o.frequency.setValueAtTime(base, now + dly);
-              o.frequency.exponentialRampToValueAtTime(base * 1.52, now + dly + 0.032);
-              o.frequency.exponentialRampToValueAtTime(base * 1.12, now + dly + 0.068);
-              g.gain.setValueAtTime(0.0001, now + dly);
-              g.gain.linearRampToValueAtTime(0.32 * (0.65 + vol * 0.35), now + dly + 0.008);
-              g.gain.exponentialRampToValueAtTime(0.0008, now + dly + 0.072);
+              const b = s.base * pitchJitter;
+              o.frequency.setValueAtTime(b, t0);
+              o.frequency.exponentialRampToValueAtTime(b * 1.48, t0 + s.dur * 0.42);
+              o.frequency.exponentialRampToValueAtTime(b * 1.06, t0 + s.dur);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(s.amp * (0.65 + vol * 0.30), t0 + 0.01);
+              g.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
               o.connect(g); g.connect(this.output);
-              o.start(now + dly); o.stop(now + dly + 0.08);
+              o.start(t0); o.stop(t0 + s.dur + 0.015);
             });
           } else if (skinId === 'ox') {
-            // 강철의 황소: 발구르기 + 굵은 성대 울림 "음머어—!"
-            fxOsc('sine', 130, 42, 0.26, 0.50);
-            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
-            o.type = 'sawtooth';
-            o.frequency.setValueAtTime(108 * pitchJitter, now + 0.01);
-            o.frequency.linearRampToValueAtTime(144 * pitchJitter, now + 0.14);
-            o.frequency.exponentialRampToValueAtTime(92 * pitchJitter, now + 0.42);
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(340, now + 0.01);
-            flt.frequency.linearRampToValueAtTime(520, now + 0.16);
-            flt.frequency.linearRampToValueAtTime(280, now + 0.42);
-            flt.Q.setValueAtTime(2.6, now);
-            g.gain.setValueAtTime(0.0001, now + 0.01);
-            g.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.06);
-            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.44);
-            o.connect(flt); flt.connect(g); g.connect(this.output);
-            o.start(now + 0.01); o.stop(now + 0.46);
+            // 강철의 황소(고급): 대지 발구르기 강타 + 0.76초 깨짐 없는 묵직한 황소 포효("음머어어—!")
+            const vScale = 0.68 + vol * 0.32;
+            fxOsc('sine', 136, 34, 0.38, 0.54);
+            fxNoise('lowpass', 420, 110, 1.1, 0.28, 0.36);
+            const harmN = 18, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.48);
+            const oxWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const oxBus = ac.createBiquadFilter(), oxGain = ac.createGain();
+            oxBus.type = 'lowpass'; oxBus.frequency.setValueAtTime(1600, now + 0.02);
+            oxBus.frequency.exponentialRampToValueAtTime(520, now + 0.74); oxBus.Q.setValueAtTime(0.8, now);
+            oxGain.gain.setValueAtTime(0.0001, now + 0.02);
+            oxGain.gain.linearRampToValueAtTime(0.52 * vScale, now + 0.09);
+            oxGain.gain.linearRampToValueAtTime(0.44 * vScale, now + 0.40);
+            oxGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.76);
+            oxBus.connect(oxGain); oxGain.connect(this.output);
+            const srcMix = ac.createGain();
+            [98, 102].forEach((bf, idx) => {
+              const o = ac.createOscillator(), og = ac.createGain();
+              o.setPeriodicWave(oxWave);
+              o.frequency.setValueAtTime(bf * pitchJitter, now + 0.02);
+              o.frequency.linearRampToValueAtTime(bf * 1.36 * pitchJitter, now + 0.20);
+              o.frequency.exponentialRampToValueAtTime(bf * 0.82 * pitchJitter, now + 0.74);
+              og.gain.setValueAtTime(idx === 0 ? 0.56 : 0.44, now);
+              o.connect(og); og.connect(srcMix);
+              o.start(now + 0.02); o.stop(now + 0.78);
+            });
+            [{ f1: 310, f2: 470, f3: 245, q: 2.2, w: 0.92 }, { f1: 680, f2: 920, f3: 480, q: 2.5, w: 0.50 }].forEach(fm => {
+              const flt = ac.createBiquadFilter(), fg = ac.createGain();
+              flt.type = 'bandpass';
+              flt.frequency.setValueAtTime(fm.f1, now + 0.02);
+              flt.frequency.linearRampToValueAtTime(fm.f2, now + 0.24);
+              flt.frequency.exponentialRampToValueAtTime(fm.f3, now + 0.74);
+              flt.Q.setValueAtTime(fm.q, now + 0.02);
+              fg.gain.setValueAtTime(fm.w, now + 0.02);
+              srcMix.connect(flt); flt.connect(fg); fg.connect(oxBus);
+            });
           } else if (skinId === 'snake') {
-            // 비취빛 청사: 날카로운 뱀의 "스으으—!" 쉬익 마찰음 + 방울 떨림
+            // 비취빛 청사(고급): 날카로운 독니 타격 + 0.70초 입체 2단 살무사 쉬익("스으으— 츠아악!") + 방울 떨림
+            const vScale = 0.65 + vol * 0.32;
+            fxOsc('triangle', 1250, 320, 0.055, 0.24, 0);
             if (this.noiseBuffer) {
+              // 1) 마스터 부드러운 로우패스 버스 (고음 찢어짐 방지)
+              const sBus = ac.createBiquadFilter();
+              sBus.type = 'lowpass'; sBus.frequency.setValueAtTime(5800, now); sBus.Q.setValueAtTime(0.7, now);
+              sBus.connect(this.output);
+              // 2) 메인 2단 쉬익 마찰음
               const src = ac.createBufferSource(); src.buffer = this.noiseBuffer; src.loop = true;
               const bp = ac.createBiquadFilter(), g = ac.createGain();
               const lfo = ac.createOscillator(), lfoG = ac.createGain();
               bp.type = 'bandpass';
-              bp.frequency.setValueAtTime(4600, now);
-              bp.frequency.linearRampToValueAtTime(6600, now + 0.12);
-              bp.frequency.exponentialRampToValueAtTime(3400, now + 0.34);
-              bp.Q.setValueAtTime(2.8, now);
-              lfo.type = 'sine'; lfo.frequency.setValueAtTime(34, now);
-              lfoG.gain.setValueAtTime(0.09, now);
+              bp.frequency.setValueAtTime(4100, now);
+              bp.frequency.linearRampToValueAtTime(6400, now + 0.14);
+              bp.frequency.linearRampToValueAtTime(4800, now + 0.32);
+              bp.frequency.exponentialRampToValueAtTime(2600, now + 0.68);
+              bp.Q.setValueAtTime(2.4, now);
+              lfo.type = 'sine'; lfo.frequency.setValueAtTime(28, now);
+              lfoG.gain.setValueAtTime(0.06, now);
               g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.42 * (0.65 + vol * 0.35), now + 0.025);
-              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+              g.gain.linearRampToValueAtTime(0.40 * vScale, now + 0.03);
+              g.gain.linearRampToValueAtTime(0.28 * vScale, now + 0.28);
+              g.gain.linearRampToValueAtTime(0.34 * vScale, now + 0.38);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.70);
               lfo.connect(lfoG); lfoG.connect(g.gain);
-              src.connect(bp); bp.connect(g); g.connect(this.output);
-              src.start(now); lfo.start(now); src.stop(now + 0.36); lfo.stop(now + 0.36);
+              src.connect(bp); bp.connect(g); g.connect(sBus);
+              src.start(now); lfo.start(now); src.stop(now + 0.72); lfo.stop(now + 0.72);
+              // 3) 꼬리 방울 사르르 떨림 (0.12s~0.62s)
+              for (let r = 0; r < 6; r++) {
+                fxNoise('bandpass', 5200, 3900, 3.0, 0.022, 0.14 * (1 - r * 0.11), 0.10 + r * 0.075);
+              }
             }
           } else if (skinId === 'horse') {
-            // 질풍의 적토마: 말발굽 "따그닥!" + 힘찬 말 울음 "히이잉—!" (비브라토 하강)
-            fxOsc('triangle', 640, 260, 0.055, 0.34, 0);
-            fxOsc('triangle', 780, 310, 0.055, 0.32, 0.055);
-            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
-            const vib = ac.createOscillator(), vibG = ac.createGain();
-            o.type = 'sawtooth';
-            o.frequency.setValueAtTime(1080 * pitchJitter, now + 0.06);
-            o.frequency.linearRampToValueAtTime(920 * pitchJitter, now + 0.18);
-            o.frequency.exponentialRampToValueAtTime(480 * pitchJitter, now + 0.40);
-            vib.type = 'sine'; vib.frequency.setValueAtTime(17, now + 0.06);
-            vibG.gain.setValueAtTime(52, now + 0.06);
+            // 질풍의 적토마(고급): 4박자 질주 말발굽("따그닥-따그닥!") + 깨짐 없는 생체 파형 우렁찬 울음("히이이잉—!")
+            const vScale = 0.66 + vol * 0.32;
+            [[0, 620, 240, 0.30], [0.055, 760, 290, 0.28], [0.115, 660, 250, 0.25], [0.17, 820, 320, 0.22]].forEach(([d, f1, f2, a]) => {
+              fxOsc('triangle', f1, f2, 0.052, a, d);
+              fxNoise('bandpass', 950, 420, 1.8, 0.035, a * 0.45, d);
+            });
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.55);
+            const horseWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const hBus = ac.createBiquadFilter(), hGain = ac.createGain();
+            hBus.type = 'lowpass'; hBus.frequency.setValueAtTime(3000, now + 0.07); hBus.Q.setValueAtTime(0.7, now + 0.07);
+            hGain.gain.setValueAtTime(0.0001, now + 0.07);
+            hGain.gain.linearRampToValueAtTime(0.46 * vScale, now + 0.12);
+            hGain.gain.linearRampToValueAtTime(0.38 * vScale, now + 0.36);
+            hGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.68);
+            hBus.connect(hGain); hGain.connect(this.output);
+            const o = ac.createOscillator(), vib = ac.createOscillator(), vibG = ac.createGain();
+            o.setPeriodicWave(horseWave);
+            o.frequency.setValueAtTime(980 * pitchJitter, now + 0.07);
+            o.frequency.linearRampToValueAtTime(1120 * pitchJitter, now + 0.16);
+            o.frequency.exponentialRampToValueAtTime(680 * pitchJitter, now + 0.42);
+            o.frequency.exponentialRampToValueAtTime(420 * pitchJitter, now + 0.66);
+            vib.type = 'sine'; vib.frequency.setValueAtTime(15, now + 0.07); vibG.gain.setValueAtTime(38, now + 0.07);
             vib.connect(vibG); vibG.connect(o.frequency);
-            flt.type = 'bandpass'; flt.frequency.setValueAtTime(1250, now + 0.06); flt.Q.setValueAtTime(2.4, now);
-            g.gain.setValueAtTime(0.0001, now + 0.06);
-            g.gain.linearRampToValueAtTime(0.38 * (0.65 + vol * 0.35), now + 0.09);
-            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
-            o.connect(flt); flt.connect(g); g.connect(this.output);
-            o.start(now + 0.06); vib.start(now + 0.06); o.stop(now + 0.43); vib.stop(now + 0.43);
+            [{ f1: 760, f2: 480, q: 2.2, w: 0.78 }, { f1: 1680, f2: 1120, q: 2.6, w: 0.56 }].forEach(fm => {
+              const flt = ac.createBiquadFilter(), fg = ac.createGain();
+              flt.type = 'bandpass'; flt.frequency.setValueAtTime(fm.f1, now + 0.07);
+              flt.frequency.exponentialRampToValueAtTime(fm.f2, now + 0.66); flt.Q.setValueAtTime(fm.q, now + 0.07);
+              fg.gain.setValueAtTime(fm.w, now + 0.07);
+              o.connect(flt); flt.connect(fg); fg.connect(hBus);
+            });
+            o.start(now + 0.07); vib.start(now + 0.07); o.stop(now + 0.70); vib.stop(now + 0.70);
           } else if (skinId === 'sheep') {
-            // 구름의 순백양: 떨리는 성대 포르만트 "메에에—!" (18Hz 트레몰로)
-            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
-            const trm = ac.createOscillator(), trmG = ac.createGain();
-            o.type = 'sawtooth';
-            o.frequency.setValueAtTime(340 * pitchJitter, now);
-            o.frequency.linearRampToValueAtTime(370 * pitchJitter, now + 0.10);
-            o.frequency.exponentialRampToValueAtTime(295 * pitchJitter, now + 0.36);
-            flt.type = 'bandpass'; flt.frequency.setValueAtTime(920, now); flt.Q.setValueAtTime(3.2, now);
-            trm.type = 'sine'; trm.frequency.setValueAtTime(19, now);
-            trmG.gain.setValueAtTime(0.14, now);
-            g.gain.setValueAtTime(0.0001, now);
-            g.gain.linearRampToValueAtTime(0.36 * (0.65 + vol * 0.35), now + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.37);
-            trm.connect(trmG); trmG.connect(g.gain);
-            o.connect(flt); flt.connect(g); g.connect(this.output);
-            o.start(now); trm.start(now); o.stop(now + 0.38); trm.stop(now + 0.38);
+            // 구름의 순백양(고급): 포근한 생체 성대 "메에에에—!" (깨짐 없는 16Hz 트레몰로) + 몽글몽글 구름 풍경음
+            const vScale = 0.65 + vol * 0.30;
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.68);
+            const sheepWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const shBus = ac.createBiquadFilter(), shGain = ac.createGain();
+            shBus.type = 'lowpass'; shBus.frequency.setValueAtTime(2400, now); shBus.Q.setValueAtTime(0.65, now);
+            shGain.gain.setValueAtTime(0.0001, now);
+            shGain.gain.linearRampToValueAtTime(0.42 * vScale, now + 0.035);
+            shGain.gain.linearRampToValueAtTime(0.36 * vScale, now + 0.30);
+            shGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.56);
+            shBus.connect(shGain); shGain.connect(this.output);
+            const o = ac.createOscillator(), flt = ac.createBiquadFilter(), trm = ac.createOscillator(), trmG = ac.createGain();
+            const vib = ac.createOscillator(), vibG = ac.createGain();
+            o.setPeriodicWave(sheepWave);
+            o.frequency.setValueAtTime(325 * pitchJitter, now);
+            o.frequency.linearRampToValueAtTime(365 * pitchJitter, now + 0.14);
+            o.frequency.exponentialRampToValueAtTime(280 * pitchJitter, now + 0.54);
+            vib.type = 'sine'; vib.frequency.setValueAtTime(16, now); vibG.gain.setValueAtTime(10, now);
+            vib.connect(vibG); vibG.connect(o.frequency);
+            flt.type = 'bandpass'; flt.frequency.setValueAtTime(840, now); flt.Q.setValueAtTime(2.5, now);
+            trm.type = 'sine'; trm.frequency.setValueAtTime(16.5, now); trmG.gain.setValueAtTime(0.11 * vScale, now);
+            trm.connect(trmG); trmG.connect(shGain.gain);
+            o.connect(flt); flt.connect(shBus);
+            o.start(now); vib.start(now); trm.start(now);
+            o.stop(now + 0.58); vib.stop(now + 0.58); trm.stop(now + 0.58);
+            // 포근한 구름 별빛 풍경음 3화음
+            fxOsc('sine', 1318.5, 1315, 0.34, 0.14, 0.08);
+            fxOsc('sine', 1661.2, 1656, 0.36, 0.12, 0.16);
+            fxOsc('sine', 1975.5, 1970, 0.38, 0.10, 0.24);
           } else if (skinId === 'monkey') {
-            // 지혜의 원숭이: 이중 포르만트 성대 발성 "우-끼-끼!" (낮은 '우' + 경쾌한 '끼! 끼!')
+            // 지혜의 원숭이: 깨짐 없이 매끄럽고 자연스러운 원숭이 발성 "우—! 우! 아—! 아! 아!"
+            // (부드러운 생체 성대 파형 + 저왜곡 3단 포르만트 + 부드러운 고음 롤오프 로우패스 + 적정 헤드룸)
+            const vScale = 0.62 + vol * 0.28;
+
+            // 부드럽고 따뜻한 생체 성대 파형 (-16dB/oct 배음 감쇠로 거친 찌그러짐 완전 제거)
+            const harmN = 16;
+            const real = new Float32Array(harmN);
+            const imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) {
+              imag[k] = 1 / Math.pow(k, 1.75);
+            }
+            const glottalWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+
+            // 전체 원숭이 음성을 감싸는 따뜻한 로우패스 + 클리핑 방지 마스터 버스
+            const busLp = ac.createBiquadFilter();
+            busLp.type = 'lowpass';
+            busLp.frequency.setValueAtTime(2750, now);
+            busLp.Q.setValueAtTime(0.65, now);
+            const busGain = ac.createGain();
+            busGain.gain.setValueAtTime(0.76 * vScale, now);
+            busLp.connect(busGain);
+            busGain.connect(this.output);
+
+            // 부드러운 숨소리용 짧은 노이즈 버퍼 (로우패스 틴트)
+            const breathBufLen = Math.floor(ac.sampleRate * 0.22);
+            const breathBuf = ac.createBuffer(1, breathBufLen, ac.sampleRate);
+            const bCh = breathBuf.getChannelData(0);
+            let lpPrev = 0;
+            for (let i = 0; i < breathBufLen; i++) {
+              lpPrev = lpPrev * 0.72 + (Math.random() * 2 - 1) * 0.28;
+              bCh[i] = lpPrev * 1.6;
+            }
+
             const syllables = [
-              { dly: 0,     fStart: 360, fPeak: 540,  fEnd: 410, dur: 0.075, form1: 520, form2: 1050, amp: 0.34 },
-              { dly: 0.082, fStart: 590, fPeak: 1260, fEnd: 790, dur: 0.085, form1: 920, form2: 2150, amp: 0.38 },
-              { dly: 0.172, fStart: 640, fPeak: 1420, fEnd: 860, dur: 0.105, form1: 980, form2: 2300, amp: 0.40 }
+              // 1) "우—" (둥글고 따뜻한 원숭이 후트 /u/)
+              { dly: 0.00,  dur: 0.130, fStart: 245, fPeak: 350, fEnd: 270, F1: 345, F2: 760,  F3: 2150, w1: 0.78, w2: 0.34, w3: 0.08, amp: 0.34, vib: 8.5,  vibAmt: 7,  breath: 0.11 },
+              // 2) "우!" (조금 더 경쾌하게 올라가는 2번째 /u/)
+              { dly: 0.145, dur: 0.120, fStart: 275, fPeak: 410, fEnd: 300, F1: 370, F2: 830,  F3: 2220, w1: 0.78, w2: 0.38, w3: 0.09, amp: 0.36, vib: 9.5,  vibAmt: 8,  breath: 0.12 },
+              // 3) "아!" (입을 열며 밝게 터지는 1번째 /a/)
+              { dly: 0.300, dur: 0.120, fStart: 360, fPeak: 540, fEnd: 395, F1: 740, F2: 1260, F3: 2480, w1: 0.70, w2: 0.56, w3: 0.16, amp: 0.37, vib: 11.0, vibAmt: 10, breath: 0.10 },
+              // 4) "아!" (신나게 올라가는 2번째 /a/)
+              { dly: 0.432, dur: 0.125, fStart: 405, fPeak: 640, fEnd: 440, F1: 790, F2: 1340, F3: 2560, w1: 0.72, w2: 0.58, w3: 0.18, amp: 0.38, vib: 12.0, vibAmt: 12, breath: 0.10 },
+              // 5) "아—!" (자연스럽게 여운이 감도는 마무리 /a/)
+              { dly: 0.570, dur: 0.175, fStart: 445, fPeak: 760, fEnd: 470, F1: 820, F2: 1410, F3: 2620, w1: 0.72, w2: 0.60, w3: 0.19, amp: 0.40, vib: 13.0, vibAmt: 14, breath: 0.12 }
             ];
+
+            // "우! 우!" 와 "아! 아! 아!" 사이 부드러운 짧은 들숨
+            fxNoise('bandpass', 920, 1320, 1.5, 0.038, 0.10, 0.262);
+
             syllables.forEach(s => {
               const t0 = now + s.dly;
-              const o = ac.createOscillator(), vib = ac.createOscillator(), vibG = ac.createGain();
-              const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
-              const g1 = ac.createGain(), g2 = ac.createGain();
-              o.type = 'sawtooth';
+              const o = ac.createOscillator();
+              const vibOsc = ac.createOscillator();
+              const vibGain = ac.createGain();
+              const srcMix = ac.createGain();
+
+              o.setPeriodicWave(glottalWave);
               o.frequency.setValueAtTime(s.fStart * pitchJitter, t0);
-              o.frequency.exponentialRampToValueAtTime(s.fPeak * pitchJitter, t0 + s.dur * 0.55);
+              o.frequency.exponentialRampToValueAtTime(s.fPeak * pitchJitter, t0 + s.dur * 0.44);
               o.frequency.exponentialRampToValueAtTime(s.fEnd * pitchJitter, t0 + s.dur);
-              vib.type = 'sine'; vib.frequency.setValueAtTime(24, t0);
-              vibG.gain.setValueAtTime(18, t0);
-              vib.connect(vibG); vibG.connect(o.frequency);
-              f1.type = 'bandpass'; f1.frequency.setValueAtTime(s.form1, t0); f1.Q.setValueAtTime(3.4, t0);
-              f2.type = 'bandpass'; f2.frequency.setValueAtTime(s.form2, t0); f2.Q.setValueAtTime(4.2, t0);
-              const pk = s.amp * (0.65 + vol * 0.35);
-              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.01); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
-              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.65, t0 + 0.01); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
-              o.connect(f1); f1.connect(g1); g1.connect(this.output);
-              o.connect(f2); f2.connect(g2); g2.connect(this.output);
-              o.start(t0); vib.start(t0); o.stop(t0 + s.dur + 0.015); vib.stop(t0 + s.dur + 0.015);
-              fxNoise('bandpass', s.form2, s.form1, 2.5, s.dur * 0.6, 0.14, s.dly);
+
+              // 자연스러운 성대 비브라토 (깨짐 없는 부드러운 생체 떨림)
+              vibOsc.type = 'sine';
+              vibOsc.frequency.setValueAtTime(s.vib, t0);
+              vibGain.gain.setValueAtTime(s.vibAmt, t0);
+              vibOsc.connect(vibGain);
+              vibGain.connect(o.frequency);
+
+              const bSrc = ac.createBufferSource();
+              bSrc.buffer = breathBuf;
+              const bGain = ac.createGain();
+              bGain.gain.setValueAtTime(s.breath, t0);
+
+              o.connect(srcMix);
+              bSrc.connect(bGain); bGain.connect(srcMix);
+
+              const env = ac.createGain();
+              env.gain.setValueAtTime(0.0001, t0);
+              env.gain.linearRampToValueAtTime(s.amp, t0 + 0.022);
+              env.gain.linearRampToValueAtTime(s.amp * 0.85, t0 + s.dur * 0.62);
+              env.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
+
+              [
+                { freq: s.F1, q: 2.6, w: s.w1 },
+                { freq: s.F2, q: 3.1, w: s.w2 },
+                { freq: s.F3, q: 3.4, w: s.w3 }
+              ].forEach(fm => {
+                const flt = ac.createBiquadFilter();
+                flt.type = 'bandpass';
+                flt.frequency.setValueAtTime(fm.freq, t0);
+                flt.frequency.exponentialRampToValueAtTime(fm.freq * 1.05, t0 + s.dur * 0.46);
+                flt.frequency.exponentialRampToValueAtTime(fm.freq * 0.96, t0 + s.dur);
+                flt.Q.setValueAtTime(fm.q, t0);
+                const fg = ac.createGain();
+                fg.gain.setValueAtTime(fm.w, t0);
+                srcMix.connect(flt);
+                flt.connect(fg);
+                fg.connect(env);
+              });
+
+              env.connect(busLp);
+              o.start(t0); vibOsc.start(t0); bSrc.start(t0);
+              const tEnd = t0 + s.dur + 0.025;
+              o.stop(tEnd); vibOsc.stop(tEnd); bSrc.stop(tEnd);
             });
           } else if (skinId === 'rooster') {
-            // 새벽의 붉은 닭: 4음절 "꼬-끼-오-오—!" 새벽 울음
-            [[0, 680, 760, 0.055], [0.06, 1180, 1260, 0.06], [0.125, 1440, 1320, 0.065], [0.195, 1380, 920, 0.20]].forEach(([dly, f1, f2, dur]) => {
-              const o = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
-              o.type = 'sawtooth';
-              o.frequency.setValueAtTime(f1 * pitchJitter, now + dly);
-              o.frequency.exponentialRampToValueAtTime(f2 * pitchJitter, now + dly + dur);
-              flt.type = 'bandpass'; flt.frequency.setValueAtTime(1550, now + dly); flt.Q.setValueAtTime(2.6, now);
-              g.gain.setValueAtTime(0.0001, now + dly);
-              g.gain.linearRampToValueAtTime(0.32 * (0.65 + vol * 0.35), now + dly + 0.01);
-              g.gain.exponentialRampToValueAtTime(0.0008, now + dly + dur);
-              o.connect(flt); flt.connect(g); g.connect(this.output);
-              o.start(now + dly); o.stop(now + dly + dur + 0.015);
+            // 새벽의 붉은 닭(고급): 힘찬 날갯짓 + 깨짐 없는 0.72초 4음절 "꼬-끼-오-오오—!" 새벽 울음
+            const vScale = 0.65 + vol * 0.30;
+            fxNoise('lowpass', 950, 340, 1.2, 0.14, 0.22, 0);
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.55);
+            const roostWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const rBus = ac.createBiquadFilter();
+            rBus.type = 'lowpass'; rBus.frequency.setValueAtTime(3400, now); rBus.Q.setValueAtTime(0.65, now);
+            rBus.connect(this.output);
+            [
+              { dly: 0.02,  f1: 640,  f2: 780,  dur: 0.075, amp: 0.34, vib: 0 },
+              { dly: 0.105, f1: 1120, f2: 1260, dur: 0.085, amp: 0.38, vib: 0 },
+              { dly: 0.20,  f1: 1420, f2: 1320, dur: 0.095, amp: 0.40, vib: 8 },
+              { dly: 0.305, f1: 1360, f2: 880,  dur: 0.38,  amp: 0.42, vib: 14 }
+            ].forEach(s => {
+              const t0 = now + s.dly;
+              const o = ac.createOscillator(), flt1 = ac.createBiquadFilter(), flt2 = ac.createBiquadFilter();
+              const g1 = ac.createGain(), g2 = ac.createGain(), env = ac.createGain();
+              o.setPeriodicWave(roostWave);
+              o.frequency.setValueAtTime(s.f1 * pitchJitter, t0);
+              o.frequency.exponentialRampToValueAtTime(s.f2 * pitchJitter, t0 + s.dur);
+              if (s.vib > 0) {
+                const v = ac.createOscillator(), vg = ac.createGain();
+                v.type = 'sine'; v.frequency.setValueAtTime(s.vib, t0); vg.gain.setValueAtTime(22, t0);
+                v.connect(vg); vg.connect(o.frequency);
+                v.start(t0); v.stop(t0 + s.dur + 0.02);
+              }
+              flt1.type = 'bandpass'; flt1.frequency.setValueAtTime(1180, t0); flt1.Q.setValueAtTime(2.2, t0);
+              flt2.type = 'bandpass'; flt2.frequency.setValueAtTime(2150, t0); flt2.Q.setValueAtTime(2.6, t0);
+              g1.gain.setValueAtTime(0.75, t0); g2.gain.setValueAtTime(0.45, t0);
+              env.gain.setValueAtTime(0.0001, t0);
+              env.gain.linearRampToValueAtTime(s.amp * vScale, t0 + 0.016);
+              env.gain.linearRampToValueAtTime(s.amp * 0.78 * vScale, t0 + s.dur * 0.65);
+              env.gain.exponentialRampToValueAtTime(0.0008, t0 + s.dur);
+              o.connect(flt1); flt1.connect(g1); g1.connect(env);
+              o.connect(flt2); flt2.connect(g2); g2.connect(env);
+              env.connect(rBus);
+              o.start(t0); o.stop(t0 + s.dur + 0.025);
             });
           } else if (skinId === 'dog') {
-            // 충직한 진돗개: 흉부 울림 + 이중 성대 포르만트 + 거친 호흡 어택 "멍! 멍!"
-            [0, 0.145].forEach((dly, idx) => {
+            // 충직한 진돗개(고급): 흉부 울림 + 깨짐 없는 생체 성대 이중 포르만트 "멍! 멍!"
+            const vScale = 0.66 + vol * 0.32;
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.50);
+            const dogWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            const dBus = ac.createBiquadFilter();
+            dBus.type = 'lowpass'; dBus.frequency.setValueAtTime(2600, now); dBus.Q.setValueAtTime(0.7, now);
+            dBus.connect(this.output);
+            [0, 0.155].forEach((dly, idx) => {
               const t0 = now + dly;
-              const dur = idx === 0 ? 0.115 : 0.135;
-              const fBase = (idx === 0 ? 255 : 290) * pitchJitter;
-              // 1) 흉부 펀치 저음
-              fxOsc('sine', fBase * 0.58, fBase * 0.30, dur * 0.85, 0.34, dly);
-              // 2) 거친 성대 기본파 + 이중 구강 포르만트(F1/F2 하강)
+              const dur = idx === 0 ? 0.125 : 0.15;
+              const fBase = (idx === 0 ? 250 : 285) * pitchJitter;
+              fxOsc('sine', fBase * 0.58, fBase * 0.30, dur * 0.85, 0.36, dly);
               const o = ac.createOscillator(), rasp = ac.createOscillator(), raspG = ac.createGain();
               const f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
               const g1 = ac.createGain(), g2 = ac.createGain();
-              o.type = 'sawtooth';
+              o.setPeriodicWave(dogWave);
               o.frequency.setValueAtTime(fBase * 0.85, t0);
-              o.frequency.exponentialRampToValueAtTime(fBase * 1.32, t0 + 0.022);
+              o.frequency.exponentialRampToValueAtTime(fBase * 1.32, t0 + 0.024);
               o.frequency.exponentialRampToValueAtTime(fBase * 0.56, t0 + dur);
-              rasp.type = 'sine'; rasp.frequency.setValueAtTime(58, t0);
-              raspG.gain.setValueAtTime(22, t0);
+              rasp.type = 'sine'; rasp.frequency.setValueAtTime(48, t0); raspG.gain.setValueAtTime(16, t0);
               rasp.connect(raspG); raspG.connect(o.frequency);
-              f1.type = 'bandpass'; f1.frequency.setValueAtTime(620, t0); f1.frequency.exponentialRampToValueAtTime(340, t0 + dur); f1.Q.setValueAtTime(2.6, t0);
-              f2.type = 'bandpass'; f2.frequency.setValueAtTime(1480, t0); f2.frequency.exponentialRampToValueAtTime(780, t0 + dur); f2.Q.setValueAtTime(3.2, t0);
-              const pk = 0.44 * (0.65 + vol * 0.35);
-              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.01); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
-              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.55, t0 + 0.012); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 0.9);
-              o.connect(f1); f1.connect(g1); g1.connect(this.output);
-              o.connect(f2); f2.connect(g2); g2.connect(this.output);
-              o.start(t0); rasp.start(t0); o.stop(t0 + dur + 0.015); rasp.stop(t0 + dur + 0.015);
-              // 3) 짖을 때 터지는 숨소리 파열음
-              fxNoise('bandpass', 1650, 520, 1.6, 0.065, 0.28, dly);
+              f1.type = 'bandpass'; f1.frequency.setValueAtTime(600, t0); f1.frequency.exponentialRampToValueAtTime(340, t0 + dur); f1.Q.setValueAtTime(2.3, t0);
+              f2.type = 'bandpass'; f2.frequency.setValueAtTime(1420, t0); f2.frequency.exponentialRampToValueAtTime(760, t0 + dur); f2.Q.setValueAtTime(2.7, t0);
+              const pk = 0.46 * vScale;
+              g1.gain.setValueAtTime(0.0001, t0); g1.gain.linearRampToValueAtTime(pk, t0 + 0.012); g1.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+              g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(pk * 0.52, t0 + 0.014); g2.gain.exponentialRampToValueAtTime(0.0008, t0 + dur * 0.9);
+              o.connect(f1); f1.connect(g1); g1.connect(dBus);
+              o.connect(f2); f2.connect(g2); g2.connect(dBus);
+              o.start(t0); rasp.start(t0); o.stop(t0 + dur + 0.02); rasp.stop(t0 + dur + 0.02);
+              fxNoise('bandpass', 1550, 500, 1.5, 0.068, 0.25, dly);
             });
           } else if (skinId === 'pig') {
-            // 황금빛 복돼지: 목구멍·코울림이 생생한 진짜 돼지 "꿀! 꿀!" 2연음
-            [0, 0.135].forEach((dly, idx) => {
+            // 황금빛 복돼지(고급): 생생한 돼지 "꿀! 꿀!" 2연음 + 쏟아지는 황금 엽전 짤랑짤랑 캐스케이드!
+            const harmN = 16, real = new Float32Array(harmN), imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) imag[k] = 1 / Math.pow(k, 1.45);
+            const pigWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
+            [0, 0.14].forEach((dly, idx) => {
               const t0 = now + dly;
-              const dur = idx === 0 ? 0.105 : 0.125;
+              const dur = idx === 0 ? 0.11 : 0.13;
               const f0 = (idx === 0 ? 96 : 114) * pitchJitter;
-              // 1) 목구멍 저음 그르렁 (sub sine + lowpass sawtooth)
               const sub = ac.createOscillator(), subG = ac.createGain();
               sub.type = 'sine';
               sub.frequency.setValueAtTime(f0, t0);
@@ -3226,89 +3438,185 @@
               sub.connect(subG); subG.connect(this.output);
               sub.start(t0); sub.stop(t0 + dur + 0.015);
 
-              // 2) 돼지 특유의 코울림("꿀") 2단 비강 포르만트 + 26Hz 목 떨림
               const o = ac.createOscillator(), rattle = ac.createOscillator(), rattleG = ac.createGain();
               const lp = ac.createBiquadFilter(), f1 = ac.createBiquadFilter(), f2 = ac.createBiquadFilter();
               const g = ac.createGain();
-              o.type = 'sawtooth';
+              o.setPeriodicWave(pigWave);
               o.frequency.setValueAtTime(f0, t0);
               o.frequency.exponentialRampToValueAtTime(f0 * 1.92, t0 + dur * 0.42);
               o.frequency.exponentialRampToValueAtTime(f0 * 1.08, t0 + dur);
-              rattle.type = 'sine'; rattle.frequency.setValueAtTime(26, t0);
-              rattleG.gain.setValueAtTime(14, t0);
+              rattle.type = 'sine'; rattle.frequency.setValueAtTime(26, t0); rattleG.gain.setValueAtTime(14, t0);
               rattle.connect(rattleG); rattleG.connect(o.frequency);
               lp.type = 'lowpass'; lp.frequency.setValueAtTime(1450, t0);
-              f1.type = 'peaking'; f1.frequency.setValueAtTime(320, t0); f1.frequency.linearRampToValueAtTime(510, t0 + dur * 0.45); f1.Q.setValueAtTime(3.2, t0); f1.gain.setValueAtTime(11, t0);
-              f2.type = 'peaking'; f2.frequency.setValueAtTime(820, t0); f2.frequency.linearRampToValueAtTime(1150, t0 + dur * 0.45); f2.Q.setValueAtTime(3.8, t0); f2.gain.setValueAtTime(8, t0);
+              f1.type = 'peaking'; f1.frequency.setValueAtTime(320, t0); f1.frequency.linearRampToValueAtTime(510, t0 + dur * 0.45); f1.Q.setValueAtTime(2.8, t0); f1.gain.setValueAtTime(10, t0);
+              f2.type = 'peaking'; f2.frequency.setValueAtTime(820, t0); f2.frequency.linearRampToValueAtTime(1150, t0 + dur * 0.45); f2.Q.setValueAtTime(3.0, t0); f2.gain.setValueAtTime(7, t0);
               g.gain.setValueAtTime(0.0001, t0);
               g.gain.linearRampToValueAtTime(0.36 * (0.65 + vol * 0.35), t0 + 0.014);
               g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
               o.connect(lp); lp.connect(f1); f1.connect(f2); f2.connect(g); g.connect(this.output);
               o.start(t0); rattle.start(t0);
               o.stop(t0 + dur + 0.015); rattle.stop(t0 + dur + 0.015);
-
-              // 3) 코로 들이쉬는 짧은 킁킁 숨소리
-              fxNoise('bandpass', 640, 1080, 2.6, dur * 0.65, 0.22, dly);
+              fxNoise('bandpass', 640, 1080, 2.4, dur * 0.65, 0.20, dly);
+            });
+            // 황금 복돼지 코인 샤워 짤랑짤랑 5연음
+            [[0.05, 2637, 0.14], [0.11, 3136, 0.13], [0.18, 3520, 0.12], [0.25, 4186, 0.11], [0.33, 4699, 0.09]].forEach(([d, f, a]) => {
+              fxOsc('sine', f, f * 0.996, 0.24, a, d);
+              fxOsc('triangle', f * 1.5, f * 1.49, 0.14, a * 0.35, d);
             });
           } else if (skinId === 'rabbit') {
-            // 달토끼: 통통 튀는 달빛 탄성 보잉 + 옥토끼 은방울
-            fxOsc('sine', 420, 1580, 0.19, 0.42);
-            fxOsc('triangle', 840, 1980, 0.16, 0.24, 0.02);
-            fxOsc('sine', 1760, 1754, 0.24, 0.26, 0.05);
-            fxOsc('sine', 2637, 2628, 0.24, 0.20, 0.085);
+            // 보름달 옥토끼(고급): 통-통! 2연속 탄성 달빛 뜀박질 + 몽환적인 보름달 하프 5연음
+            fxOsc('sine', 380, 1420, 0.16, 0.38, 0);
+            fxOsc('sine', 480, 1680, 0.18, 0.34, 0.11);
+            [[0.04, 880.0, 0.20], [0.10, 1108.7, 0.19], [0.17, 1318.5, 0.18], [0.24, 1760.0, 0.16], [0.32, 2217.5, 0.14]].forEach(([d, f, a]) => {
+              fxOsc('sine', f, f * 0.996, 0.38, a, d);
+              fxOsc('triangle', f * 2, f * 1.99, 0.22, a * 0.30, d);
+            });
           } else if (skinId === 'bear') {
-            // 반달곰: 묵직한 곰 발바닥 타격 + 거친 저음 포효("크르릉!")
-            fxOsc('sine', 150, 44, 0.26, 0.52);
-            fxOsc('triangle', 260, 72, 0.18, 0.40);
+            // 반달곰(고위 영물): 대지를 울리는 곰 발바닥 강타("쿵—!") + 0.88초 웅장한 흉부 저음 포효("크으으어어엉—!")
+            const vScale = 0.68 + vol * 0.32;
 
-            const roarOsc = ac.createOscillator();
-            const roarLfo = ac.createOscillator();
-            const roarLfoGain = ac.createGain();
-            const roarFilter = ac.createBiquadFilter();
-            const roarGain = ac.createGain();
+            // 1) 묵직한 대지 강타 충격파 (서브 베이스 + 저음 충격)
+            fxOsc('sine', 128, 30, 0.44, 0.56);
+            fxOsc('triangle', 205, 48, 0.24, 0.36);
+            fxNoise('lowpass', 380, 95, 1.1, 0.36, 0.42);
 
-            roarOsc.type = 'sawtooth';
-            roarOsc.frequency.setValueAtTime(175 * pitchJitter, now);
-            roarOsc.frequency.linearRampToValueAtTime(125 * pitchJitter, now + 0.11);
-            roarOsc.frequency.exponentialRampToValueAtTime(66 * pitchJitter, now + 0.34);
+            // 2) 생체 흉부 포효 파형 (깨짐 없는 깊고 웅장한 곰 목청)
+            const harmN = 18;
+            const real = new Float32Array(harmN);
+            const imag = new Float32Array(harmN);
+            for (let k = 1; k < harmN; k++) {
+              imag[k] = 1 / Math.pow(k, 1.45);
+            }
+            const bearWave = ac.createPeriodicWave(real, imag, { disableNormalization: false });
 
-            roarLfo.type = 'sine';
-            roarLfo.frequency.setValueAtTime(28, now);
-            roarLfoGain.gain.setValueAtTime(16, now);
-            roarLfo.connect(roarLfoGain);
-            roarLfoGain.connect(roarOsc.frequency);
+            // 따뜻한 마스터 로우패스 + 클리핑 방지 버스
+            const bBus = ac.createBiquadFilter();
+            bBus.type = 'lowpass';
+            bBus.frequency.setValueAtTime(1650, now);
+            bBus.frequency.exponentialRampToValueAtTime(620, now + 0.85);
+            bBus.Q.setValueAtTime(0.8, now);
+            const bGain = ac.createGain();
+            bGain.gain.setValueAtTime(0.0001, now + 0.015);
+            bGain.gain.linearRampToValueAtTime(0.56 * vScale, now + 0.085);
+            bGain.gain.linearRampToValueAtTime(0.46 * vScale, now + 0.36);
+            bGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.88);
+            bBus.connect(bGain);
+            bGain.connect(this.output);
 
-            roarFilter.type = 'lowpass';
-            roarFilter.frequency.setValueAtTime(680, now);
-            roarFilter.frequency.exponentialRampToValueAtTime(260, now + 0.34);
-            roarFilter.Q.setValueAtTime(2.6, now);
+            // 듀얼 디튠 저음 성대 + 그르렁거리는 24Hz 목청 떨림(LFO)
+            const gLfo = ac.createOscillator();
+            const gLfoG = ac.createGain();
+            gLfo.type = 'sine';
+            gLfo.frequency.setValueAtTime(24, now + 0.015);
+            gLfo.frequency.linearRampToValueAtTime(16, now + 0.82);
+            gLfoG.gain.setValueAtTime(12, now + 0.015);
 
-            roarGain.gain.setValueAtTime(0.0001, now);
-            roarGain.gain.linearRampToValueAtTime(0.46 * (0.65 + vol * 0.35), now + 0.015);
-            roarGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+            const srcMix = ac.createGain();
+            [114, 119.5].forEach((baseF, idx) => {
+              const o = ac.createOscillator();
+              o.setPeriodicWave(bearWave);
+              o.frequency.setValueAtTime(baseF * pitchJitter, now + 0.015);
+              o.frequency.linearRampToValueAtTime(baseF * 1.20 * pitchJitter, now + 0.14);
+              o.frequency.exponentialRampToValueAtTime(baseF * 0.72 * pitchJitter, now + 0.48);
+              o.frequency.exponentialRampToValueAtTime(baseF * 0.50 * pitchJitter, now + 0.86);
+              gLfo.connect(gLfoG);
+              gLfoG.connect(o.frequency);
+              const og = ac.createGain();
+              og.gain.setValueAtTime(idx === 0 ? 0.58 : 0.44, now);
+              o.connect(og); og.connect(srcMix);
+              o.start(now + 0.015); o.stop(now + 0.90);
+            });
+            gLfo.start(now + 0.015); gLfo.stop(now + 0.90);
 
-            roarOsc.connect(roarFilter);
-            roarFilter.connect(roarGain);
-            roarGain.connect(this.output);
-            roarOsc.start(now); roarOsc.stop(now + 0.37);
-            roarLfo.start(now); roarLfo.stop(now + 0.37);
+            // 흉부 포효 호흡 기류 (브라운 노이즈)
+            const roarLen = Math.floor(ac.sampleRate * 0.86);
+            const roarBuf = ac.createBuffer(1, roarLen, ac.sampleRate);
+            const rCh = roarBuf.getChannelData(0);
+            let prev = 0;
+            for (let i = 0; i < roarLen; i++) {
+              prev = (prev + 0.11 * (Math.random() * 2 - 1)) / 1.11;
+              rCh[i] = Math.max(-1, Math.min(1, prev * 2.6));
+            }
+            const rNoise = ac.createBufferSource();
+            rNoise.buffer = roarBuf;
+            const rNoiseG = ac.createGain();
+            rNoiseG.gain.setValueAtTime(0.32, now + 0.015);
+            rNoise.connect(rNoiseG); rNoiseG.connect(srcMix);
+            rNoise.start(now + 0.015); rNoise.stop(now + 0.88);
 
-            fxNoise('bandpass', 520, 210, 1.5, 0.28, 0.42);
+            // 곰 흉부·입안 이중 공명 포르만트 (F1 290Hz + F2 680Hz)
+            [
+              { fStart: 310, fEnd: 195, q: 2.1, w: 0.95 },
+              { fStart: 720, fEnd: 410, q: 2.5, w: 0.62 }
+            ].forEach(fm => {
+              const flt = ac.createBiquadFilter();
+              flt.type = 'bandpass';
+              flt.frequency.setValueAtTime(fm.fStart, now + 0.015);
+              flt.frequency.exponentialRampToValueAtTime(fm.fEnd, now + 0.84);
+              flt.Q.setValueAtTime(fm.q, now + 0.015);
+              const fg = ac.createGain();
+              fg.gain.setValueAtTime(fm.w, now + 0.015);
+              srcMix.connect(flt); flt.connect(fg); fg.connect(bBus);
+            });
           } else if (skinId === 'owl') {
-            // 지혜의 부엉이: 날갯짓 바람 + 밤하늘의 묵직한 2단 울음 ("부엉~ 부엉!")
-            fxNoise('lowpass', 720, 220, 1.3, 0.18, 0.34);
-            fxOsc('sine', 560, 410, 0.15, 0.40);
-            fxOsc('triangle', 280, 205, 0.15, 0.26);
-            fxOsc('sine', 640, 380, 0.24, 0.42, 0.11);
-            fxOsc('triangle', 320, 190, 0.22, 0.24, 0.11);
+            // 지혜의 부엉이(고위 영물): 고요한 밤바람 날갯짓 + 0.82초 깊고 신비로운 2단 울음("부—엉! 부우—엉—") + 밤별 차임
+            const vScale = 0.66 + vol * 0.32;
+            fxNoise('lowpass', 760, 200, 1.1, 0.26, 0.32, 0);
+            [
+              { dly: 0.03, dur: 0.22, f1: 520, f2: 425, f3: 375, amp: 0.42 },
+              { dly: 0.29, dur: 0.46, f1: 585, f2: 450, f3: 345, amp: 0.46 }
+            ].forEach(h => {
+              const t0 = now + h.dly;
+              const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+              const vib = ac.createOscillator(), vibG = ac.createGain();
+              const lp = ac.createBiquadFilter(), g = ac.createGain();
+              o1.type = 'sine'; o2.type = 'triangle';
+              o1.frequency.setValueAtTime(h.f1 * pitchJitter, t0);
+              o1.frequency.exponentialRampToValueAtTime(h.f2 * pitchJitter, t0 + h.dur * 0.42);
+              o1.frequency.exponentialRampToValueAtTime(h.f3 * pitchJitter, t0 + h.dur);
+              o2.frequency.setValueAtTime(h.f1 * 0.5 * pitchJitter, t0);
+              o2.frequency.exponentialRampToValueAtTime(h.f3 * 0.5 * pitchJitter, t0 + h.dur);
+              vib.type = 'sine'; vib.frequency.setValueAtTime(6.2, t0); vibG.gain.setValueAtTime(8, t0);
+              vib.connect(vibG); vibG.connect(o1.frequency);
+              lp.type = 'lowpass'; lp.frequency.setValueAtTime(1100, t0);
+              const g2 = ac.createGain(); g2.gain.setValueAtTime(0.32, t0);
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.linearRampToValueAtTime(h.amp * vScale, t0 + 0.038);
+              g.gain.linearRampToValueAtTime(h.amp * 0.78 * vScale, t0 + h.dur * 0.62);
+              g.gain.exponentialRampToValueAtTime(0.0008, t0 + h.dur);
+              o1.connect(lp); o2.connect(g2); g2.connect(lp);
+              lp.connect(g); g.connect(this.output);
+              o1.start(t0); o2.start(t0); vib.start(t0);
+              o1.stop(t0 + h.dur + 0.02); o2.stop(t0 + h.dur + 0.02); vib.stop(t0 + h.dur + 0.02);
+              fxNoise('bandpass', 620, 420, 2.2, h.dur * 0.7, 0.11, h.dly);
+            });
+            fxOsc('sine', 1568, 1564, 0.36, 0.13, 0.24);
+            fxOsc('sine', 2093, 2088, 0.40, 0.10, 0.36);
           } else if (skinId === 'galaxy') {
-            // 은하수 성운: 깊은 우주 워프 스윕 + 4연음 별빛 스파클
-            fxOsc('sine', 130, 640, 0.26, 0.38);
-            fxNoise('bandpass', 600, 2800, 2.0, 0.28, 0.30);
-            fxOsc('sine', 1760, 1756, 0.24, 0.26, 0.02);
-            fxOsc('sine', 2349, 2342, 0.26, 0.24, 0.055);
-            fxOsc('triangle', 2960, 2950, 0.26, 0.20, 0.09);
-            fxOsc('sine', 3951, 3940, 0.28, 0.16, 0.125);
+            // 은하수 성운(최상위 신비): 0.96초 초신성 중력파 스웰 + 성운 워프 + 6연음 천체 크리스탈 아르페지오!
+            const vScale = 0.66 + vol * 0.32;
+            // 1) 깊은 우주 중력파 베이스 스웰
+            const sub = ac.createOscillator(), subG = ac.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(68, now);
+            sub.frequency.exponentialRampToValueAtTime(175, now + 0.22);
+            sub.frequency.exponentialRampToValueAtTime(48, now + 0.85);
+            subG.gain.setValueAtTime(0.0001, now);
+            subG.gain.linearRampToValueAtTime(0.46 * vScale, now + 0.05);
+            subG.gain.exponentialRampToValueAtTime(0.0008, now + 0.88);
+            sub.connect(subG); subG.connect(this.output);
+            sub.start(now); sub.stop(now + 0.90);
+            // 2) 은하 성운 우주 바람 스윕
+            fxNoise('bandpass', 420, 2600, 1.8, 0.62, 0.26, 0);
+            fxOsc('triangle', 220, 660, 0.42, 0.18, 0.02);
+            // 3) 6연음 천체 별빛 크리스탈 아르페지오 (C6-E6-G6-B6-D7-G7)
+            [
+              [0.03, 1046.5, 0.22], [0.09, 1318.5, 0.21], [0.15, 1568.0, 0.20],
+              [0.22, 1975.5, 0.18], [0.30, 2349.3, 0.16], [0.39, 3136.0, 0.14]
+            ].forEach(([d, f, a]) => {
+              fxOsc('sine', f, f * 0.996, 0.44, a, d);
+              fxOsc('sine', f * 1.004, f * 1.001, 0.42, a * 0.5, d + 0.01);
+            });
           } else if (skinId === 'phoenix') {
             // 주작의 불꽃(최고위 신수): 1.38초간 길고 웅장하게 활활 타오르는 2파동 대화염 + 11연타 불티 파열 + 비상하는 주작의 울림
             const vScale = 0.68 + vol * 0.32;
@@ -7287,8 +7595,13 @@
         if (p2pRematchHost && p2pRematchGuest && state.online.myTeam === 'black') {
           p2pRematchHost = false; p2pRematchGuest = false;
           const rd = state.online.roomData;
+          const baseObsTypes = rd.obstacleTypes || { tire: false, bomb: false, boost: false, magnet: false, portal: false };
+          const baseObsMode = Boolean(baseObsTypes.tire || baseObsTypes.bomb || baseObsTypes.boost || baseObsTypes.magnet || baseObsTypes.portal);
           rd.status = 'playing'; rd.turn = 'black'; rd.turnSeq = 0;
           rd.stones = generateInitialStones(rd.formation, rd.stoneCount || 5);
+          rd.obstacleMode = baseObsMode;
+          rd.obstacles = baseObsMode ? generateObstacles(baseObsTypes) : [];
+          rd.oneVsOneObstacleSpawned = false;
           sendP2P({ type: 'start', roomData: rd });
           startOnlineMatch(rd);
           showToast('재대결이 시작되었습니다!', 'success');
@@ -7775,9 +8088,15 @@
       state.shakeX = 0;
       state.shakeY = 0;
       state.stones = hydrateStones(roomData.stones);
-      state.obstacleTypes = roomData.obstacleTypes ? { ...roomData.obstacleTypes } : { tire: false, bomb: false, boost: false };
-      state.obstacleMode = Boolean(roomData.obstacleMode);
-      state.obstacles = Array.isArray(roomData.obstacles) ? roomData.obstacles.map(o => ({ ...o })) : [];
+      state.obstacleTypes = roomData.obstacleTypes ? { ...roomData.obstacleTypes } : { tire: false, bomb: false, boost: false, magnet: false, portal: false };
+      const hasBaseObs = Boolean(state.obstacleTypes.tire || state.obstacleTypes.bomb || state.obstacleTypes.boost || state.obstacleTypes.magnet || state.obstacleTypes.portal);
+      if ((roomData.turnSeq || 0) === 0 && !hasBaseObs) {
+        state.obstacleMode = false;
+        state.obstacles = [];
+      } else {
+        state.obstacleMode = Boolean(roomData.obstacleMode);
+        state.obstacles = Array.isArray(roomData.obstacles) ? roomData.obstacles.map(o => ({ ...o })) : [];
+      }
       state.online.lastProcessedShotSeq = roomData.turnSeq || 0;
       state.online.rematchNotified = false;
       updateObstacleButtonUI();
@@ -8104,10 +8423,15 @@
         if (p2pRematchHost && p2pRematchGuest && amHost) {
           p2pRematchHost = false; p2pRematchGuest = false;
           const rd = state.online.roomData;
+          const baseObsTypes = rd.obstacleTypes || { tire: false, bomb: false, boost: false, magnet: false, portal: false };
+          const baseObsMode = Boolean(baseObsTypes.tire || baseObsTypes.bomb || baseObsTypes.boost || baseObsTypes.magnet || baseObsTypes.portal);
           rd.hostTeam = Math.random() < 0.5 ? 'black' : 'white';
           rd.guestTeam = rd.hostTeam === 'black' ? 'white' : 'black';
           rd.status = 'playing'; rd.turn = 'black'; rd.turnSeq = 0;
           rd.stones = generateInitialStones(rd.formation, rd.stoneCount || 5);
+          rd.obstacleMode = baseObsMode;
+          rd.obstacles = baseObsMode ? generateObstacles(baseObsTypes) : [];
+          rd.oneVsOneObstacleSpawned = false;
           sendP2P({ type: 'start', roomData: rd });
           startOnlineMatch(rd);
         }
@@ -8131,11 +8455,17 @@
         if (amHost && fsApi) {
           const nextHostTeam = Math.random() < 0.5 ? 'black' : 'white';
           const nextGuestTeam = nextHostTeam === 'black' ? 'white' : 'black';
+          const baseObsTypes = data.obstacleTypes || { tire: false, bomb: false, boost: false, magnet: false, portal: false };
+          const baseObsMode = Boolean(baseObsTypes.tire || baseObsTypes.bomb || baseObsTypes.boost || baseObsTypes.magnet || baseObsTypes.portal);
+          const baseObstacles = baseObsMode ? generateObstacles(baseObsTypes) : [];
           try {
             await fsApi.updateDoc(pubDoc(ROOMS_COL, data.roomCode), {
               hostTeam: nextHostTeam, guestTeam: nextGuestTeam,
               status: 'playing', turn: 'black', turnSeq: 0,
               stones: generateInitialStones(data.formation, data.stoneCount || 5),
+              obstacleMode: baseObsMode,
+              obstacles: baseObstacles,
+              oneVsOneObstacleSpawned: false,
               lastShot: null, winner: null, winReason: null, rematchHost: false, rematchGuest: false, updatedAt: Date.now()
             });
           } catch (_) {}
@@ -9805,7 +10135,7 @@
         panda:       [['#3f3f46','#18181b','#09090b','#000000','rgba(255,255,255,0.35)'], ['#ffffff','#fafafa','#e4e4e7','#d4d4d8','rgba(39,39,42,0.4)']],
         fox:         [['#92400e','#451a03','#271102','#0c0501','rgba(251,146,60,0.62)'],  ['#ffffff','#fff7ed','#ffedd5','#fdba74','rgba(234,88,12,0.4)']],
         rabbit:      [['#4f46e5','#312e81','#1e1b4b','#0f0d2e','rgba(254,240,138,0.65)'], ['#ffffff','#fefce8','#fef9c3','#fde047','rgba(255,255,255,0.9)']],
-        bear:        [['#52525b','#27272a','#18181b','#09090b','rgba(253,224,71,0.48)'],  ['#ffffff','#f8fafc','#e2e8f0','#cbd5e1','rgba(100,116,139,0.4)']],
+        bear:        [['#52525b','#27272a','#18181b','#09090b','rgba(253,224,71,0.88)'],  ['#ffffff','#f0f9ff','#bae6fd','#64748b','rgba(56,189,248,0.86)']],
         owl:         [['#475569','#1e293b','#0f172a','#020617','rgba(250,204,21,0.65)'],  ['#ffffff','#f8fafc','#f1f5f9','#cbd5e1','rgba(148,163,184,0.5)']],
         galaxy:      [['#3b82f6','#1e1b4b','#090d29','#020412','rgba(165,180,252,0.82)'], ['#e879f9','#7e22ce','#3b0764','#17032b','rgba(240,171,252,0.85)']],
         phoenix:     [['#ef4444','#991b1b','#3b0710','#140205','rgba(253,186,116,0.96)'], ['#ffffff','#fff7ed','#fed7aa','#ea580c','rgba(251,146,60,0.96)']],
@@ -10189,25 +10519,64 @@
         ctx.fillStyle = '#fb7185';
         ctx.beginPath(); ctx.arc(0, 0.11 * r, 0.065 * r, 0, Math.PI * 2); ctx.fill();
       } else if (skinId === 'bear') {
-        const earOuter = isBlack ? '#27272a' : '#cbd5e1';
-        const earInner = isBlack ? '#71717a' : '#94a3b8';
-        [[-0.56, -0.58], [0.56, -0.58]].forEach(([ex, ey]) => {
+        // 고위 영물 반달곰(태백 반달가슴곰 & 빙하 백곰): 빛나는 반달 문양 + 위엄 있는 눈썹·귀·입체 주둥이
+        const earOuter = isBlack ? '#3f3f46' : '#e0f2fe';
+        const earInner = isBlack ? '#facc15' : '#38bdf8';
+        const crestCol = isBlack ? '#fde047' : '#0284c7';
+        const crestGlow = isBlack ? 'rgba(253,224,71,0.45)' : 'rgba(56,189,248,0.42)';
+
+        // 1) 둥글고 듬직한 곰 귀 (금빛/빙하빛 내부 포인트)
+        [[-0.56, -0.56], [0.56, -0.56]].forEach(([ex, ey]) => {
           ctx.fillStyle = earOuter;
-          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.22 * r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.24 * r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = isBlack ? 'rgba(253,224,71,0.55)' : 'rgba(56,189,248,0.55)';
+          ctx.lineWidth = Math.max(1.0, r * 0.045); ctx.stroke();
           ctx.fillStyle = earInner;
           ctx.beginPath(); ctx.arc(ex * r, ey * r, 0.11 * r, 0, Math.PI * 2); ctx.fill();
         });
-        // Moon-bear golden V crescent
-        ctx.strokeStyle = isBlack ? '#fde047' : '#38bdf8';
-        ctx.lineWidth = Math.max(1.8, r * 0.10);
+
+        // 2) 이마의 빛나는 영물 반달 문양 (신수 각인)
+        ctx.fillStyle = crestCol;
+        ctx.beginPath();
+        ctx.arc(0, -0.44 * r, 0.13 * r, 0.25, Math.PI - 0.25, false);
+        ctx.quadraticCurveTo(0, -0.34 * r, Math.cos(0.25) * 0.13 * r, -0.44 * r + Math.sin(0.25) * 0.13 * r);
+        ctx.closePath();
+        ctx.fill();
+
+        // 3) 듬직하고 위엄 있는 눈썹 능선 + 또렷한 눈동자
+        ctx.strokeStyle = isBlack ? '#fde047' : '#0369a1';
+        ctx.lineWidth = Math.max(1.4, r * 0.07);
         ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0.44 * r, 0.34 * r, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
-        drawCatchlightEye(-0.27 * r, -0.10 * r, 0.105 * r, isBlack ? '#e2e8f0' : '#0f172a');
-        drawCatchlightEye(0.27 * r, -0.10 * r, 0.105 * r, isBlack ? '#e2e8f0' : '#0f172a');
-        ctx.fillStyle = isBlack ? '#e4e4e7' : '#ffffff';
-        ctx.beginPath(); ctx.ellipse(0, 0.14 * r, 0.22 * r, 0.16 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-0.44 * r, -0.24 * r); ctx.lineTo(-0.16 * r, -0.17 * r);
+        ctx.moveTo(0.44 * r, -0.24 * r);  ctx.lineTo(0.16 * r, -0.17 * r);
+        ctx.stroke();
+        drawCatchlightEye(-0.27 * r, -0.08 * r, 0.11 * r, isBlack ? '#fef08a' : '#0f172a');
+        drawCatchlightEye(0.27 * r, -0.08 * r, 0.11 * r, isBlack ? '#fef08a' : '#0f172a');
+
+        // 4) 입체 주둥이 + 콧등 + 강인한 턱선
+        const muzG = ctx.createRadialGradient(-0.04 * r, 0.09 * r, 0.02 * r, 0, 0.16 * r, 0.28 * r);
+        muzG.addColorStop(0, '#ffffff');
+        muzG.addColorStop(1, isBlack ? '#d4d4d8' : '#e0f2fe');
+        ctx.fillStyle = muzG;
+        ctx.beginPath(); ctx.ellipse(0, 0.16 * r, 0.26 * r, 0.19 * r, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#18181b';
-        ctx.beginPath(); ctx.ellipse(0, 0.08 * r, 0.09 * r, 0.065 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 0.08 * r, 0.105 * r, 0.072 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = Math.max(1.1, r * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(0, 0.15 * r); ctx.lineTo(0, 0.22 * r);
+        ctx.moveTo(-0.11 * r, 0.25 * r); ctx.quadraticCurveTo(0, 0.20 * r, 0.11 * r, 0.25 * r);
+        ctx.stroke();
+
+        // 5) 가슴 하단의 찬란한 황금/빙하 반달 초승달 문양 (광채 포함)
+        ctx.save();
+        ctx.shadowColor = crestGlow; ctx.shadowBlur = 7;
+        ctx.strokeStyle = crestCol;
+        ctx.lineWidth = Math.max(2.4, r * 0.13);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0.34 * r, 0.38 * r, Math.PI * 0.22, Math.PI * 0.78); ctx.stroke();
+        ctx.restore();
       } else if (skinId === 'owl') {
         const ringCol = isBlack ? '#facc15' : '#475569';
         // Feathered V brow tufts
@@ -10792,26 +11161,26 @@
       amethyst:    { kind: 'crystal',    ring: '#a855f7', inner: '#e9d5ff', colors: ['#c084fc','#7e22ce','#f3e8ff','#ffffff'], propCount: 12, sparkCount: 16 },
       obsidian:    { kind: 'obsidian',   ring: '#e2e8f0', inner: '#ffffff', colors: ['#ffffff','#cbd5e1','#475569','#f8fafc'], propCount: 12, sparkCount: 16 },
       emerald:     { kind: 'emerald',    ring: '#10b981', inner: '#fde047', colors: ['#34d399','#facc15','#fef08a','#ffffff'], propCount: 12, sparkCount: 16 },
-      sakura:      { kind: 'petal',      ring: '#f472b6', inner: '#fbcfe8', colors: ['#f9a8d4','#fbcfe8','#f472b6','#fff1f2'], propCount: 14, sparkCount: 14 },
-      cyber:       { kind: 'bolt',       ring: '#22d3ee', inner: '#e879f9', colors: ['#22d3ee','#e879f9','#38bdf8','#ffffff'], propCount: 11, sparkCount: 18 },
-      cat:         { kind: 'paw',        ring: '#f472b6', inner: '#fce7f3', colors: ['#f472b6','#fbcfe8','#ffffff','#fda4af'], propCount: 9,  sparkCount: 14 },
-      panda:       { kind: 'leaf',       ring: '#22c55e', inner: '#bbf7d0', colors: ['#4ade80','#16a34a','#bbf7d0','#ffffff'], propCount: 13, sparkCount: 14 },
-      fox:         { kind: 'foxfire',    ring: '#c084fc', inner: '#fb923c', colors: ['#c084fc','#f472b6','#fb923c','#fef08a'], propCount: 12, sparkCount: 16 },
-      rat:         { kind: 'cheese',     ring: '#fde047', inner: '#e2e8f0', colors: ['#fde047','#facc15','#e2e8f0','#ffffff'], propCount: 10, sparkCount: 14 },
-      ox:          { kind: 'rock',       ring: '#f59e0b', inner: '#fef3c7', colors: ['#facc15','#d97706','#b45309','#fef3c7'], propCount: 12, sparkCount: 18 },
-      tiger:       { kind: 'claw',       ring: '#f97316', inner: '#fef08a', colors: ['#fb923c','#facc15','#fef08a','#ffffff'], propCount: 4,  sparkCount: 18 },
-      rabbit:      { kind: 'moon',       ring: '#fde047', inner: '#e0e7ff', colors: ['#fef08a','#fde047','#c7d2fe','#ffffff'], propCount: 10, sparkCount: 15 },
-      gold_dragon: { kind: 'dragon_orb', ring: '#facc15', inner: '#fef9c3', colors: ['#facc15','#fef08a','#f97316','#ffffff'], propCount: 12, sparkCount: 20 },
-      snake:       { kind: 'drop',       ring: '#10b981', inner: '#a7f3d0', colors: ['#34d399','#10b981','#fef08a','#ffffff'], propCount: 12, sparkCount: 15 },
-      horse:       { kind: 'wind',       ring: '#fb923c', inner: '#fef3c7', colors: ['#fb923c','#f97316','#fde047','#ffffff'], propCount: 11, sparkCount: 18 },
-      sheep:       { kind: 'cloud',      ring: '#fde68a', inner: '#ffffff', colors: ['#ffffff','#fef3c7','#e2e8f0','#fbcfe8'], propCount: 11, sparkCount: 14 },
-      monkey:      { kind: 'banana',     ring: '#facc15', inner: '#fef9c3', colors: ['#fde047','#facc15','#fb923c','#ffffff'], propCount: 11, sparkCount: 16 },
-      rooster:     { kind: 'egg',        ring: '#fbbf24', inner: '#fffbeb', colors: ['#fffbeb','#fde68a','#f97316','#ef4444'], propCount: 10, sparkCount: 15 },
-      dog:         { kind: 'paw',        ring: '#f59e0b', inner: '#fef08a', colors: ['#facc15','#f59e0b','#fef3c7','#ffffff'], propCount: 10, sparkCount: 15 },
-      pig:         { kind: 'coin',       ring: '#facc15', inner: '#fef9c3', colors: ['#fef08a','#facc15','#fbbf24','#fb7185'], propCount: 13, sparkCount: 16 },
-      bear:        { kind: 'claw',       ring: '#60a5fa', inner: '#fef08a', colors: ['#93c5fd','#60a5fa','#fde047','#ffffff'], propCount: 4,  sparkCount: 18 },
-      owl:         { kind: 'feather',    ring: '#fbbf24', inner: '#c7d2fe', colors: ['#fde68a','#a5b4fc','#fbbf24','#ffffff'], propCount: 12, sparkCount: 15 },
-      galaxy:      { kind: 'star4',      ring: '#a855f7', inner: '#38bdf8', colors: ['#c084fc','#818cf8','#38bdf8','#ffffff'], propCount: 14, sparkCount: 18 },
+      sakura:      { kind: 'sakura_fx',  ring: '#f472b6', inner: '#fbcfe8', colors: ['#f9a8d4','#fbcfe8','#f472b6','#fff1f2'], propCount: 16, sparkCount: 18 },
+      cyber:       { kind: 'cyber_fx',   ring: '#22d3ee', inner: '#e879f9', colors: ['#22d3ee','#e879f9','#38bdf8','#ffffff'], propCount: 12, sparkCount: 20 },
+      cat:         { kind: 'cat_fx',     ring: '#f472b6', inner: '#fce7f3', colors: ['#f472b6','#fbcfe8','#fef08a','#ffffff'], propCount: 10, sparkCount: 16 },
+      panda:       { kind: 'panda_fx',   ring: '#22c55e', inner: '#bbf7d0', colors: ['#4ade80','#16a34a','#bbf7d0','#ffffff'], propCount: 14, sparkCount: 16 },
+      fox:         { kind: 'fox_fx',     ring: '#c084fc', inner: '#fb923c', colors: ['#c084fc','#f472b6','#fb923c','#fef08a'], propCount: 14, sparkCount: 18 },
+      rat:         { kind: 'rat_fx',     ring: '#fde047', inner: '#e2e8f0', colors: ['#fde047','#facc15','#e2e8f0','#ffffff'], propCount: 11, sparkCount: 16 },
+      ox:          { kind: 'ox_fx',      ring: '#f59e0b', inner: '#fef3c7', colors: ['#facc15','#d97706','#b45309','#fef3c7'], propCount: 13, sparkCount: 20 },
+      tiger:       { kind: 'tiger_fx',   ring: '#f97316', inner: '#fef08a', colors: ['#fb923c','#facc15','#fef08a','#ffffff'], propCount: 4,  sparkCount: 22 },
+      rabbit:      { kind: 'rabbit_fx',  ring: '#fde047', inner: '#e0e7ff', colors: ['#fef08a','#fde047','#c7d2fe','#ffffff'], propCount: 11, sparkCount: 18 },
+      gold_dragon: { kind: 'gold_dragon_fx', ring: '#facc15', inner: '#fef9c3', colors: ['#facc15','#fef08a','#f97316','#ffffff'], propCount: 12, sparkCount: 22 },
+      snake:       { kind: 'snake_fx',       ring: '#10b981', inner: '#a7f3d0', colors: ['#34d399','#10b981','#fef08a','#ffffff'], propCount: 13, sparkCount: 18 },
+      horse:       { kind: 'horse_fx',       ring: '#fb923c', inner: '#fef3c7', colors: ['#fb923c','#ef4444','#fde047','#ffffff'], propCount: 13, sparkCount: 20 },
+      sheep:       { kind: 'sheep_fx',       ring: '#fde68a', inner: '#ffffff', colors: ['#ffffff','#fef3c7','#fbcfe8','#bae6fd'], propCount: 12, sparkCount: 16 },
+      monkey:      { kind: 'monkey_fx',      ring: '#facc15', inner: '#fef9c3', colors: ['#fde047','#facc15','#ef4444','#ffffff'], propCount: 12, sparkCount: 20 },
+      rooster:     { kind: 'rooster_fx',     ring: '#fbbf24', inner: '#fffbeb', colors: ['#fef08a','#f97316','#ef4444','#ffffff'], propCount: 10, sparkCount: 18 },
+      dog:         { kind: 'dog_fx',         ring: '#f59e0b', inner: '#fef08a', colors: ['#facc15','#f59e0b','#fef3c7','#ffffff'], propCount: 9,  sparkCount: 18 },
+      pig:         { kind: 'pig_fx',         ring: '#facc15', inner: '#fef9c3', colors: ['#fef08a','#facc15','#fbbf24','#fb7185'], propCount: 16, sparkCount: 20 },
+      bear:        { kind: 'bear_slam',      ring: '#facc15', inner: '#60a5fa', colors: ['#fde047','#60a5fa','#93c5fd','#ffffff'], propCount: 10, sparkCount: 22 },
+      owl:         { kind: 'owl_fx',         ring: '#fbbf24', inner: '#c7d2fe', colors: ['#fde68a','#818cf8','#fbbf24','#ffffff'], propCount: 13, sparkCount: 18 },
+      galaxy:      { kind: 'galaxy_fx',      ring: '#a855f7', inner: '#38bdf8', colors: ['#c084fc','#818cf8','#38bdf8','#ffffff'], propCount: 16, sparkCount: 24 },
       phoenix:     { kind: 'phoenix',    ring: '#fb923c', inner: '#fef08a', colors: ['#fef08a','#fb923c','#ef4444','#ffffff'], propCount: 12, sparkCount: 24 }
     };
 
@@ -10891,6 +11260,525 @@
           color: '#fb923c', accent: '#fef08a',
           life: 1, decay: 0.0135
         });
+        return;
+      }
+
+      // 3-B) 반달곰(고위 영물) 전용: 거대 황금·빙하 곰발바닥 대지 강타 + 반달 발톱 참격 + 쇄도하는 암석 파편!
+      if (cfg.kind === 'bear_slam') {
+        // 3중 대지 충격파 링
+        targetArr.push({
+          type: 'ring', x, y, radius: 14, maxRadius: 72 + intensity * 62,
+          alpha: 0.90, lineWidth: 5.0, color: '#60a5fa'
+        });
+        // 중앙 거대 곰 발바닥 대지 강타 도장 (반달 문양 포함)
+        targetArr.push({
+          type: 'prop', kind: 'bear_paw_slam', skinId,
+          x, y, vx: 0, vy: 0,
+          r: isPreview ? 34 : (28 + intensity * 14),
+          rot: (Math.random() - 0.5) * 0.35, rotSpeed: 0,
+          spin: 0, spinSpeed: 0, swayPhase: 0,
+          gravity: 0, drag: 1,
+          color: '#fde047', accent: '#38bdf8',
+          life: 1, decay: 0.022
+        });
+        // 강렬한 3줄 발톱 할퀴기 2회 교차
+        for (let c = 0; c < 2; c++) {
+          targetArr.push({
+            type: 'prop', kind: 'claw', skinId,
+            x: x + (c === 0 ? -6 : 6), y: y + (c === 0 ? -4 : 4),
+            vx: (c === 0 ? -1.4 : 1.4), vy: -0.6,
+            r: 26 + intensity * 10,
+            rot: c === 0 ? -0.55 : 0.55, rotSpeed: 0,
+            spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.92,
+            color: c === 0 ? '#fde047' : '#60a5fa', accent: '#ffffff',
+            life: 1, decay: 0.032
+          });
+        }
+        // 사방으로 튀는 대지 암석·황금 파편 10개
+        const rCount = isPreview ? 11 : (intensity > 0.45 ? 11 : 7);
+        for (let i = 0; i < rCount; i++) {
+          const ang = (Math.PI * 2 * i) / rCount + (Math.random() - 0.5) * 0.4;
+          const spd = (2.4 + Math.random() * 5.0) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'rock', skinId,
+            x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.4,
+            r: 5.8 + Math.random() * 3.4,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() < 0.5 ? -1 : 1) * (0.14 + Math.random() * 0.16),
+            spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0.16, drag: 0.96,
+            color: i % 3 === 0 ? '#fde047' : (i % 3 === 1 ? '#60a5fa' : '#475569'),
+            accent: '#ffffff', life: 1, decay: 0.018 + Math.random() * 0.008
+          });
+        }
+        // 떠오르는 황금 반달 2개
+        for (let m = 0; m < 2; m++) {
+          const ang = m === 0 ? -Math.PI * 0.72 : -Math.PI * 0.28;
+          targetArr.push({
+            type: 'prop', kind: 'moon', skinId,
+            x, y, vx: Math.cos(ang) * 2.6 * mult, vy: Math.sin(ang) * 2.8 * mult,
+            r: 8.5, rot: ang, rotSpeed: 0.06, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: -0.02, drag: 0.94, color: '#fde047', accent: '#ffffff',
+            life: 1, decay: 0.018
+          });
+        }
+        return;
+      }
+
+      // 3-D) 6~14황금알 스킨 전용 시그니처 센터피스 이펙트
+      if (cfg.kind === 'sakura_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 13, maxRadius: 72 + intensity * 56, alpha: 0.90, lineWidth: 4.6, color: '#f9a8d4' });
+        targetArr.push({
+          type: 'prop', kind: 'sakura_bloom', skinId, x, y, vx: 0, vy: -0.25,
+          r: isPreview ? 34 : (29 + intensity * 13), rot: Math.random() * Math.PI, rotSpeed: 0.04, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: -0.01, drag: 0.98, color: '#f472b6', accent: '#fef08a', life: 1, decay: 0.018
+        });
+        const n = isPreview ? 16 : (intensity > 0.45 ? 16 : 10);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+          const spd = (1.8 + Math.random() * 4.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'petal', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.9,
+            r: 6.4 + Math.random() * 3.0, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.14,
+            spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2, gravity: -0.022, drag: 0.945,
+            color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.015 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'cyber_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 76 + intensity * 60, alpha: 0.92, lineWidth: 4.8, color: '#e879f9' });
+        targetArr.push({
+          type: 'prop', kind: 'cyber_hex', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 35 : (30 + intensity * 14), rot: 0, rotSpeed: 0.07, spin: 0, spinSpeed: 0.2, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#22d3ee', accent: '#e879f9', life: 1, decay: 0.019
+        });
+        const n = isPreview ? 12 : (intensity > 0.45 ? 12 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+          const spd = (2.8 + Math.random() * 5.0) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'bolt', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            r: 8.5 + Math.random() * 3.5, rot: ang, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.93, color: i % 2 === 0 ? '#22d3ee' : '#e879f9', accent: '#ffffff', life: 1, decay: 0.022 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'cat_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 12, maxRadius: 68 + intensity * 54, alpha: 0.90, lineWidth: 4.6, color: '#f472b6' });
+        targetArr.push({
+          type: 'prop', kind: 'cat_bell_paw', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 33 : (28 + intensity * 13), rot: (Math.random() - 0.5) * 0.3, rotSpeed: 0, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#f472b6', accent: '#fde047', life: 1, decay: 0.020
+        });
+        const n = isPreview ? 10 : (intensity > 0.45 ? 10 : 6);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.2 + Math.random() * 4.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'paw', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.7,
+            r: 6.4 + Math.random() * 2.5, rot: ang, rotSpeed: 0.08, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0.02, drag: 0.94, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.018 + Math.random() * 0.008
+          });
+        }
+        for (let s = 0; s < 5; s++) {
+          const ang = (Math.PI * 2 * s) / 5 + 0.35;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * 3.8 * mult, vy: Math.sin(ang) * 3.8 * mult,
+            r: 5.8, rot: ang, rotSpeed: 0.14, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.935, color: '#fef08a', accent: '#ffffff', life: 1, decay: 0.021
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'panda_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 13, maxRadius: 70 + intensity * 56, alpha: 0.90, lineWidth: 4.6, color: '#4ade80' });
+        targetArr.push({
+          type: 'prop', kind: 'bamboo_seal', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 34 : (29 + intensity * 13), rot: (Math.random() - 0.5) * 0.3, rotSpeed: 0.02, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#22c55e', accent: '#18181b', life: 1, decay: 0.019
+        });
+        const n = isPreview ? 14 : (intensity > 0.45 ? 14 : 9);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.0 + Math.random() * 4.3) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'leaf', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.9,
+            r: 6.8 + Math.random() * 2.8, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.13,
+            spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2, gravity: -0.02, drag: 0.945,
+            color: cfg.colors[i % cfg.colors.length], accent: '#14532d', life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'fox_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 74 + intensity * 58, alpha: 0.92, lineWidth: 4.8, color: '#fb923c' });
+        targetArr.push({
+          type: 'prop', kind: 'nine_tails_bloom', skinId, x, y, vx: 0, vy: -0.25,
+          r: isPreview ? 36 : (30 + intensity * 14), rot: 0, rotSpeed: 0.035, spin: 0, spinSpeed: 0.16, swayPhase: 0,
+          gravity: -0.01, drag: 0.98, color: '#c084fc', accent: '#fb923c', life: 1, decay: 0.018
+        });
+        const n = isPreview ? 14 : (intensity > 0.45 ? 14 : 9);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.0 + Math.random() * 4.3) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'foxfire', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.1,
+            r: 6.8 + Math.random() * 3.0, rot: 0, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2,
+            gravity: -0.025, drag: 0.945, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'rat_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 13, maxRadius: 68 + intensity * 54, alpha: 0.90, lineWidth: 4.5, color: '#e2e8f0' });
+        targetArr.push({
+          type: 'prop', kind: 'silver_dash', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 34 : (28 + intensity * 13), rot: Math.random() * Math.PI, rotSpeed: 0.18, spin: 0, spinSpeed: 0.2, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#e2e8f0', accent: '#fde047', life: 1, decay: 0.021
+        });
+        const n = isPreview ? 11 : (intensity > 0.45 ? 11 : 7);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.4 + Math.random() * 4.6) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'cheese', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.1,
+            r: 6.4 + Math.random() * 2.6, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.16,
+            spin: 0, spinSpeed: 0, swayPhase: 0, gravity: 0.14, drag: 0.965,
+            color: '#fde047', accent: '#d97706', life: 1, decay: 0.017 + Math.random() * 0.008
+          });
+        }
+        for (let s = 0; s < 5; s++) {
+          const ang = (Math.PI * 2 * s) / 5 + 0.3;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * 4.5 * mult, vy: Math.sin(ang) * 4.5 * mult,
+            r: 5.8, rot: ang, rotSpeed: 0.16, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.93, color: '#ffffff', accent: '#fde047', life: 1, decay: 0.022
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'ox_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 74 + intensity * 60, alpha: 0.92, lineWidth: 5.0, color: '#d97706' });
+        targetArr.push({
+          type: 'prop', kind: 'ox_horns_slam', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 35 : (29 + intensity * 14), rot: (Math.random() - 0.5) * 0.25, rotSpeed: 0, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#facc15', accent: '#92400e', life: 1, decay: 0.020
+        });
+        const n = isPreview ? 13 : (intensity > 0.45 ? 13 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.5 + Math.random() * 5.0) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'rock', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.3,
+            r: 6.0 + Math.random() * 3.2, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.16,
+            spin: 0, spinSpeed: 0, swayPhase: 0, gravity: 0.16, drag: 0.96,
+            color: cfg.colors[i % cfg.colors.length], accent: '#fef3c7', life: 1, decay: 0.017 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'tiger_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 76 + intensity * 62, alpha: 0.94, lineWidth: 5.0, color: '#f97316' });
+        targetArr.push({
+          type: 'prop', kind: 'tiger_fang_slash', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 36 : (31 + intensity * 14), rot: (Math.random() - 0.5) * 0.3, rotSpeed: 0, spin: 0, spinSpeed: 0.15, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#f97316', accent: '#fef08a', life: 1, decay: 0.021
+        });
+        for (let c = 0; c < 4; c++) {
+          const ang = (Math.PI * 2 * c) / 4 + 0.55;
+          targetArr.push({
+            type: 'prop', kind: 'claw', skinId,
+            x: x + Math.cos(ang) * 8, y: y + Math.sin(ang) * 8,
+            vx: Math.cos(ang) * 2.2 * mult, vy: Math.sin(ang) * 2.2 * mult,
+            r: 22 + intensity * 10, rot: ang, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.92, color: c % 2 === 0 ? '#fb923c' : '#fef08a', accent: '#ffffff', life: 1, decay: 0.030
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'rabbit_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 13, maxRadius: 72 + intensity * 56, alpha: 0.90, lineWidth: 4.6, color: '#c7d2fe' });
+        targetArr.push({
+          type: 'prop', kind: 'full_moon_halo', skinId, x, y, vx: 0, vy: -0.35,
+          r: isPreview ? 35 : (29 + intensity * 13), rot: 0, rotSpeed: 0.025, spin: 0, spinSpeed: 0.15, swayPhase: 0,
+          gravity: -0.01, drag: 0.98, color: '#fef08a', accent: '#c7d2fe', life: 1, decay: 0.018
+        });
+        const n = isPreview ? 11 : (intensity > 0.45 ? 11 : 7);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.0 + Math.random() * 4.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'moon', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.9,
+            r: 6.5 + Math.random() * 2.8, rot: ang, rotSpeed: 0.08, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: -0.02, drag: 0.945, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        for (let s = 0; s < 6; s++) {
+          const ang = (Math.PI * 2 * s) / 6 + 0.3;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * 3.8 * mult, vy: Math.sin(ang) * 3.8 * mult - 0.5,
+            r: 5.8, rot: ang, rotSpeed: 0.14, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: -0.01, drag: 0.94, color: s % 2 === 0 ? '#fef08a' : '#e0e7ff', accent: '#ffffff', life: 1, decay: 0.019
+          });
+        }
+        return;
+      }
+
+      // 3-C) 15황금알 이상 고급 스킨 전용 시그니처 센터피스 이펙트 (반달곰·주작급 연출!)
+      if (cfg.kind === 'gold_dragon_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 78 + intensity * 64, alpha: 0.92, lineWidth: 5.0, color: '#f59e0b' });
+        targetArr.push({
+          type: 'prop', kind: 'dragon_crest', skinId, x, y, vx: 0, vy: -0.35,
+          r: isPreview ? 35 : (30 + intensity * 14), rot: 0, rotSpeed: 0.02, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: 0, drag: 0.98, color: '#facc15', accent: '#ef4444', life: 1, decay: 0.019
+        });
+        for (let b = 0; b < 4; b++) {
+          const ang = (Math.PI * 2 * b) / 4 + 0.35 + (Math.random() - 0.5) * 0.3;
+          targetArr.push({
+            type: 'prop', kind: 'bolt', skinId, x, y, vx: Math.cos(ang) * 4.2 * mult, vy: Math.sin(ang) * 4.2 * mult,
+            r: 13 + intensity * 5, rot: ang, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.93, color: b % 2 === 0 ? '#fef08a' : '#facc15', accent: '#ffffff', life: 1, decay: 0.028
+          });
+        }
+        const n = isPreview ? 12 : (intensity > 0.45 ? 12 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+          const spd = (2.3 + Math.random() * 4.6) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'dragon_orb', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+            r: 6.2 + Math.random() * 3.0, rot: 0, rotSpeed: 0.1, spin: 0, spinSpeed: 0.2, swayPhase: 0,
+            gravity: 0.04, drag: 0.955, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.017 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'snake_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 12, maxRadius: 68 + intensity * 56, alpha: 0.88, lineWidth: 4.5, color: '#34d399' });
+        targetArr.push({
+          type: 'prop', kind: 'snake_fangs', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 34 : (28 + intensity * 13), rot: (Math.random() - 0.5) * 0.25, rotSpeed: 0, spin: 0, spinSpeed: 0.22, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#10b981', accent: '#fef08a', life: 1, decay: 0.021
+        });
+        const n = isPreview ? 13 : (intensity > 0.45 ? 13 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.38;
+          const spd = (2.5 + Math.random() * 4.8) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'drop', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.9,
+            r: 6.0 + Math.random() * 3.0, rot: ang, rotSpeed: 0.1, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0.14, drag: 0.96, color: cfg.colors[i % cfg.colors.length], accent: '#d1fae5', life: 1, decay: 0.018 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'horse_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 72 + intensity * 58, alpha: 0.90, lineWidth: 4.8, color: '#ef4444' });
+        targetArr.push({
+          type: 'prop', kind: 'horseshoe_slam', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 33 : (28 + intensity * 13), rot: (Math.random() - 0.5) * 0.4, rotSpeed: 0, spin: 0, spinSpeed: 0.15, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#f97316', accent: '#fef08a', life: 1, decay: 0.021
+        });
+        const n = isPreview ? 13 : (intensity > 0.45 ? 13 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
+          const spd = (3.0 + Math.random() * 5.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'wind', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            r: 8.0 + Math.random() * 3.5, rot: ang, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.93, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.020 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'sheep_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 12, maxRadius: 68 + intensity * 54, alpha: 0.88, lineWidth: 4.5, color: '#fbcfe8' });
+        targetArr.push({
+          type: 'prop', kind: 'cloud_halo', skinId, x, y, vx: 0, vy: -0.25,
+          r: isPreview ? 34 : (29 + intensity * 12), rot: 0, rotSpeed: 0.03, spin: 0, spinSpeed: 0.14, swayPhase: 0,
+          gravity: 0, drag: 0.98, color: '#ffffff', accent: '#fde68a', life: 1, decay: 0.019
+        });
+        const n = isPreview ? 12 : (intensity > 0.45 ? 12 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (1.8 + Math.random() * 3.6) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'cloud', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
+            r: 7.5 + Math.random() * 3.4, rot: 0, rotSpeed: 0, spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2,
+            gravity: -0.025, drag: 0.945, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        for (let s = 0; s < 6; s++) {
+          const ang = (Math.PI * 2 * s) / 6 + 0.3;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * 3.6 * mult, vy: Math.sin(ang) * 3.6 * mult - 0.6,
+            r: 6.0 + Math.random() * 2.2, rot: ang, rotSpeed: 0.12, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: -0.01, drag: 0.94, color: s % 2 === 0 ? '#fde68a' : '#fbcfe8', accent: '#ffffff', life: 1, decay: 0.019
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'monkey_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 72 + intensity * 58, alpha: 0.92, lineWidth: 4.8, color: '#ef4444' });
+        targetArr.push({
+          type: 'prop', kind: 'monkey_staff', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 36 : (31 + intensity * 14), rot: 0, rotSpeed: 0.36, spin: 0, spinSpeed: 0.25, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#ef4444', accent: '#facc15', life: 1, decay: 0.020
+        });
+        const n = isPreview ? 12 : (intensity > 0.45 ? 12 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.4 + Math.random() * 4.8) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'banana', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.3,
+            r: 8.0 + Math.random() * 3.0, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.18,
+            spin: 0, spinSpeed: 0, swayPhase: 0, gravity: 0.14, drag: 0.965, color: '#fde047', accent: '#ca8a04',
+            life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'rooster_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 72 + intensity * 56, alpha: 0.90, lineWidth: 4.8, color: '#ef4444' });
+        targetArr.push({
+          type: 'prop', kind: 'dawn_sunburst', skinId, x, y, vx: 0, vy: -0.2,
+          r: isPreview ? 36 : (30 + intensity * 14), rot: 0, rotSpeed: 0.04, spin: 0, spinSpeed: 0.16, swayPhase: 0,
+          gravity: 0, drag: 0.98, color: '#fbbf24', accent: '#ef4444', life: 1, decay: 0.019
+        });
+        const eCount = isPreview ? 10 : (intensity > 0.45 ? 10 : 7);
+        for (let i = 0; i < eCount; i++) {
+          const ang = (Math.PI * 2 * i) / eCount + (Math.random() - 0.5) * 0.35;
+          const spd = (2.2 + Math.random() * 4.5) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'egg', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
+            r: 6.2 + Math.random() * 2.6, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.16,
+            spin: 0, spinSpeed: 0, swayPhase: 0, gravity: 0.14, drag: 0.965, color: '#fffbeb', accent: '#f59e0b',
+            life: 1, decay: 0.017 + Math.random() * 0.008
+          });
+        }
+        for (let f = 0; f < 8; f++) {
+          const ang = (Math.PI * 2 * f) / 8 + 0.2;
+          const spd = (2.0 + Math.random() * 3.8) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'feather', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.1,
+            r: 7.5 + Math.random() * 2.5, rot: ang, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.12,
+            spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2, gravity: -0.02, drag: 0.94,
+            color: f % 2 === 0 ? '#ef4444' : '#fbbf24', accent: '#ffffff', life: 1, decay: 0.016 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'dog_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 72 + intensity * 58, alpha: 0.90, lineWidth: 4.8, color: '#f59e0b' });
+        targetArr.push({
+          type: 'prop', kind: 'dog_paw_slam', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 34 : (28 + intensity * 14), rot: (Math.random() - 0.5) * 0.35, rotSpeed: 0, spin: 0, spinSpeed: 0.12, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#f59e0b', accent: '#fef08a', life: 1, decay: 0.020
+        });
+        const n = isPreview ? 9 : (intensity > 0.45 ? 9 : 6);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.4 + Math.random() * 4.5) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'paw', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
+            r: 6.8 + Math.random() * 2.6, rot: ang, rotSpeed: 0.06, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0.03, drag: 0.94, color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.018 + Math.random() * 0.008
+          });
+        }
+        for (let s = 0; s < 5; s++) {
+          const ang = (Math.PI * 2 * s) / 5 + 0.4;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * 4.2 * mult, vy: Math.sin(ang) * 4.2 * mult,
+            r: 6.2, rot: ang, rotSpeed: 0.14, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: 0, drag: 0.93, color: '#fef08a', accent: '#ffffff', life: 1, decay: 0.022
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'pig_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 74 + intensity * 60, alpha: 0.92, lineWidth: 4.8, color: '#fb7185' });
+        targetArr.push({
+          type: 'prop', kind: 'pig_medallion', skinId, x, y, vx: 0, vy: -0.3,
+          r: isPreview ? 34 : (29 + intensity * 13), rot: 0, rotSpeed: 0.035, spin: 0, spinSpeed: 0.18, swayPhase: 0,
+          gravity: 0, drag: 0.98, color: '#facc15', accent: '#fb7185', life: 1, decay: 0.019
+        });
+        const n = isPreview ? 16 : (intensity > 0.45 ? 16 : 11);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.4 + Math.random() * 5.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'coin', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.6,
+            r: 6.5 + Math.random() * 3.0, rot: 0, rotSpeed: 0.1, spin: Math.random() * Math.PI * 2, spinSpeed: 0.28 + Math.random() * 0.2,
+            swayPhase: 0, gravity: 0.15, drag: 0.965, color: '#facc15', accent: '#fef08a', life: 1, decay: 0.015 + Math.random() * 0.008
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'owl_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 74 + intensity * 60, alpha: 0.90, lineWidth: 4.8, color: '#818cf8' });
+        targetArr.push({
+          type: 'prop', kind: 'owl_wings', skinId, x, y, vx: 0, vy: -0.45,
+          r: isPreview ? 36 : (31 + intensity * 14), rot: 0, rotSpeed: 0, spin: 0, spinSpeed: 0.24, swayPhase: 0,
+          gravity: -0.01, drag: 0.98, color: '#fbbf24', accent: '#818cf8', life: 1, decay: 0.018
+        });
+        const n = isPreview ? 13 : (intensity > 0.45 ? 13 : 8);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+          const spd = (2.1 + Math.random() * 4.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'feather', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.0,
+            r: 7.8 + Math.random() * 2.8, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.11,
+            spin: 0, spinSpeed: 0, swayPhase: Math.random() * Math.PI * 2, gravity: -0.022, drag: 0.945,
+            color: i % 2 === 0 ? '#fde68a' : '#818cf8', accent: '#ffffff', life: 1, decay: 0.015 + Math.random() * 0.008
+          });
+        }
+        for (let m = 0; m < 4; m++) {
+          const ang = (Math.PI * 2 * m) / 4 + 0.4;
+          targetArr.push({
+            type: 'prop', kind: 'moon', skinId, x, y, vx: Math.cos(ang) * 3.0 * mult, vy: Math.sin(ang) * 3.0 * mult - 0.5,
+            r: 7.5, rot: ang, rotSpeed: 0.07, spin: 0, spinSpeed: 0, swayPhase: 0,
+            gravity: -0.015, drag: 0.945, color: '#fde68a', accent: '#ffffff', life: 1, decay: 0.018
+          });
+        }
+        return;
+      }
+
+      if (cfg.kind === 'galaxy_fx') {
+        targetArr.push({ type: 'ring', x, y, radius: 14, maxRadius: 80 + intensity * 66, alpha: 0.94, lineWidth: 5.2, color: '#38bdf8' });
+        targetArr.push({
+          type: 'prop', kind: 'galaxy_vortex', skinId, x, y, vx: 0, vy: 0,
+          r: isPreview ? 38 : (32 + intensity * 15), rot: 0, rotSpeed: 0.12, spin: 0, spinSpeed: 0.20, swayPhase: 0,
+          gravity: 0, drag: 1, color: '#a855f7', accent: '#38bdf8', life: 1, decay: 0.017
+        });
+        const n = isPreview ? 16 : (intensity > 0.45 ? 16 : 11);
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.35;
+          const spd = (2.4 + Math.random() * 5.2) * mult;
+          targetArr.push({
+            type: 'prop', kind: 'star4', skinId, x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            r: 6.2 + Math.random() * 3.6, rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() < 0.5 ? -1 : 1) * 0.14,
+            spin: 0, spinSpeed: 0, swayPhase: 0, gravity: 0, drag: 0.945,
+            color: cfg.colors[i % cfg.colors.length], accent: '#ffffff', life: 1, decay: 0.015 + Math.random() * 0.008
+          });
+        }
         return;
       }
 
@@ -11046,6 +11934,535 @@
         [[-0.58, -0.32], [-0.20, -0.58], [0.22, -0.58], [0.58, -0.32]].forEach(([dx, dy]) => {
           tCtx.beginPath(); tCtx.arc(dx * r, dy * r, r * 0.24, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
         });
+      } else if (p.kind === 'bear_paw_slam') {
+        // 거대 반달곰 발바닥 대지 강타 도장 (날카로운 발톱 + 중앙 황금 반달 각인 + 방사형 균열선)
+        const prog = 1 - p.life;
+        const sc = 0.65 + Math.min(1, prog * 3.8) * 0.48;
+        tCtx.rotate(p.rot);
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#38bdf8'; tCtx.shadowBlur = 14;
+
+        // 방사형 대지 균열선
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.72)';
+        tCtx.lineWidth = 2.0;
+        for (let k = 0; k < 6; k++) {
+          const ca = (Math.PI * 2 * k) / 6 + 0.25;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ca) * r * 0.55, Math.sin(ca) * r * 0.55);
+          tCtx.lineTo(Math.cos(ca) * r * 1.18, Math.sin(ca) * r * 1.18);
+          tCtx.stroke();
+        }
+
+        // 거대 발바닥 본체 (금빛·빙하 그라데이션)
+        const bg = tCtx.createRadialGradient(0, r * 0.15, r * 0.08, 0, r * 0.15, r * 0.75);
+        bg.addColorStop(0, '#fef9c3');
+        bg.addColorStop(0.55, '#facc15');
+        bg.addColorStop(1, '#2563eb');
+        tCtx.fillStyle = bg;
+        tCtx.strokeStyle = '#ffffff';
+        tCtx.lineWidth = 1.6;
+        tCtx.beginPath();
+        tCtx.ellipse(0, r * 0.22, r * 0.56, r * 0.42, 0, 0, Math.PI * 2);
+        tCtx.fill(); tCtx.stroke();
+
+        // 중앙 반달 문양 각인
+        tCtx.strokeStyle = '#1e3a8a';
+        tCtx.lineWidth = 2.6;
+        tCtx.lineCap = 'round';
+        tCtx.beginPath(); tCtx.arc(0, r * 0.14, r * 0.24, Math.PI * 0.22, Math.PI * 0.78); tCtx.stroke();
+
+        // 4개 거대 발가락 + 날카로운 백금 발톱
+        [[-0.56, -0.26, -0.35], [-0.20, -0.50, -0.12], [0.20, -0.50, 0.12], [0.56, -0.26, 0.35]].forEach(([dx, dy, ang]) => {
+          tCtx.fillStyle = bg;
+          tCtx.beginPath(); tCtx.arc(dx * r, dy * r, r * 0.19, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+          // 날카로운 발톱
+          tCtx.save();
+          tCtx.translate(dx * r, dy * r);
+          tCtx.rotate(ang);
+          tCtx.fillStyle = '#ffffff';
+          tCtx.beginPath();
+          tCtx.moveTo(-r * 0.07, -r * 0.16);
+          tCtx.lineTo(0, -r * 0.42);
+          tCtx.lineTo(r * 0.07, -r * 0.16);
+          tCtx.closePath();
+          tCtx.fill();
+          tCtx.restore();
+        });
+      } else if (p.kind === 'sakura_bloom') {
+        // 벚꽃 에디션: 만개하는 5잎 발광 벚꽃 문장 + 황금 수술 코어
+        const prog = 1 - p.life;
+        const sc = 0.58 + Math.min(1, prog * 2.8) * 0.58;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f472b6'; tCtx.shadowBlur = 16;
+        for (let k = 0; k < 5; k++) {
+          tCtx.save();
+          tCtx.rotate((Math.PI * 2 * k) / 5);
+          const pg = tCtx.createLinearGradient(0, 0, 0, -r * 1.1);
+          pg.addColorStop(0, '#fff1f2'); pg.addColorStop(0.55, '#fbcfe8'); pg.addColorStop(1, '#f472b6');
+          tCtx.fillStyle = pg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.2;
+          tCtx.beginPath();
+          tCtx.moveTo(0, -r * 0.15);
+          tCtx.bezierCurveTo(r * 0.45, -r * 0.42, r * 0.42, -r * 0.98, r * 0.10, -r * 1.08);
+          tCtx.lineTo(0, -r * 0.85);
+          tCtx.lineTo(-r * 0.10, -r * 1.08);
+          tCtx.bezierCurveTo(-r * 0.42, -r * 0.98, -r * 0.45, -r * 0.42, 0, -r * 0.15);
+          tCtx.closePath(); tCtx.fill(); tCtx.stroke();
+          tCtx.restore();
+        }
+        tCtx.fillStyle = '#fef08a';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.22, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'cyber_hex') {
+        // 사이버 네온: 회전하는 홀로그램 육각 타겟팅 레티클 + 시안/마젠타 크로스헤어
+        const prog = 1 - p.life;
+        const sc = 0.65 + Math.min(1, prog * 3.2) * 0.52;
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#22d3ee'; tCtx.shadowBlur = 16;
+        tCtx.save(); tCtx.rotate(p.rot);
+        tCtx.strokeStyle = '#22d3ee'; tCtx.lineWidth = 2.8;
+        tCtx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const ka = (Math.PI * 2 * k) / 6;
+          const vx = Math.cos(ka) * r * 0.92, vy = Math.sin(ka) * r * 0.92;
+          if (k === 0) tCtx.moveTo(vx, vy); else tCtx.lineTo(vx, vy);
+        }
+        tCtx.closePath(); tCtx.stroke();
+        tCtx.restore();
+        tCtx.save(); tCtx.rotate(-p.rot * 1.5);
+        tCtx.strokeStyle = '#e879f9'; tCtx.lineWidth = 2.2;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.58, 0, Math.PI * 1.45); tCtx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const ka = (Math.PI * 2 * k) / 4;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.40, Math.sin(ka) * r * 0.40);
+          tCtx.lineTo(Math.cos(ka) * r * 1.15, Math.sin(ka) * r * 1.15);
+          tCtx.stroke();
+        }
+        tCtx.restore();
+        tCtx.fillStyle = '#ffffff';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.16, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'cat_bell_paw') {
+        // 고양이: 사랑스러운 대형 핑크 젤리 발바닥 도장 + 반짝이는 황금 목걸이 방울
+        const prog = 1 - p.life;
+        const sc = 0.64 + Math.min(1, prog * 3.5) * 0.48;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f472b6'; tCtx.shadowBlur = 14;
+        const pg = tCtx.createRadialGradient(0, r * 0.12, r * 0.08, 0, r * 0.12, r * 0.72);
+        pg.addColorStop(0, '#fff1f2'); pg.addColorStop(0.55, '#f9a8d4'); pg.addColorStop(1, '#ec4899');
+        tCtx.fillStyle = pg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.6;
+        tCtx.beginPath(); tCtx.ellipse(0, r * 0.22, r * 0.52, r * 0.38, 0, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        [[-0.50, -0.22], [-0.18, -0.45], [0.18, -0.45], [0.50, -0.22]].forEach(([dx, dy]) => {
+          tCtx.beginPath(); tCtx.arc(dx * r, dy * r, r * 0.19, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        });
+        // 상단 반짝이는 황금 방울
+        const bg = tCtx.createRadialGradient(-r * 0.06, -r * 0.88, r * 0.04, 0, -r * 0.82, r * 0.24);
+        bg.addColorStop(0, '#fef9c3'); bg.addColorStop(0.6, '#facc15'); bg.addColorStop(1, '#d97706');
+        tCtx.fillStyle = bg; tCtx.beginPath(); tCtx.arc(0, -r * 0.82, r * 0.22, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        tCtx.strokeStyle = '#92400e'; tCtx.lineWidth = 1.6;
+        tCtx.beginPath(); tCtx.moveTo(-r * 0.14, -r * 0.78); tCtx.lineTo(r * 0.14, -r * 0.78); tCtx.stroke();
+      } else if (p.kind === 'bamboo_seal') {
+        // 판다: 수묵 원상(圓相) 붓터치 + 교차하는 청죽(대나무) 마디 문양
+        const prog = 1 - p.life;
+        const sc = 0.64 + Math.min(1, prog * 3.2) * 0.50;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#22c55e'; tCtx.shadowBlur = 14;
+        // 수묵 원상 링
+        tCtx.strokeStyle = 'rgba(24, 24, 27, 0.82)'; tCtx.lineWidth = 5.5; tCtx.lineCap = 'round';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.84, 0.25, Math.PI * 1.92); tCtx.stroke();
+        tCtx.strokeStyle = '#bbf7d0'; tCtx.lineWidth = 1.8;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.84, 0.35, Math.PI * 1.85); tCtx.stroke();
+        // X자 교차 대나무 줄기
+        [-0.52, 0.52].forEach(ang => {
+          tCtx.save(); tCtx.rotate(ang);
+          tCtx.fillStyle = '#22c55e'; tCtx.strokeStyle = '#dcfce7'; tCtx.lineWidth = 1.2;
+          tCtx.fillRect(-r * 0.10, -r * 0.92, r * 0.20, r * 1.84);
+          tCtx.strokeRect(-r * 0.10, -r * 0.92, r * 0.20, r * 1.84);
+          [-0.45, 0, 0.45].forEach(my => {
+            tCtx.fillStyle = '#fef9c3'; tCtx.fillRect(-r * 0.14, my * r - 1.5, r * 0.28, 3);
+          });
+          tCtx.restore();
+        });
+      } else if (p.kind === 'nine_tails_bloom') {
+        // 구미호: 부채꼴로 만개하는 9갈래 신비 보라·주황 여우꼬리 + 중앙 여우구슬
+        const prog = 1 - p.life;
+        const sc = 0.58 + Math.min(1, prog * 2.8) * 0.58;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#c084fc'; tCtx.shadowBlur = 16;
+        for (let k = 0; k < 9; k++) {
+          tCtx.save();
+          tCtx.rotate((Math.PI * 2 * k) / 9);
+          const tg = tCtx.createLinearGradient(0, 0, 0, -r * 1.22);
+          tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.45, k % 2 === 0 ? '#c084fc' : '#fb923c'); tg.addColorStop(1, 'rgba(244,114,182,0.1)');
+          tCtx.fillStyle = tg;
+          tCtx.beginPath();
+          tCtx.moveTo(0, -r * 0.12);
+          tCtx.quadraticCurveTo(r * 0.28, -r * 0.62, 0, -r * 1.22);
+          tCtx.quadraticCurveTo(-r * 0.28, -r * 0.62, 0, -r * 0.12);
+          tCtx.closePath(); tCtx.fill();
+          tCtx.restore();
+        }
+        const og = tCtx.createRadialGradient(0, 0, r * 0.05, 0, 0, r * 0.36);
+        og.addColorStop(0, '#ffffff'); og.addColorStop(0.55, '#fef08a'); og.addColorStop(1, '#c084fc');
+        tCtx.fillStyle = og; tCtx.beginPath(); tCtx.arc(0, 0, r * 0.36, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'silver_dash') {
+        // 기민한 은빛 생쥐: 날렵한 은빛·황금 질풍 섬광 별 + 고속 회전 잔상 호
+        const prog = 1 - p.life;
+        const sc = 0.65 + Math.min(1, prog * 3.4) * 0.50;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#fde047'; tCtx.shadowBlur = 14;
+        tCtx.strokeStyle = '#e2e8f0'; tCtx.lineWidth = 3.2; tCtx.lineCap = 'round';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.90, 0, Math.PI * 0.85); tCtx.stroke();
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.90, Math.PI, Math.PI * 1.85); tCtx.stroke();
+        tCtx.fillStyle = '#fef9c3';
+        tCtx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ka = (Math.PI * 2 * k) / 8;
+          const rad = k % 2 === 0 ? r * 0.95 : r * 0.28;
+          const vx = Math.cos(ka) * rad, vy = Math.sin(ka) * rad;
+          if (k === 0) tCtx.moveTo(vx, vy); else tCtx.lineTo(vx, vy);
+        }
+        tCtx.closePath(); tCtx.fill();
+      } else if (p.kind === 'ox_horns_slam') {
+        // 강철의 황소: 거대 강철·황금 쌍뿔 강타 문장 + 황금 코뚜레 링 + 방사형 균열
+        const prog = 1 - p.life;
+        const sc = 0.64 + Math.min(1, prog * 3.4) * 0.50;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f59e0b'; tCtx.shadowBlur = 15;
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.72)'; tCtx.lineWidth = 2.0;
+        for (let k = 0; k < 6; k++) {
+          const ka = (Math.PI * 2 * k) / 6;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.62, Math.sin(ka) * r * 0.62);
+          tCtx.lineTo(Math.cos(ka) * r * 1.18, Math.sin(ka) * r * 1.18);
+          tCtx.stroke();
+        }
+        // 거대 쌍뿔 아치
+        [-1, 1].forEach(dir => {
+          tCtx.save(); tCtx.scale(dir, 1);
+          const hg = tCtx.createLinearGradient(0, r * 0.1, r * 1.05, -r * 0.85);
+          hg.addColorStop(0, '#b45309'); hg.addColorStop(0.55, '#facc15'); hg.addColorStop(1, '#ffffff');
+          tCtx.fillStyle = hg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.4;
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.16, -r * 0.06);
+          tCtx.bezierCurveTo(r * 0.75, -r * 0.04, r * 1.06, -r * 0.42, r * 0.86, -r * 0.92);
+          tCtx.bezierCurveTo(r * 0.78, -r * 0.44, r * 0.48, -r * 0.24, r * 0.12, -r * 0.30);
+          tCtx.closePath(); tCtx.fill(); tCtx.stroke();
+          tCtx.restore();
+        });
+        // 황금 코뚜레 링
+        tCtx.strokeStyle = '#fef08a'; tCtx.lineWidth = 4.2;
+        tCtx.beginPath(); tCtx.arc(0, r * 0.26, r * 0.34, 0, Math.PI * 2); tCtx.stroke();
+      } else if (p.kind === 'tiger_fang_slash') {
+        // 백두의 호랑이: 강렬한 X자 교차 호랑이 3줄 참격 + 백호·황호 화염 문장
+        const prog = 1 - p.life;
+        const sc = 0.66 + Math.min(1, prog * 3.6) * 0.50;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f97316'; tCtx.shadowBlur = 18;
+        const ag = tCtx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 1.05);
+        ag.addColorStop(0, 'rgba(255,255,255,0.85)');
+        ag.addColorStop(0.45, 'rgba(251,146,60,0.48)');
+        ag.addColorStop(1, 'rgba(234,88,12,0)');
+        tCtx.fillStyle = ag; tCtx.beginPath(); tCtx.arc(0, 0, r * 1.05, 0, Math.PI * 2); tCtx.fill();
+        [-0.72, 0.72].forEach((ang, idx) => {
+          tCtx.save(); tCtx.rotate(ang);
+          [-0.28, 0, 0.28].forEach((off, j) => {
+            tCtx.strokeStyle = idx === 0 ? '#f97316' : '#fef08a';
+            tCtx.lineWidth = j === 1 ? 5.2 : 3.2; tCtx.lineCap = 'round';
+            tCtx.beginPath();
+            tCtx.moveTo(-r * 1.08, off * r);
+            tCtx.quadraticCurveTo(0, (off - 0.16) * r, r * 1.08, off * r);
+            tCtx.stroke();
+            tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.4; tCtx.stroke();
+          });
+          tCtx.restore();
+        });
+      } else if (p.kind === 'full_moon_halo') {
+        // 보름달 옥토끼: 영롱하게 떠오르는 황금 보름달 + 달무리 광륜
+        const prog = 1 - p.life;
+        const sc = 0.60 + Math.min(1, prog * 2.7) * 0.56;
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#fde047'; tCtx.shadowBlur = 18;
+        const mg = tCtx.createRadialGradient(-r * 0.16, -r * 0.18, r * 0.1, 0, 0, r * 1.18);
+        mg.addColorStop(0, '#ffffff');
+        mg.addColorStop(0.48, '#fef08a');
+        mg.addColorStop(0.75, 'rgba(199, 210, 254, 0.45)');
+        mg.addColorStop(1, 'rgba(129, 140, 248, 0)');
+        tCtx.fillStyle = mg; tCtx.beginPath(); tCtx.arc(0, 0, r * 1.18, 0, Math.PI * 2); tCtx.fill();
+        tCtx.fillStyle = '#fef9c3'; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.8;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.62, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        // 달무리 외곽 링
+        tCtx.save(); tCtx.rotate(p.rot * 2);
+        tCtx.strokeStyle = 'rgba(224, 231, 255, 0.78)'; tCtx.lineWidth = 2.0; tCtx.setLineDash([8, 6]);
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.92, 0, Math.PI * 2); tCtx.stroke();
+        tCtx.restore();
+      } else if (p.kind === 'dragon_crest') {
+        // 천상의 황금용: 황금 용문양 후광 + 쌍각 용뿔 + 불타는 여의주 핵
+        const prog = 1 - p.life;
+        const sc = 0.62 + Math.min(1, prog * 3.0) * 0.55;
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f59e0b'; tCtx.shadowBlur = 16;
+        // 회전하는 제왕의 8방 황금 광륜
+        tCtx.save();
+        tCtx.rotate(p.rot * 2.2);
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+        tCtx.lineWidth = 2.0;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.92, 0, Math.PI * 2); tCtx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const ka = (Math.PI * 2 * k) / 8;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.72, Math.sin(ka) * r * 0.72);
+          tCtx.lineTo(Math.cos(ka) * r * 1.18, Math.sin(ka) * r * 1.18);
+          tCtx.stroke();
+        }
+        tCtx.restore();
+        // 좌우 치솟는 황금 용뿔 아치
+        [-1, 1].forEach(dir => {
+          tCtx.save(); tCtx.scale(dir, 1);
+          const hg = tCtx.createLinearGradient(0, r * 0.2, r * 0.95, -r * 0.85);
+          hg.addColorStop(0, '#f59e0b'); hg.addColorStop(0.55, '#fef08a'); hg.addColorStop(1, '#ffffff');
+          tCtx.strokeStyle = hg; tCtx.lineWidth = 4.2; tCtx.lineCap = 'round';
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.22, -r * 0.10);
+          tCtx.bezierCurveTo(r * 0.78, -r * 0.18, r * 0.95, -r * 0.55, r * 0.62, -r * 0.92);
+          tCtx.stroke();
+          tCtx.lineWidth = 2.6;
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.64, -r * 0.36);
+          tCtx.lineTo(r * 0.98, -r * 0.58);
+          tCtx.stroke();
+          tCtx.restore();
+        });
+        // 중앙 여의주 코어
+        const cg = tCtx.createRadialGradient(-r * 0.12, -r * 0.12, r * 0.05, 0, 0, r * 0.44);
+        cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, '#fef08a'); cg.addColorStop(0.85, '#ef4444'); cg.addColorStop(1, 'rgba(239,68,68,0)');
+        tCtx.fillStyle = cg;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.44, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'snake_fangs') {
+        // 비취빛 청사: 소용돌이치는 독기 진 + 번쩍이는 쌍독니 교차
+        const prog = 1 - p.life;
+        const sc = 0.68 + Math.min(1, prog * 3.4) * 0.45;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#10b981'; tCtx.shadowBlur = 15;
+        // 비취 독기 소용돌이
+        tCtx.save(); tCtx.rotate(p.spin * 1.4);
+        tCtx.strokeStyle = 'rgba(52, 211, 153, 0.78)'; tCtx.lineWidth = 2.6; tCtx.lineCap = 'round';
+        for (let k = 0; k < 3; k++) {
+          const a0 = (Math.PI * 2 * k) / 3;
+          tCtx.beginPath(); tCtx.arc(0, 0, r * 0.85, a0, a0 + 1.25); tCtx.stroke();
+        }
+        tCtx.restore();
+        // 날카로운 쌍독니
+        const bite = Math.min(1, prog * 4.5) * r * 0.16;
+        [-1, 1].forEach(dir => {
+          tCtx.save(); tCtx.scale(dir, 1);
+          const fg = tCtx.createLinearGradient(0, -r * 0.7, 0, r * 0.65);
+          fg.addColorStop(0, '#ffffff'); fg.addColorStop(0.55, '#a7f3d0'); fg.addColorStop(1, '#059669');
+          tCtx.fillStyle = fg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.2;
+          tCtx.beginPath();
+          tCtx.moveTo(r * 0.22, -r * 0.72 + bite);
+          tCtx.quadraticCurveTo(r * 0.56, -r * 0.12 + bite, r * 0.28, r * 0.62 + bite);
+          tCtx.quadraticCurveTo(r * 0.34, -r * 0.05 + bite, r * 0.46, -r * 0.72 + bite);
+          tCtx.closePath();
+          tCtx.fill(); tCtx.stroke();
+          tCtx.restore();
+        });
+      } else if (p.kind === 'horseshoe_slam') {
+        // 질풍의 적토마: 타오르는 적토마 황금 편자 강타 도장 + 질풍 광선
+        const prog = 1 - p.life;
+        const sc = 0.65 + Math.min(1, prog * 3.6) * 0.48;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f97316'; tCtx.shadowBlur = 15;
+        // 방사형 질풍 광선
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.75)'; tCtx.lineWidth = 2.0;
+        for (let k = 0; k < 8; k++) {
+          const ka = (Math.PI * 2 * k) / 8;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.78, Math.sin(ka) * r * 0.78);
+          tCtx.lineTo(Math.cos(ka) * r * 1.22, Math.sin(ka) * r * 1.22);
+          tCtx.stroke();
+        }
+        // 적토마 황금·홍염 편자(U자 아치)
+        const hg = tCtx.createLinearGradient(-r * 0.7, -r * 0.7, r * 0.7, r * 0.7);
+        hg.addColorStop(0, '#fef08a'); hg.addColorStop(0.5, '#f97316'); hg.addColorStop(1, '#dc2626');
+        tCtx.strokeStyle = hg; tCtx.lineWidth = r * 0.28; tCtx.lineCap = 'round';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.62, Math.PI * 0.78, Math.PI * 2.22); tCtx.stroke();
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 2.0;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.62, Math.PI * 0.85, Math.PI * 2.15); tCtx.stroke();
+        // 편자 못 구멍 6개
+        tCtx.fillStyle = '#7c2d12';
+        for (let i = 0; i < 6; i++) {
+          const na = Math.PI * (0.95 + i * 0.22);
+          tCtx.beginPath(); tCtx.arc(Math.cos(na) * r * 0.62, Math.sin(na) * r * 0.62, r * 0.06, 0, Math.PI * 2); tCtx.fill();
+        }
+      } else if (p.kind === 'cloud_halo') {
+        // 구름의 순백양: 몽글몽글 피어오르는 순백·금빛 양털 구름 꽃봉오리 링
+        const prog = 1 - p.life;
+        const sc = 0.65 + Math.min(1, prog * 2.8) * 0.55;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#fde68a'; tCtx.shadowBlur = 14;
+        const cg = tCtx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.05);
+        cg.addColorStop(0, 'rgba(255,255,255,0.92)');
+        cg.addColorStop(0.6, 'rgba(254,243,199,0.72)');
+        cg.addColorStop(1, 'rgba(251,207,232,0)');
+        tCtx.fillStyle = cg;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 1.05, 0, Math.PI * 2); tCtx.fill();
+        // 8개 몽글 구름 꽃잎
+        tCtx.fillStyle = '#ffffff'; tCtx.strokeStyle = '#fde68a'; tCtx.lineWidth = 1.5;
+        for (let k = 0; k < 8; k++) {
+          const ka = (Math.PI * 2 * k) / 8;
+          tCtx.beginPath(); tCtx.arc(Math.cos(ka) * r * 0.58, Math.sin(ka) * r * 0.58, r * 0.30, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        }
+        tCtx.fillStyle = '#fef9c3';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.42, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'monkey_staff') {
+        // 지혜의 원숭이: 회전하는 손오공 황금 여의봉(如意棒) 섬광 + 긴고아 금빛 고리
+        const prog = 1 - p.life;
+        const sc = 0.68 + Math.min(1, prog * 3.2) * 0.48;
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#facc15'; tCtx.shadowBlur = 16;
+        // 회전 잔상 황금 고리
+        tCtx.strokeStyle = 'rgba(250, 204, 21, 0.72)'; tCtx.lineWidth = 4.2;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.96, 0, Math.PI * 2); tCtx.stroke();
+        tCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; tCtx.lineWidth = 1.8;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.82, p.rot, p.rot + Math.PI * 1.3); tCtx.stroke();
+        // 회전하는 여의봉 본체
+        tCtx.rotate(p.rot);
+        tCtx.fillStyle = '#dc2626';
+        tCtx.fillRect(-r * 1.12, -r * 0.12, r * 2.24, r * 0.24);
+        // 양끝 황금 테두리
+        tCtx.fillStyle = '#fef08a';
+        tCtx.fillRect(-r * 1.18, -r * 0.16, r * 0.36, r * 0.32);
+        tCtx.fillRect(r * 0.82, -r * 0.16, r * 0.36, r * 0.32);
+        tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.4;
+        tCtx.strokeRect(-r * 1.18, -r * 0.16, r * 2.36, r * 0.32);
+      } else if (p.kind === 'dawn_sunburst') {
+        // 새벽의 붉은 닭: 찬란하게 떠오르는 여명 12갈래 태양 광휘
+        const prog = 1 - p.life;
+        const sc = 0.62 + Math.min(1, prog * 2.9) * 0.55;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f97316'; tCtx.shadowBlur = 16;
+        for (let k = 0; k < 12; k++) {
+          const ka = (Math.PI * 2 * k) / 12;
+          const len = k % 2 === 0 ? r * 1.28 : r * 0.92;
+          tCtx.fillStyle = k % 2 === 0 ? '#fef08a' : '#f97316';
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka - 0.12) * r * 0.32, Math.sin(ka - 0.12) * r * 0.32);
+          tCtx.lineTo(Math.cos(ka) * len, Math.sin(ka) * len);
+          tCtx.lineTo(Math.cos(ka + 0.12) * r * 0.32, Math.sin(ka + 0.12) * r * 0.32);
+          tCtx.closePath(); tCtx.fill();
+        }
+        const sg = tCtx.createRadialGradient(0, 0, r * 0.05, 0, 0, r * 0.45);
+        sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.55, '#fef08a'); sg.addColorStop(1, '#ef4444');
+        tCtx.fillStyle = sg;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.45, 0, Math.PI * 2); tCtx.fill();
+      } else if (p.kind === 'dog_paw_slam') {
+        // 충직한 진돗개: 거대 황금 발바닥 문장 강타 도장 + 충절의 광선
+        const prog = 1 - p.life;
+        const sc = 0.66 + Math.min(1, prog * 3.6) * 0.48;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#f59e0b'; tCtx.shadowBlur = 15;
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.8)'; tCtx.lineWidth = 2.0;
+        for (let k = 0; k < 6; k++) {
+          const ka = (Math.PI * 2 * k) / 6;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.65, Math.sin(ka) * r * 0.65);
+          tCtx.lineTo(Math.cos(ka) * r * 1.15, Math.sin(ka) * r * 1.15);
+          tCtx.stroke();
+        }
+        const dg = tCtx.createRadialGradient(0, r * 0.1, r * 0.08, 0, r * 0.1, r * 0.72);
+        dg.addColorStop(0, '#fef9c3'); dg.addColorStop(0.55, '#facc15'); dg.addColorStop(1, '#d97706');
+        tCtx.fillStyle = dg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.6;
+        tCtx.beginPath(); tCtx.ellipse(0, r * 0.24, r * 0.54, r * 0.40, 0, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        [[-0.54, -0.24], [-0.19, -0.48], [0.19, -0.48], [0.54, -0.24]].forEach(([dx, dy]) => {
+          tCtx.beginPath(); tCtx.arc(dx * r, dy * r, r * 0.20, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        });
+      } else if (p.kind === 'pig_medallion') {
+        // 황금빛 복돼지: 빛나는 대형 황금 엽전·복(福) 메달 + 8방 행운 광휘
+        const prog = 1 - p.life;
+        const sc = 0.62 + Math.min(1, prog * 3.1) * 0.52;
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#facc15'; tCtx.shadowBlur = 16;
+        tCtx.save(); tCtx.rotate(p.rot * 2.0);
+        tCtx.strokeStyle = 'rgba(254, 240, 138, 0.82)'; tCtx.lineWidth = 2.2;
+        for (let k = 0; k < 8; k++) {
+          const ka = (Math.PI * 2 * k) / 8;
+          tCtx.beginPath();
+          tCtx.moveTo(Math.cos(ka) * r * 0.72, Math.sin(ka) * r * 0.72);
+          tCtx.lineTo(Math.cos(ka) * r * 1.24, Math.sin(ka) * r * 1.24);
+          tCtx.stroke();
+        }
+        tCtx.restore();
+        const mg = tCtx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.08, 0, 0, r * 0.76);
+        mg.addColorStop(0, '#fef9c3'); mg.addColorStop(0.5, '#facc15'); mg.addColorStop(0.88, '#d97706'); mg.addColorStop(1, '#92400e');
+        tCtx.fillStyle = mg; tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 2.0;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.74, 0, Math.PI * 2); tCtx.fill(); tCtx.stroke();
+        tCtx.strokeStyle = 'rgba(146, 64, 14, 0.65)'; tCtx.lineWidth = 1.6;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.56, 0, Math.PI * 2); tCtx.stroke();
+        const sq = r * 0.20;
+        tCtx.fillStyle = '#92400e'; tCtx.fillRect(-sq, -sq, sq * 2, sq * 2);
+        tCtx.strokeStyle = '#fef08a'; tCtx.lineWidth = 1.4; tCtx.strokeRect(-sq, -sq, sq * 2, sq * 2);
+      } else if (p.kind === 'owl_wings') {
+        // 지혜의 부엉이: 밤하늘 초승달 성좌 마법진 + 활짝 펼쳐지는 금·남빛 부엉이 날개!
+        const prog = 1 - p.life;
+        const sc = 0.62 + Math.min(1, prog * 2.6) * 0.56;
+        const flap = Math.sin(p.spin * 1.1);
+        tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#818cf8'; tCtx.shadowBlur = 16;
+        // 밤하늘 성좌 원형 마법진
+        tCtx.strokeStyle = 'rgba(253, 230, 138, 0.72)'; tCtx.lineWidth = 1.8;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.88, 0, Math.PI * 2); tCtx.stroke();
+        // 좌우 펼쳐지는 부엉이 날개
+        [-1, 1].forEach(dir => {
+          tCtx.save(); tCtx.scale(dir, 1); tCtx.rotate(-0.12 + flap * 0.22);
+          const wg = tCtx.createLinearGradient(0, 0, r * 1.35, -r * 0.45);
+          wg.addColorStop(0, '#fde68a'); wg.addColorStop(0.45, '#818cf8'); wg.addColorStop(1, '#312e81');
+          tCtx.fillStyle = wg; tCtx.strokeStyle = '#fef3c7'; tCtx.lineWidth = 1.3;
+          tCtx.beginPath();
+          tCtx.moveTo(0, -r * 0.06);
+          tCtx.bezierCurveTo(r * 0.52, -r * 0.56, r * 1.12, -r * 0.52, r * 1.38, -r * 0.12);
+          tCtx.bezierCurveTo(r * 0.96, r * 0.08, r * 0.52, r * 0.24, 0, r * 0.20);
+          tCtx.closePath(); tCtx.fill(); tCtx.stroke();
+          tCtx.restore();
+        });
+        // 중앙 황금 초승달 문양
+        tCtx.fillStyle = '#fef08a';
+        tCtx.beginPath();
+        tCtx.arc(0, -r * 0.05, r * 0.28, 0.35, Math.PI * 2 - 0.35);
+        tCtx.quadraticCurveTo(r * 0.06, -r * 0.05, Math.cos(0.35) * r * 0.28, -r * 0.05 + Math.sin(0.35) * r * 0.28);
+        tCtx.closePath(); tCtx.fill();
+      } else if (p.kind === 'galaxy_vortex') {
+        // 은하수 성운: 회전하는 다중 나선 은하 성운 소용돌이 + 초신성 백청빛 코어
+        const prog = 1 - p.life;
+        const sc = 0.60 + Math.min(1, prog * 2.5) * 0.62;
+        tCtx.rotate(p.rot); tCtx.scale(sc, sc);
+        tCtx.shadowColor = '#38bdf8'; tCtx.shadowBlur = 18;
+        // 성운 배경 글로우
+        const ng = tCtx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 1.25);
+        ng.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        ng.addColorStop(0.32, 'rgba(56, 189, 248, 0.62)');
+        ng.addColorStop(0.68, 'rgba(168, 85, 247, 0.36)');
+        ng.addColorStop(1, 'rgba(49, 46, 129, 0)');
+        tCtx.fillStyle = ng;
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 1.25, 0, Math.PI * 2); tCtx.fill();
+        // 3갈래 회전 나선 팔
+        for (let arm = 0; arm < 3; arm++) {
+          tCtx.save();
+          tCtx.rotate((Math.PI * 2 * arm) / 3);
+          tCtx.strokeStyle = arm % 2 === 0 ? '#38bdf8' : '#e879f9';
+          tCtx.lineWidth = 3.2; tCtx.lineCap = 'round';
+          tCtx.beginPath();
+          tCtx.moveTo(0, 0);
+          tCtx.bezierCurveTo(r * 0.42, -r * 0.12, r * 0.78, r * 0.35, r * 1.15, r * 0.12);
+          tCtx.stroke();
+          tCtx.strokeStyle = '#ffffff'; tCtx.lineWidth = 1.2;
+          tCtx.beginPath();
+          tCtx.moveTo(0, 0);
+          tCtx.bezierCurveTo(r * 0.35, -r * 0.08, r * 0.64, r * 0.26, r * 0.92, r * 0.10);
+          tCtx.stroke();
+          tCtx.restore();
+        }
+        // 초신성 백광 코어
+        tCtx.fillStyle = '#ffffff';
+        tCtx.beginPath(); tCtx.arc(0, 0, r * 0.24, 0, Math.PI * 2); tCtx.fill();
       } else if (p.kind === 'leaf') {
         tCtx.rotate(p.rot);
         tCtx.fillStyle = p.color;
